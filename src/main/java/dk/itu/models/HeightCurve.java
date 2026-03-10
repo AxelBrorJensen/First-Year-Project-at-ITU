@@ -1,0 +1,49 @@
+package dk.itu.models;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class HeightCurve {
+    // heightcurve class, Logic of when things are submerged
+    long id;
+    double height;
+    List<Coordinate> coords;
+    List<HeightCurve> children;
+    boolean submerged;
+
+    public HeightCurve() {
+        this(0L, 0.0, new ArrayList<>(), new ArrayList<>());
+    }
+
+    public HeightCurve(long id, double height, List<Coordinate> coords) {
+        this(id, height, coords, new ArrayList<>());
+    }
+
+    public HeightCurve(long id, double height, List<Coordinate> coords, List<HeightCurve> children) {
+        this.id = id;
+        this.height = height;
+        this.coords = coords != null ? coords : new ArrayList<>();
+        this.children = children != null ? children : new ArrayList<>();
+        this.submerged = false;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public double getHeight() {
+        return height;
+    }
+
+    public List<Coordinate> getCoords() {
+        return coords;
+    }
+
+    public List<HeightCurve> getChildren() {
+        return children;
+    }
+
+    public boolean isSubmerged() {
+        return submerged;
+    }
+}

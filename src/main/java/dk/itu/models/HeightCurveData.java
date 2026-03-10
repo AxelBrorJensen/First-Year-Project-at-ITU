@@ -1,0 +1,27 @@
+package dk.itu.models;
+
+import java.util.List;
+
+/**
+ * Parsed height curve data.
+ */
+public class HeightCurveData {
+
+    public final double minLat;
+    public final double minLon;
+    public final double maxLat;
+    public final double maxLon;
+
+    public final HeightCurve sea;
+
+    public final List<HeightCurve> curves;
+
+    public HeightCurveData(double minLat, double minLon, double maxLat, double maxLon, HeightCurve sea, List<HeightCurve> curves) {
+        this.minLat = minLat;
+        this.minLon = minLon;
+        this.maxLat = maxLat;
+        this.maxLon = maxLon;
+        this.sea = sea;
+        this.curves = List.copyOf(curves);
+    }
+}

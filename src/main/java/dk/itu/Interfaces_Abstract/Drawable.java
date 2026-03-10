@@ -1,4 +1,4 @@
-package dk.itu;
+package dk.itu.Interfaces_Abstract;
 
 import java.awt.*;
 

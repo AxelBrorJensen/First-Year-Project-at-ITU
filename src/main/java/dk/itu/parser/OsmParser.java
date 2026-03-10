@@ -15,8 +15,6 @@ import dk.itu.models.OsmNode;
 import dk.itu.models.OsmRelation;
 import dk.itu.models.OsmWay;
 
-import javax.swing.text.html.parser.Parser;
-
 public class OsmParser implements IParser {
 
     private final String fileName;
@@ -28,12 +26,11 @@ public class OsmParser implements IParser {
     public OsmParser(String filename) {
         this.fileName = filename;
     }
-    ParserResult result = new ParserResult();
+
     @Override
     public void parse(){
         try {
-            InputStream is = OsmParser.class.getResourceAsStream("/data/" + fileName);
-
+            InputStream is = OsmParser.class.getResourceAsStream("/data/"/* ex.tuna/ */ + fileName);
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 
             String line;
@@ -58,7 +55,6 @@ public class OsmParser implements IParser {
                     OsmNode osmnode = new OsmNode(getAttributeLong(line,"id"),
                             getAttributeDouble(line,"lat"),getAttributeDouble(line,"lon"));
                     osmNodeMap.put(osmnode.getId(), osmnode);
-                    result.addNode(osmnode);
                 }
 
                 // Putter i OsmWay hashmap
@@ -97,9 +93,8 @@ public class OsmParser implements IParser {
             }
 
             OsmWay osmway = new OsmWay(wayId, nodes, tags);
-            osmWayMap.put(osmway.getId(), osmway);
-            result.addWay(osmway);
 
+            osmWayMap.put(osmway.getId(), osmway);
         } catch (IOException e){
             System.out.println(e.getMessage());
         }
@@ -110,6 +105,8 @@ public class OsmParser implements IParser {
             long id  = getAttributeLong(line,"id");
             List<Member> members = new ArrayList<>();
             HashMap<String,String> tags = new HashMap<>();
+
+
 
             while ((line = br.readLine()) != null) {
 
@@ -171,7 +168,6 @@ public class OsmParser implements IParser {
             } else {
                 OsmRelation rel = new OsmRelation(id, members, tags);
                 osmRelationMap.put(id, rel);
-                result.addRelation(rel);
             }
         } catch (IOException e){
             System.out.println(e.getMessage());
@@ -203,10 +199,6 @@ public class OsmParser implements IParser {
             return 0L;
         }
         return Long.parseLong(val);
-    }
-
-    public ParserResult getResult(){
-        return result;
     }
 
     //DO NOT MODIFY BELOW GETTER METHODS
