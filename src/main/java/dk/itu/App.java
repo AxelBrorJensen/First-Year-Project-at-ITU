@@ -1,5 +1,6 @@
 package dk.itu;
 
+import dk.itu.Interfaces_Abstract.Drawable;
 import javafx.scene.Scene;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;

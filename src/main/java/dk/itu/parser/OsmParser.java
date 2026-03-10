@@ -9,13 +9,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import dk.itu.Interfaces.IParser;
+import dk.itu.Interfaces_Abstract.FileParser;
 import dk.itu.models.Member;
 import dk.itu.models.OsmNode;
 import dk.itu.models.OsmRelation;
 import dk.itu.models.OsmWay;
 
-public class OsmParser implements IParser {
+public class OsmParser extends FileParser {
 
     private final String fileName;
     private final List<Double> boundingBox = new ArrayList<>();
@@ -27,10 +27,9 @@ public class OsmParser implements IParser {
         this.fileName = filename;
     }
 
-    @Override
     public void parse(){
         try {
-            InputStream is = OsmParser.class.getResourceAsStream("/data/"/* ex.tuna/ */ + fileName);
+            InputStream is = OsmParser.class.getResourceAsStream("/data/" + fileName);
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 
             String line;
@@ -39,22 +38,12 @@ public class OsmParser implements IParser {
 
                 // Tilføjer bounds noder til en liste
                 if(line.startsWith("<bounds")) {
-                    double minlat = getAttributeDouble(line, "minlat");
-                    double minlon = getAttributeDouble(line, "minlon");
-                    double maxlat = getAttributeDouble(line, "maxlat");
-                    double maxlon = getAttributeDouble(line, "maxlon");
-
-                    boundingBox.add(minlat);
-                    boundingBox.add(minlon);
-                    boundingBox.add(maxlat);
-                    boundingBox.add(maxlon);
+                    parseBoundingBox(line);
                 }
 
                 // Putter alle noderne i et hashmap med ID som nøgle og selve noden som værdi.
                 else if(line.startsWith("<node")) {
-                    OsmNode osmnode = new OsmNode(getAttributeLong(line,"id"),
-                            getAttributeDouble(line,"lat"),getAttributeDouble(line,"lon"));
-                    osmNodeMap.put(osmnode.getId(), osmnode);
+                    parseNode(line);
                 }
 
                 // Putter i OsmWay hashmap
@@ -70,6 +59,24 @@ public class OsmParser implements IParser {
         } catch (IOException e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    private void parseBoundingBox(String line) {
+        double minlat = getAttributeDouble(line, "minlat");
+        double minlon = getAttributeDouble(line, "minlon");
+        double maxlat = getAttributeDouble(line, "maxlat");
+        double maxlon = getAttributeDouble(line, "maxlon");
+
+        boundingBox.add(minlat);
+        boundingBox.add(minlon);
+        boundingBox.add(maxlat);
+        boundingBox.add(maxlon);
+    }
+
+    private void parseNode(String line) {
+        OsmNode osmnode = new OsmNode(getAttributeLong(line,"id"),
+                getAttributeDouble(line,"lat"),getAttributeDouble(line,"lon"));
+        osmNodeMap.put(osmnode.getId(), osmnode);
     }
 
     private void parseWay(BufferedReader br,String line){
@@ -174,50 +181,18 @@ public class OsmParser implements IParser {
         }
     }
 
-    public String getAttribute(String s, String key) {
-        String pattern = key + "=\"";
-        int start = s.indexOf(pattern);
-        if (start == -1) {
-            return null;
-        }
-        int valueStart = start + pattern.length();
-        int valueEnd = s.indexOf('"', valueStart);
-        return s.substring(valueStart, valueEnd);
-    }
-
-    public double getAttributeDouble(String s, String key) {
-        String val = getAttribute(s, key);
-        if (val == null) {
-            return Double.NaN;
-        }
-        return Double.parseDouble(val);
-    }
-
-    public long getAttributeLong(String s, String key) {
-        String val = getAttribute(s, key);
-        if (val == null) {
-            return 0L;
-        }
-        return Long.parseLong(val);
-    }
-
-    //DO NOT MODIFY BELOW GETTER METHODS
-    @Override
     public List<Double> getBoundingBox() {
         return boundingBox;
     }
 
-    @Override
     public HashMap<Long, OsmNode> getOsmNodeMap() {
         return osmNodeMap;
     }
 
-    @Override
     public HashMap<Long, OsmWay> getOsmWayMap() {
         return osmWayMap;
     }
 
-    @Override
     public HashMap<Long, OsmRelation> getOsmRelationMap() {
         return osmRelationMap;
     }

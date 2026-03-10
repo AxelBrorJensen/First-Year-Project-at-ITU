@@ -1,5 +1,4 @@
 package dk.itu.parser;
-import dk.itu.Interfaces.IParser;
 import org.junit.jupiter.api.Test;
 
 public class OsmParserTest{
