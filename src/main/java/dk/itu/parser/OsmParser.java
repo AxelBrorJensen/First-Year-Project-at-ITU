@@ -30,10 +30,8 @@ public class OsmParser implements IParser {
     @Override
     public void parse() {
         try {
-            InputStream is = new java.io.FileInputStream("src/main/data/" + fileName);
-            if (is == null) {
-                throw new RuntimeException("File not found: " + fileName);
-            }
+            InputStream is = OsmParser.class.getResourceAsStream("/data/" + fileName);
+
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 
             String line;
@@ -108,8 +106,6 @@ public class OsmParser implements IParser {
             long id  = getAttributeLong(line,"id");
             List<Member> members = new ArrayList<>();
             HashMap<String,String> tags = new HashMap<>();
-
-
 
             while ((line = br.readLine()) != null) {
 

@@ -42,6 +42,8 @@ public class TestMap extends JPanel {
         transform.reset();
         transform.prependTranslation(-minLon, -maxLat);
         transform.prependScale(scale, scale);
+        transform.prependScale(1,-1);
+
 
         System.out.println("Nodes: " + parser.getOsmNodeMap().size());
         System.out.println("Ways: " + parser.getOsmWayMap().size());
@@ -52,11 +54,6 @@ public class TestMap extends JPanel {
         super.paintComponent(g);
 
         Graphics2D g2 = (Graphics2D) g;
-
-        g2.setColor(Color.WHITE);
-        g2.fillRect(0,0,getWidth(),getHeight());
-
-        g2.setTransform(transform);
 
         renderer.draw(g2);
     }
