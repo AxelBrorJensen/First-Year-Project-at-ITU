@@ -9,13 +9,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import dk.itu.Interfaces.IParser;
+import dk.itu.Interfaces_Abstract.FileParser;
 import dk.itu.models.Member;
 import dk.itu.models.OsmNode;
 import dk.itu.models.OsmRelation;
 import dk.itu.models.OsmWay;
 
-public class OsmParser implements IParser {
+public class OsmParser extends FileParser {
 
     private final String fileName;
     private final List<Double> boundingBox = new ArrayList<>();
@@ -27,7 +27,6 @@ public class OsmParser implements IParser {
         this.fileName = filename;
     }
 
-    @Override
     public void parse(){
         try {
             InputStream is = OsmParser.class.getResourceAsStream("/data/"/* ex.tuna/ */ + fileName);
@@ -174,50 +173,16 @@ public class OsmParser implements IParser {
         }
     }
 
-    public String getAttribute(String s, String key) {
-        String pattern = key + "=\"";
-        int start = s.indexOf(pattern);
-        if (start == -1) {
-            return null;
-        }
-        int valueStart = start + pattern.length();
-        int valueEnd = s.indexOf('"', valueStart);
-        return s.substring(valueStart, valueEnd);
-    }
-
-    public double getAttributeDouble(String s, String key) {
-        String val = getAttribute(s, key);
-        if (val == null) {
-            return Double.NaN;
-        }
-        return Double.parseDouble(val);
-    }
-
-    public long getAttributeLong(String s, String key) {
-        String val = getAttribute(s, key);
-        if (val == null) {
-            return 0L;
-        }
-        return Long.parseLong(val);
-    }
-
     //DO NOT MODIFY BELOW GETTER METHODS
-    @Override
     public List<Double> getBoundingBox() {
         return boundingBox;
     }
-
-    @Override
     public HashMap<Long, OsmNode> getOsmNodeMap() {
         return osmNodeMap;
     }
-
-    @Override
     public HashMap<Long, OsmWay> getOsmWayMap() {
         return osmWayMap;
     }
-
-    @Override
     public HashMap<Long, OsmRelation> getOsmRelationMap() {
         return osmRelationMap;
     }
