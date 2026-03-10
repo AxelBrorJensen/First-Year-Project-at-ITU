@@ -75,13 +75,10 @@ public class OsmParser implements IParser {
     private void parseWay(BufferedReader br,String line){
         try {
             long wayId = getAttributeLong(line,"id");
-
             List<OsmNode> nodes = new ArrayList<>();
-
             HashMap<String,String> tags = new HashMap<>();
 
             while ((line = br.readLine()) != null) {
-
                 line = line.trim();
 
                 if(line.startsWith("</way>")){ break;}
