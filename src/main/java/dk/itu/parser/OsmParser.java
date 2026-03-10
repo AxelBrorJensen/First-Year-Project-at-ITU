@@ -30,7 +30,7 @@ public class OsmParser implements IParser {
     @Override
     public void parse() {
         try {
-            InputStream is = OsmParser.class.getResourceAsStream("/data/" + fileName);
+            InputStream is = OsmParser.class.getResourceAsStream("/data/"/* ex.tuna/ */ + fileName);
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 
             String line;
