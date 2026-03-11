@@ -22,6 +22,7 @@ public class OsmParser extends FileParser {
     private final HashMap<Long, OsmNode> osmNodeMap = new HashMap<>();
     private final HashMap<Long, OsmWay> osmWayMap = new HashMap<>();
     private final HashMap<Long, OsmRelation> osmRelationMap = new HashMap<>();
+    private ParserResult result = new ParserResult();
 
     public OsmParser(String filename) {
         this.fileName = filename;
@@ -54,6 +55,7 @@ public class OsmParser extends FileParser {
                     OsmNode osmnode = new OsmNode(getAttributeLong(line,"id"),
                             getAttributeDouble(line,"lat"),getAttributeDouble(line,"lon"));
                     osmNodeMap.put(osmnode.getId(), osmnode);
+                    result.addNode(osmnode);
                 }
 
                 // Putter i OsmWay hashmap
@@ -94,6 +96,7 @@ public class OsmParser extends FileParser {
             OsmWay osmway = new OsmWay(wayId, nodes, tags);
 
             osmWayMap.put(osmway.getId(), osmway);
+            result.addWay(osmway);
         } catch (IOException e){
             System.out.println(e.getMessage());
         }
@@ -167,10 +170,15 @@ public class OsmParser extends FileParser {
             } else {
                 OsmRelation rel = new OsmRelation(id, members, tags);
                 osmRelationMap.put(id, rel);
+                result.addRelation(rel);
             }
         } catch (IOException e){
             System.out.println(e.getMessage());
         }
+    }
+
+    public ParserResult getResult(){
+        return result;
     }
 
     //DO NOT MODIFY BELOW GETTER METHODS
