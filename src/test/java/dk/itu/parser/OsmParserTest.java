@@ -26,5 +26,4 @@ public class OsmParserTest{
         assertEquals(10, way.getId());
         assertEquals("residential", way.getTags().get("highway"));
     }
-
 }
