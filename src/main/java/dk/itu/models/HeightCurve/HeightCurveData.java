@@ -1,4 +1,4 @@
-package dk.itu.models;
+package dk.itu.models.HeightCurve;
 
 import java.util.List;
 

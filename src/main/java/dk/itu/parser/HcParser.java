@@ -1,9 +1,7 @@
 package dk.itu.parser;
 
 import dk.itu.Interfaces_Abstract.FileParser;
-import dk.itu.models.Coordinate;
-import dk.itu.models.HeightCurve;
-import dk.itu.models.HeightCurveData;
+import dk.itu.models.HeightCurve.*;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -61,6 +59,9 @@ public class HcParser extends FileParser {
                     }
                 }
             }
+            for(HeightCurve curve : curves){
+
+            }
 
             // TODO: TEST IF LAT, LON & ID PARSING WORKS
             // TODO: ADD CHILDREN TO EVERY CURVE
@@ -71,5 +72,36 @@ public class HcParser extends FileParser {
             System.out.println("Error reading file " + fileName);
         }
         return hcd;
+    }
+    private boolean pointInPolygon(Coordinate coordinate, List<Coordinate> poly){
+
+        // The coordinates of the point
+        double qx = coordinate.getLat();
+        double qy = coordinate.getLon();
+
+        boolean inside = false;
+
+        int n = poly.size();
+
+        // For loop. j is 1 ahead of i.
+        for(int i = 0, j = n-1; i<n;j=i++){
+            double ax = poly.get(i).getLat();
+            double ay = poly.get(i).getLon();
+
+            double bx = poly.get(j).getLat();
+            double by = poly.get(j).getLon();
+
+            // YIntersect
+            if(qy<ay != qy<by){
+                double xIntersect = ax + (qy - ay) * (bx - ax) / (by - ay);
+
+                if(qx<xIntersect){
+                    // Inside flicker
+                    inside = !inside;
+                }
+            }
+
+        }
+        return inside;
     }
 }

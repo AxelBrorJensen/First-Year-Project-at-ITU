@@ -1,4 +1,4 @@
-package dk.itu.models;
+package dk.itu.models.HeightCurve;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +25,10 @@ public class HeightCurve {
         this.coords = coords != null ? coords : new ArrayList<>();
         this.children = children != null ? children : new ArrayList<>();
         this.submerged = false;
+    }
+
+    public void addChild(HeightCurve child) {
+        this.children.add(child);
     }
 
     public long getId() {
