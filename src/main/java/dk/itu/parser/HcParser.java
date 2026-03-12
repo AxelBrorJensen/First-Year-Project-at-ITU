@@ -22,7 +22,8 @@ public class HcParser extends FileParser {
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 
             String line;
-            double minLat=0; double maxLat=0; double minLon=0; double maxLon=0;
+            double minLat=Double.POSITIVE_INFINITY; double maxLat=Double.NEGATIVE_INFINITY;
+            double minLon=Double.POSITIVE_INFINITY; double maxLon=Double.NEGATIVE_INFINITY;
 
             List<HeightCurve> curves = new ArrayList<>();
 
@@ -30,40 +31,49 @@ public class HcParser extends FileParser {
             HeightCurve sea = new HeightCurve(0,-1,new ArrayList<>());
 
             // adds all heightcurves to curves list
-            while((line = br.readLine()) != null){
+            while ((line = br.readLine()) != null) {
+                String trimmed = line.trim();
 
-                if(line.startsWith("<id")){
-                    long id = getAttributeLong(line, "id");
+                if (trimmed.startsWith("<hc")) {  // use trimmed
+                    long id = getAttributeLong(trimmed, "id");
+                    double height = getAttributeDouble(trimmed, "height");
 
-                    // add bounds if id < 0
-                    // else parse id, height and coordinates
-                    if(id<0){
-                        minLat = getAttributeDouble(line, "minLat");
-                        maxLat = getAttributeDouble(line, "maxLat");
-                        minLon = getAttributeDouble(line, "minLon");
-                        maxLon = getAttributeDouble(line, "maxLon");
-                    } else {
-                        double height = getAttributeDouble(line, "height");
+                    List<Coordinate> coords = new ArrayList<>();
 
-                        List<Coordinate> coordinates = new ArrayList<>();
+                    // read until end of this <hc> block
+                    while ((line = br.readLine()) != null) {
+                        String inner = line.trim();
 
-                        //add coordinates
-                        while ((line = br.readLine()) != null && line.startsWith("<coords")) {
-                            double lat = getAttributeDouble(line, "lat");
-                            double lon = getAttributeDouble(line, "lon");
-                            coordinates.add(new Coordinate(lat,lon));
+                        if (inner.startsWith("</hc")) {
+                            break;
                         }
 
-                        HeightCurve hc = new HeightCurve(id,height,coordinates);
+                        if (inner.startsWith("<coords")) {
+                            double lat = getAttributeDouble(inner, "lat");
+                            double lon = getAttributeDouble(inner, "lon");
 
-                        curves.add(hc);
+                            if (id < 0) {
+                                if (lat < minLat) minLat = lat;
+                                if (lat > maxLat) maxLat = lat;
+                                if (lon < minLon) minLon = lon;
+                                if (lon > maxLon) maxLon = lon;
+                            } else {
+                                coords.add(new Coordinate(lat, lon));
+                            }
+                        }
+                        // ignore all other tags like <nd ref="..."/>
+                    }
+
+                    // Only store normal curves
+                    if (id >= 0) {
+                        curves.add(new HeightCurve(id, height, coords));
                     }
                 }
             }
             // Iterate over curves
             for(HeightCurve curve : curves){
                 //representative point
-                if(curve.getChildren().isEmpty()) continue;
+                if(curve.getCoords().isEmpty()) continue;
                 Coordinate point = curve.getCoords().getFirst();
 
                 // Bestparent
