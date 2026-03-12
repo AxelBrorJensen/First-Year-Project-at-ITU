@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 import java.util.ArrayList;
-import java.util.Currency;
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -47,7 +46,33 @@ public class HcParserTest {
     }
 
     @Test
+    public void heightTest(){
+
+        List<HeightCurve> heightCurves = heightCurveData.curves;
+
+        assertEquals(0.0, heightCurves.get(0).getHeight(), EPS);
+        assertEquals(0.0, heightCurves.get(1).getHeight(), EPS);
+        assertEquals(2.5, heightCurves.get(2).getHeight(), EPS);
+        assertEquals(5, heightCurves.get(4).getHeight(), EPS);
+    }
+
+    @Test
     public void latAndLonTest() {
-        long idfirst = 100;
+        List<Coordinate> testcoords = new ArrayList<>();
+        testcoords.add(new Coordinate(4.2, 0));
+        testcoords.add(new Coordinate(2.2, 4.2));
+        testcoords.add(new Coordinate(-2.2, 4.0));
+        testcoords.add(new Coordinate(-4.2, 1.2));
+        testcoords.add(new Coordinate(-4.0, -3.2));
+        testcoords.add(new Coordinate(-1.2, -4.6));
+        testcoords.add(new Coordinate(3.8, -3.6));
+        testcoords.add(new Coordinate(4.2, 0));
+
+        List<Coordinate> coords = heightCurveData.curves.getFirst().getCoords();
+
+        for(int i = 0; i < testcoords.size(); i++) {
+            assertEquals(testcoords.get(i).getLat(), coords.get(i).getLat(), EPS);
+            assertEquals(testcoords.get(i).getLon(), coords.get(i).getLon(), EPS);
+        }
     }
 }
