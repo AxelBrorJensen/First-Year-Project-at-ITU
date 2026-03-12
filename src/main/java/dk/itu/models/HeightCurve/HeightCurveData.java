@@ -1,5 +1,6 @@
 package dk.itu.models.HeightCurve;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
