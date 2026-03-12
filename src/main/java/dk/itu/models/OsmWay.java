@@ -27,12 +27,15 @@ public class OsmWay extends OsmElement {
         return tags;
     }
 
+
     public void draw(Graphics2D g, Color color, Integer strokeWidth) {
+
         if (nodes == null || nodes.size() < 2) return;
 
         Path2D path = new Path2D.Double();
 
         OsmNode first = nodes.get(0);
+
         if (first == null) return;
 
         path.moveTo(first.getLon(), first.getLat());

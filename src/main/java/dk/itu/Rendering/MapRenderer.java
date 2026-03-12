@@ -4,6 +4,7 @@ import dk.itu.models.OsmNode;
 import dk.itu.models.OsmWay;
 
 import java.awt.*;
+import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,9 +22,13 @@ public class MapRenderer {
     private final List<OsmWay> heightAreas = new ArrayList<>();
 
     public MapRenderer(Map<Long, OsmWay> ways) {
+
         for (OsmWay way : ways.values()) {
             Map<String, String> tags = way.getTags();
             String natural = tags == null ? null : tags.get("natural");
+
+
+          
 
             if (tags != null && tags.containsKey("highway")) {
                 roads.add(way);
@@ -43,11 +48,15 @@ public class MapRenderer {
     }
 
     public void draw(Graphics2D g) {
-        drawWater(g);
+
+        g.setColor(new Color(200,220,255));
+        g.fillRect(-1000,-1000,5000,5000);
+
         drawLand(g);
         drawHeightAreas(g);
         drawRoads(g);
     }
+
 
     private void drawRoads(Graphics2D g) {
         for (OsmWay road : roads) {
@@ -110,6 +119,7 @@ public class MapRenderer {
             return new Color(r, g, b);
         } catch (NumberFormatException ignored) {
             return UNTAGGED_AREA_COLOR;
+
         }
     }
 
