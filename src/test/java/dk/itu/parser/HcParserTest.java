@@ -6,6 +6,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
+import java.util.ArrayList;
+import java.util.Currency;
+import java.util.List;
+
 import static org.junit.Assert.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -33,6 +37,17 @@ public class HcParserTest {
 
     @Test
     public void idMatchTest() {
-        //long id1 =
+        long idfirst = 100;
+        long idlast = 310;
+
+        List<HeightCurve> heightCurves = heightCurveData.curves;
+
+        assertEquals(idfirst,heightCurves.getFirst().getId());
+        assertEquals(idlast,heightCurves.getLast().getId());
+    }
+
+    @Test
+    public void latAndLonTest() {
+        long idfirst = 100;
     }
 }
