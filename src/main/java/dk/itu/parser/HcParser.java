@@ -96,7 +96,6 @@ public class HcParser extends FileParser {
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
 
-            // TODO: TEST IF LAT, LON & ID PARSING WORKS
             // TODO: TEST CHILDREN, and if children gets added properly
 
             hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves);
