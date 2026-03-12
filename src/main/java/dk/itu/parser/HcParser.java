@@ -95,6 +95,7 @@ public class HcParser extends FileParser {
         }
         return hcd;
     }
+
     private boolean pointInPolygon(Coordinate coordinate, List<Coordinate> poly){
 
         // The coordinates of the point
