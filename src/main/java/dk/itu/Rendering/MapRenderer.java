@@ -39,22 +39,22 @@ public class MapRenderer {
         drawRoads(g);
     }
 
-    private void drawRoads(Graphics2D g){
+    private void drawRoads(Graphics2D g) {
         g.setColor(Color.BLACK);
         for(OsmWay road : roads){
-            road.draw(g);
+            road.draw(g, Color.BLACK, 1);
         }
     }
     private void drawWater(Graphics2D g){
         g.setColor(new Color(150,180,255));
         for(OsmWay w : water){
-            w.draw(g);
+            w.draw(g, new Color(150,180,255), null);
         }
     }
     private void drawLand(Graphics2D g){
         g.setColor(new Color(230,230,210));
         for(OsmWay coast :  coastline){
-            coast.draw(g);
+            coast.draw(g, new Color(230,230,210), null);
         }
     }
 }
