@@ -9,11 +9,42 @@ public class OsmWay extends OsmElement {
 
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
+    private double area = 0.0;
 
     public OsmWay(long id, List<OsmNode> nodes, HashMap<String, String> tags) {
         super(id);
         this.nodes = nodes;
         this.tags = tags;
+
+        if (nodes != null && nodes.size() >= 3) {
+
+            OsmNode first = nodes.get(0);
+            OsmNode last = nodes.get(nodes.size() - 1);
+
+            if (first.getId() == last.getId()) {
+
+                double minLon = Double.POSITIVE_INFINITY;
+                double maxLon = Double.NEGATIVE_INFINITY;
+                double minLat = Double.POSITIVE_INFINITY;
+                double maxLat = Double.NEGATIVE_INFINITY;
+
+                for (OsmNode n : nodes) {
+                    double lon = n.getLon();
+                    double lat = n.getLat();
+
+                    if (lon < minLon) minLon = lon;
+                    if (lon > maxLon) maxLon = lon;
+                    if (lat < minLat) minLat = lat;
+                    if (lat > maxLat) maxLat = lat;
+                }
+
+                area = (maxLon - minLon) * (maxLat - minLat);
+            }
+        }
+    }
+
+    public double getArea(){
+        return area;
     }
 
     public List<OsmNode> getNodes() {
