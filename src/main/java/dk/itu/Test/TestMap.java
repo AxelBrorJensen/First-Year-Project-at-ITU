@@ -1,7 +1,8 @@
-package dk.itu;
+package dk.itu.Test;
 
-import dk.itu.parser.OsmParser;
 import dk.itu.Rendering.MapRenderer;
+import dk.itu.SuperAffine;
+import dk.itu.parser.OsmParser;
 
 import javax.swing.*;
 import java.awt.*;
@@ -20,7 +21,7 @@ public class TestMap extends JPanel {
 
         renderer = new MapRenderer(parser.getOsmWayMap());
 
-        // Setup transform så Bornholm passer til vinduet
+        // Bounding box
         List<Double> bbox = parser.getBoundingBox();
 
         double minLat = bbox.get(0);
@@ -39,11 +40,10 @@ public class TestMap extends JPanel {
 
         double scale = Math.min(scaleX, scaleY);
 
+        // Setup transform
         transform.reset();
         transform.prependTranslation(-minLon, -maxLat);
-        transform.prependScale(scale, scale);
-        transform.prependScale(1,-1);
-
+        transform.prependScale(scale, -scale);
 
         System.out.println("Nodes: " + parser.getOsmNodeMap().size());
         System.out.println("Ways: " + parser.getOsmWayMap().size());
@@ -55,12 +55,16 @@ public class TestMap extends JPanel {
 
         Graphics2D g2 = (Graphics2D) g;
 
+        // Apply transform
+        g2.setTransform(transform);
+
         renderer.draw(g2);
     }
 
     public static void main(String[] args) {
 
         JFrame frame = new JFrame("Bornholm Map Test");
+
         TestMap panel = new TestMap();
 
         frame.add(panel);
