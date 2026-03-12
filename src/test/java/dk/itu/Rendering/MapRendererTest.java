@@ -19,17 +19,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class MapRendererTest {
 
     @Test
-    void drawRendersOneOfEachTypeAndUntaggedAreaUsesHeightCurveColor() {
+    void drawRendersWays() {
+        // creates ways with tags + one without a tag
         SpyWay road = new SpyWay(1L, lineNodes(1), tags("highway", "residential"));
         SpyWay water = new SpyWay(2L, closedAreaNodes(2), tags("natural", "water"));
         SpyWay coast = new SpyWay(3L, closedAreaNodes(3), tags("natural", "coastline"));
-        SpyWay unknownArea = new SpyWay(4L, closedAreaNodes(4), new HashMap<>());
+        SpyWay noTagArea = new SpyWay(4L, closedAreaNodes(4), new HashMap<>());
 
         Map<Long, OsmWay> ways = new LinkedHashMap<>();
         ways.put(road.getId(), road);
         ways.put(water.getId(), water);
         ways.put(coast.getId(), coast);
-        ways.put(unknownArea.getId(), unknownArea);
+        ways.put(noTagArea.getId(), noTagArea);
 
         MapRenderer renderer = new MapRenderer(ways);
         Graphics2D g = new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB).createGraphics();
@@ -39,12 +40,12 @@ public class MapRendererTest {
         assertEquals(1, road.drawCalls);
         assertEquals(1, water.drawCalls);
         assertEquals(1, coast.drawCalls);
-        assertEquals(1, unknownArea.drawCalls);
+        assertEquals(1, noTagArea.drawCalls);
 
         assertEquals(Color.BLACK, road.lastColor);
         assertEquals(new Color(150, 180, 255), water.lastColor);
         assertEquals(new Color(230, 230, 210), coast.lastColor);
-        assertEquals(new Color(186, 209, 160), unknownArea.lastColor);
+        assertEquals(new Color(245, 245, 240), noTagArea.lastColor);
     }
 
     private static HashMap<String, String> tags(String key, String value) {

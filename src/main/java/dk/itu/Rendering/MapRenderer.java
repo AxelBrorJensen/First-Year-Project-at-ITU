@@ -13,7 +13,7 @@ public class MapRenderer {
     private static final Color ROAD_COLOR = Color.BLACK;
     private static final Color WATER_COLOR = new Color(150, 180, 255);
     private static final Color LAND_COLOR = new Color(230, 230, 210);
-    static final Color HEIGHT_BASE_COLOR = new Color(186, 209, 160);
+    static final Color UNTAGGED_AREA_COLOR = new Color(245, 245, 240);
 
     private final List<OsmWay> roads = new ArrayList<>();
     private final List<OsmWay> water = new ArrayList<>();
@@ -32,7 +32,6 @@ public class MapRenderer {
             } else if ("water".equals(natural)) {
                 water.add(way);
             } else if (isArea(way)) {
-                // Closed areas with no supported tag are rendered as terrain.
                 heightAreas.add(way);
             }
         }
@@ -74,7 +73,6 @@ public class MapRenderer {
         }
     }
 
-
     private boolean isArea(OsmWay way) {
         List<OsmNode> nodes = way.getNodes();
         if (nodes == null || nodes.size() < 3) {
@@ -87,19 +85,19 @@ public class MapRenderer {
 
     private Color getHeightCurveColor(OsmWay way) {
         Map<String, String> tags = way.getTags();
-        if (tags == null) {
-            return HEIGHT_BASE_COLOR;
+        if (tags == null || tags.isEmpty()) {
+            return UNTAGGED_AREA_COLOR;
         }
 
         String rawElevation = tags.get("ele");
         if (rawElevation == null) {
-            return HEIGHT_BASE_COLOR;
+            return UNTAGGED_AREA_COLOR;
         }
-        // skal nok ændres  fik bare ai til at komme med en ide imens jeg ventede på hcdata reader ting
+
         try {
             String cleaned = rawElevation.replace(',', '.').replaceAll("[^0-9+\\-.]", "");
             if (cleaned.isBlank()) {
-                return HEIGHT_BASE_COLOR;
+                return UNTAGGED_AREA_COLOR;
             }
 
             double elevation = Double.parseDouble(cleaned);
@@ -111,7 +109,7 @@ public class MapRenderer {
 
             return new Color(r, g, b);
         } catch (NumberFormatException ignored) {
-            return HEIGHT_BASE_COLOR;
+            return UNTAGGED_AREA_COLOR;
         }
     }
 

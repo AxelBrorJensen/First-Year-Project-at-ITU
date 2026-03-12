@@ -9,7 +9,6 @@ public class OsmWay extends OsmElement {
 
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
-    private double area = 0.0;
 
     public OsmWay(long id, List<OsmNode> nodes, HashMap<String, String> tags) {
         super(id);
@@ -37,14 +36,8 @@ public class OsmWay extends OsmElement {
                     if (lat < minLat) minLat = lat;
                     if (lat > maxLat) maxLat = lat;
                 }
-
-                area = (maxLon - minLon) * (maxLat - minLat);
             }
         }
-    }
-
-    public double getArea(){
-        return area;
     }
 
     public List<OsmNode> getNodes() {
