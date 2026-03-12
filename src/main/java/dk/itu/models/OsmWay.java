@@ -1,6 +1,9 @@
 package dk.itu.models;
 
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
 import java.util.HashMap;
 import java.util.List;
@@ -14,30 +17,6 @@ public class OsmWay extends OsmElement {
         super(id);
         this.nodes = nodes;
         this.tags = tags;
-
-        if (nodes != null && nodes.size() >= 3) {
-
-            OsmNode first = nodes.get(0);
-            OsmNode last = nodes.get(nodes.size() - 1);
-
-            if (first.getId() == last.getId()) {
-
-                double minLon = Double.POSITIVE_INFINITY;
-                double maxLon = Double.NEGATIVE_INFINITY;
-                double minLat = Double.POSITIVE_INFINITY;
-                double maxLat = Double.NEGATIVE_INFINITY;
-
-                for (OsmNode n : nodes) {
-                    double lon = n.getLon();
-                    double lat = n.getLat();
-
-                    if (lon < minLon) minLon = lon;
-                    if (lon > maxLon) maxLon = lon;
-                    if (lat < minLat) minLat = lat;
-                    if (lat > maxLat) maxLat = lat;
-                }
-            }
-        }
     }
 
     public List<OsmNode> getNodes() {
@@ -49,34 +28,42 @@ public class OsmWay extends OsmElement {
     }
 
     public void draw(Graphics2D g, Color color, Integer strokeWidth) {
-
-        if(nodes == null || nodes.size() < 2) return;
+        if (nodes == null || nodes.size() < 2) return;
 
         Path2D path = new Path2D.Double();
 
         OsmNode first = nodes.get(0);
-        if(first == null) return;
+        if (first == null) return;
 
         path.moveTo(first.getLon(), first.getLat());
 
-        for(int i = 1; i < nodes.size(); i++){
+        for (int i = 1; i < nodes.size(); i++) {
             OsmNode n = nodes.get(i);
+            if (n == null) continue;
             path.lineTo(n.getLon(), n.getLat());
         }
+
         OsmNode last = nodes.get(nodes.size() - 1);
-        boolean isPolygon = nodes.size() >= 3 && first.getId() == last.getId();
+        boolean isPolygon = nodes.size() >= 3 && last != null && first.getId() == last.getId();
 
         g.setColor(color);
 
-        if(isPolygon) {
+        if (isPolygon) {
             path.closePath();
             g.fill(path);
         } else {
-            if (strokeWidth != null) {
-                g.setStroke(new BasicStroke(strokeWidth));
-            }
+            // Keep stroke width visually stable under world-to-screen scaling.
+            AffineTransform tx = g.getTransform();
+            double det = Math.abs(tx.getDeterminant());
+            float base = det > 0 ? (float) (1.0 / Math.sqrt(det)) : 1.0f;
+            float width = strokeWidth != null ? strokeWidth * base : base;
+            g.setStroke(new BasicStroke(width));
             g.draw(path);
         }
-        g.setStroke(new BasicStroke(1));
+
+        AffineTransform tx = g.getTransform();
+        double det = Math.abs(tx.getDeterminant());
+        float base = det > 0 ? (float) (1.0 / Math.sqrt(det)) : 1.0f;
+        g.setStroke(new BasicStroke(base));
     }
 }
