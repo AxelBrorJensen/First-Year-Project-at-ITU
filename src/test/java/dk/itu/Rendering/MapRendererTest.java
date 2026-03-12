@@ -44,8 +44,8 @@ public class MapRendererTest {
 
         assertEquals(Color.BLACK, road.lastColor);
         assertEquals(new Color(150, 180, 255), water.lastColor);
-        assertEquals(new Color(230, 230, 210), coast.lastColor);
-        assertEquals(new Color(245, 245, 240), noTagArea.lastColor);
+        assertEquals(new Color(210, 235, 200), coast.lastColor);
+        assertEquals(new Color(205, 232, 195), noTagArea.lastColor);
     }
 
     private static HashMap<String, String> tags(String key, String value) {
