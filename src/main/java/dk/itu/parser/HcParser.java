@@ -10,6 +10,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class HcParser extends FileParser {
     private final String fileName;
@@ -59,12 +60,33 @@ public class HcParser extends FileParser {
                     }
                 }
             }
+            // Iterate over curves
             for(HeightCurve curve : curves){
+                //representative point
+                Coordinate point = curve.getCoords().getFirst();
 
+                // Bestparent
+                HeightCurve best = null;
+
+                //iterate over curves again. O(n^2), primitive solution
+                for(HeightCurve hc : curves){
+                    //Skip same curve
+                    if(hc==curve) continue;
+
+                    if(pointInPolygon(point, hc.getCoords())){
+                        //Choose smallest parent
+                        if(best == null||curve.getHeight()<best.getHeight()){
+                            best = hc;
+                        }
+                    }
+
+                }
+                // If curve doesnt have any possible parent, then sea is its parent
+                Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
 
             // TODO: TEST IF LAT, LON & ID PARSING WORKS
-            // TODO: ADD CHILDREN TO EVERY CURVE
+            // TODO: TEST CHILDREN, and if children gets added properly
 
             hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves);
 
