@@ -24,7 +24,7 @@ public class OsmWay extends OsmElement {
         return tags;
     }
 
-    public void draw(Graphics2D g) {
+    public void draw(Graphics2D g, Color color, Integer strokeWidth) {
 
         if(nodes == null || nodes.size() < 2) return;
 
@@ -33,13 +33,26 @@ public class OsmWay extends OsmElement {
         OsmNode first = nodes.get(0);
         if(first == null) return;
 
-        path.moveTo(first.getLon(), -first.getLat());
+        path.moveTo(first.getLon(), first.getLat());
 
         for(int i = 1; i < nodes.size(); i++){
-            OsmNode node = nodes.get(i);
-            path.lineTo(node.getLon(), -node.getLat());
+            OsmNode n = nodes.get(i);
+            path.lineTo(n.getLon(), n.getLat());
+        }
+        OsmNode last = nodes.get(nodes.size() - 1);
+        boolean isPolygon = nodes.size() >= 3 && first.getId() == last.getId();
+
+        g.setColor(color);
+
+        if(isPolygon) {
+            path.closePath();
+            g.fill(path);
+        } else {
+            if (strokeWidth != null) {
+                g.setStroke(new BasicStroke(strokeWidth));
+            }
+            g.draw(path);
         }
         g.setStroke(new BasicStroke(1));
-        g.draw(path);
     }
 }
