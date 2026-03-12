@@ -1,0 +1,9 @@
+
+# 1) Clean the build
+mvn -Pbenchmark clean
+
+# 2) Compile (this will compile src/main/java)
+mvn -Pbenchmark compile
+
+# 3) Execute the runner
+mvn -Pbenchmark exec:java
