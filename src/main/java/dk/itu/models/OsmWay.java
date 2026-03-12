@@ -1,6 +1,9 @@
 package dk.itu.models;
 
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
 import java.util.HashMap;
 import java.util.List;
@@ -24,19 +27,46 @@ public class OsmWay extends OsmElement {
         return tags;
     }
 
-    public void draw(Graphics2D g) {
+
+    public void draw(Graphics2D g, Color color, Integer strokeWidth) {
 
         if (nodes == null || nodes.size() < 2) return;
 
         Path2D path = new Path2D.Double();
 
         OsmNode first = nodes.get(0);
-        path.moveTo(first.getLon(), -first.getLat());
+
+        if (first == null) return;
+
+        path.moveTo(first.getLon(), first.getLat());
 
         for (int i = 1; i < nodes.size(); i++) {
-            OsmNode node = nodes.get(i);
-            path.lineTo(node.getLon(), -node.getLat());
+            OsmNode n = nodes.get(i);
+            if (n == null) continue;
+            path.lineTo(n.getLon(), n.getLat());
         }
-        g.draw(path);
+
+        OsmNode last = nodes.get(nodes.size() - 1);
+        boolean isPolygon = nodes.size() >= 3 && last != null && first.getId() == last.getId();
+
+        g.setColor(color);
+
+        if (isPolygon) {
+            path.closePath();
+            g.fill(path);
+        } else {
+            // Keep stroke width visually stable under world-to-screen scaling.
+            AffineTransform tx = g.getTransform();
+            double det = Math.abs(tx.getDeterminant());
+            float base = det > 0 ? (float) (1.0 / Math.sqrt(det)) : 1.0f;
+            float width = strokeWidth != null ? strokeWidth * base : base;
+            g.setStroke(new BasicStroke(width));
+            g.draw(path);
+        }
+
+        AffineTransform tx = g.getTransform();
+        double det = Math.abs(tx.getDeterminant());
+        float base = det > 0 ? (float) (1.0 / Math.sqrt(det)) : 1.0f;
+        g.setStroke(new BasicStroke(base));
     }
 }

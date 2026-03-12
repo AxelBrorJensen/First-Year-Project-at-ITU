@@ -11,30 +11,40 @@ import java.util.Map;
 
 public class MapRenderer {
 
+    private static final Color ROAD_COLOR = Color.BLACK;
+    private static final Color WATER_COLOR = new Color(150, 180, 255);
+    private static final Color LAND_COLOR = new Color(230, 230, 210);
+    static final Color UNTAGGED_AREA_COLOR = new Color(245, 245, 240);
+
     private final List<OsmWay> roads = new ArrayList<>();
     private final List<OsmWay> water = new ArrayList<>();
     private final List<OsmWay> coastline = new ArrayList<>();
+    private final List<OsmWay> heightAreas = new ArrayList<>();
 
     public MapRenderer(Map<Long, OsmWay> ways) {
 
         for (OsmWay way : ways.values()) {
+            Map<String, String> tags = way.getTags();
+            String natural = tags == null ? null : tags.get("natural");
 
-            Map<String,String> tags = way.getTags();
 
-            if(tags.containsKey("highway")){
+          
+
+            if (tags != null && tags.containsKey("highway")) {
                 roads.add(way);
-            }
-            else if("coastline".equals(tags.get("natural"))){
+            } else if ("coastline".equals(natural)) {
                 coastline.add(way);
-            }
-            else if("water".equals(tags.get("natural"))){
+            } else if ("water".equals(natural)) {
                 water.add(way);
+            } else if (isArea(way)) {
+                heightAreas.add(way);
             }
         }
 
         System.out.println("Roads: " + roads.size());
         System.out.println("coastline: " + coastline.size());
         System.out.println("Water: " + water.size());
+        System.out.println("Height areas: " + heightAreas.size());
     }
 
     public void draw(Graphics2D g) {
@@ -43,40 +53,77 @@ public class MapRenderer {
         g.fillRect(-1000,-1000,5000,5000);
 
         drawLand(g);
+        drawHeightAreas(g);
         drawRoads(g);
     }
 
-    private void drawRoads(Graphics2D g){
 
-        g.setColor(Color.BLACK);
-        g.setStroke(new BasicStroke(0.02f));
-
-        for(OsmWay road : roads){
-            road.draw(g);
+    private void drawRoads(Graphics2D g) {
+        for (OsmWay road : roads) {
+            road.draw(g, ROAD_COLOR, 1);
         }
     }
 
-    private void drawLand(Graphics2D g){
+    private void drawWater(Graphics2D g) {
+        for (OsmWay w : water) {
+            w.draw(g, WATER_COLOR, null);
+        }
+    }
 
-        g.setColor(Color.RED);
-        g.setStroke(new BasicStroke(0.02f));
+    private void drawLand(Graphics2D g) {
+        for (OsmWay coast : coastline) {
+            coast.draw(g, LAND_COLOR, null);
+        }
+    }
 
-        for(OsmWay coast : coastline){
+    private void drawHeightAreas(Graphics2D g) {
+        for (OsmWay area : heightAreas) {
+            area.draw(g, getHeightCurveColor(area), null);
+        }
+    }
 
-            List<OsmNode> nodes = coast.getNodes();
-            if(nodes == null || nodes.size() < 2) continue;
+    private boolean isArea(OsmWay way) {
+        List<OsmNode> nodes = way.getNodes();
+        if (nodes == null || nodes.size() < 3) {
+            return false;
+        }
+        OsmNode first = nodes.get(0);
+        OsmNode last = nodes.get(nodes.size() - 1);
+        return first != null && last != null && first.getId() == last.getId();
+    }
 
-            Path2D path = new Path2D.Double();
+    private Color getHeightCurveColor(OsmWay way) {
+        Map<String, String> tags = way.getTags();
+        if (tags == null || tags.isEmpty()) {
+            return UNTAGGED_AREA_COLOR;
+        }
 
-            OsmNode first = nodes.get(0);
-            path.moveTo(first.getLon(), -first.getLat());
+        String rawElevation = tags.get("ele");
+        if (rawElevation == null) {
+            return UNTAGGED_AREA_COLOR;
+        }
 
-            for(int i = 1; i < nodes.size(); i++){
-                OsmNode n = nodes.get(i);
-                path.lineTo(n.getLon(), -n.getLat());
+        try {
+            String cleaned = rawElevation.replace(',', '.').replaceAll("[^0-9+\\-.]", "");
+            if (cleaned.isBlank()) {
+                return UNTAGGED_AREA_COLOR;
             }
 
-            g.draw(path);
+            double elevation = Double.parseDouble(cleaned);
+            double t = Math.max(0.0, Math.min(1.0, (elevation + 50.0) / 1000.0));
+
+            int r = clamp((int) Math.round(186 + 48 * t));
+            int g = clamp((int) Math.round(209 - 90 * t));
+            int b = clamp((int) Math.round(160 - 110 * t));
+
+            return new Color(r, g, b);
+        } catch (NumberFormatException ignored) {
+            return UNTAGGED_AREA_COLOR;
+
         }
+    }
+
+    private int clamp(int value) {
+        return Math.max(0, Math.min(255, value));
     }
 }
