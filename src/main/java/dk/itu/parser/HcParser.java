@@ -27,7 +27,7 @@ public class HcParser extends FileParser {
             List<HeightCurve> curves = new ArrayList<>();
 
             // Empty sea heightcurve
-            HeightCurve sea = new HeightCurve(0,-1,new ArrayList<Coordinate>());
+            HeightCurve sea = new HeightCurve(0,-1,new ArrayList<>());
 
             // adds all heightcurves to curves list
             while((line = br.readLine()) != null){
@@ -82,7 +82,7 @@ public class HcParser extends FileParser {
                     }
 
                 }
-                // If curve doesnt have any possible parent, then sea is its parent
+                // If curve doesn't have any possible parent, then sea is its parent
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
 
