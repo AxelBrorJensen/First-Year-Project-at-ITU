@@ -4,7 +4,6 @@ import dk.itu.models.OsmNode;
 import dk.itu.models.OsmWay;
 
 import java.awt.*;
-import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -13,13 +12,13 @@ public class MapRenderer {
 
     private static final Color ROAD_COLOR = Color.BLACK;
     private static final Color WATER_COLOR = new Color(150, 180, 255);
-    private static final Color LAND_COLOR = new Color(230, 230, 210);
-    static final Color UNTAGGED_AREA_COLOR = new Color(245, 245, 240);
+    private static final Color LAND_COLOR = new Color(210, 235, 200);
+    static final Color UNTAGGED_AREA_COLOR = new Color(205, 232, 195);
 
     private final List<OsmWay> roads = new ArrayList<>();
     private final List<OsmWay> water = new ArrayList<>();
     private final List<OsmWay> coastline = new ArrayList<>();
-    private final List<OsmWay> heightAreas = new ArrayList<>();
+    private final List<OsmWay> untaggedAreas = new ArrayList<>();
 
     public MapRenderer(Map<Long, OsmWay> ways) {
 
@@ -37,14 +36,14 @@ public class MapRenderer {
             } else if ("water".equals(natural)) {
                 water.add(way);
             } else if (isArea(way)) {
-                heightAreas.add(way);
+                untaggedAreas.add(way);
             }
         }
 
         System.out.println("Roads: " + roads.size());
         System.out.println("coastline: " + coastline.size());
         System.out.println("Water: " + water.size());
-        System.out.println("Height areas: " + heightAreas.size());
+        System.out.println("Untagged areas: " + untaggedAreas.size());
     }
 
     public void draw(Graphics2D g) {
@@ -53,7 +52,7 @@ public class MapRenderer {
         g.fillRect(-1000,-1000,5000,5000);
 
         drawLand(g);
-        drawHeightAreas(g);
+        drawUntaggedAreas(g);
         drawRoads(g);
     }
 
@@ -76,9 +75,9 @@ public class MapRenderer {
         }
     }
 
-    private void drawHeightAreas(Graphics2D g) {
-        for (OsmWay area : heightAreas) {
-            area.draw(g, getHeightCurveColor(area), null);
+    private void drawUntaggedAreas(Graphics2D g) {
+        for (OsmWay area : untaggedAreas) {
+            area.draw(g, getUntaggedAreaColor(area), null);
         }
     }
 
@@ -92,35 +91,8 @@ public class MapRenderer {
         return first != null && last != null && first.getId() == last.getId();
     }
 
-    private Color getHeightCurveColor(OsmWay way) {
-        Map<String, String> tags = way.getTags();
-        if (tags == null || tags.isEmpty()) {
+    private Color getUntaggedAreaColor(OsmWay way) {
             return UNTAGGED_AREA_COLOR;
-        }
-
-        String rawElevation = tags.get("ele");
-        if (rawElevation == null) {
-            return UNTAGGED_AREA_COLOR;
-        }
-
-        try {
-            String cleaned = rawElevation.replace(',', '.').replaceAll("[^0-9+\\-.]", "");
-            if (cleaned.isBlank()) {
-                return UNTAGGED_AREA_COLOR;
-            }
-
-            double elevation = Double.parseDouble(cleaned);
-            double t = Math.max(0.0, Math.min(1.0, (elevation + 50.0) / 1000.0));
-
-            int r = clamp((int) Math.round(186 + 48 * t));
-            int g = clamp((int) Math.round(209 - 90 * t));
-            int b = clamp((int) Math.round(160 - 110 * t));
-
-            return new Color(r, g, b);
-        } catch (NumberFormatException ignored) {
-            return UNTAGGED_AREA_COLOR;
-
-        }
     }
 
     private int clamp(int value) {
