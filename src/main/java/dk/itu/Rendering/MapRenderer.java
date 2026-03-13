@@ -1,7 +1,7 @@
 package dk.itu.Rendering;
 
-import dk.itu.models.OsmNode;
-import dk.itu.models.OsmWay;
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.OsmModels.OsmWay;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -54,6 +54,7 @@ public class MapRenderer {
         drawLand(g);
         drawUntaggedAreas(g);
         drawRoads(g);
+        drawWater(g);
     }
 
 
@@ -93,9 +94,5 @@ public class MapRenderer {
 
     private Color getUntaggedAreaColor(OsmWay way) {
             return UNTAGGED_AREA_COLOR;
-    }
-
-    private int clamp(int value) {
-        return Math.max(0, Math.min(255, value));
     }
 }
