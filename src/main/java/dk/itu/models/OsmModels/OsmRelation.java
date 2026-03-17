@@ -1,4 +1,4 @@
-package dk.itu.models;
+package dk.itu.models.OsmModels;
 
 import java.util.HashMap;
 import java.util.List;

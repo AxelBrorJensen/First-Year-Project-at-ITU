@@ -10,6 +10,7 @@ import java.util.List;
 public class TestMap extends Canvas {
 
     private final MapRenderer renderer;
+    private static final double LON_SCALE = 0.65;
     private final SuperAffine transform = new SuperAffine();
 
     public TestMap() {
@@ -28,7 +29,7 @@ public class TestMap extends Canvas {
         double maxLat = bbox.get(2);
         double maxLon = bbox.get(3);
 
-        double mapWidth = maxLon - minLon;
+        double mapWidth = (maxLon - minLon) * LON_SCALE;
         double mapHeight = maxLat - minLat;
 
         double screenWidth = 1000;

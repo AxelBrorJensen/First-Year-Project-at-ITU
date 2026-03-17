@@ -18,6 +18,7 @@ import java.util.List;
 public class App extends DrawingApp {
     private double screenX = 0;
     private double screenY = 0;
+    private static final double LON_SCALE = 0.65;
     private final SuperAffine superAffine = new SuperAffine();
     private final List<Drawable> drawables = new ArrayList<>();
     private MapRenderer mapRenderer;
@@ -60,7 +61,7 @@ public class App extends DrawingApp {
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
-        double mapWidth = maxLon - minLon;
+        double mapWidth = (maxLon - minLon) * LON_SCALE;
         double mapHeight = maxLat - minLat;
 
         if (mapWidth <= 0 || mapHeight <= 0) {
@@ -76,7 +77,7 @@ public class App extends DrawingApp {
         double offsetY = (getHEIGHT() - mapHeight * scale) / 2.0;
 
         superAffine.reset();
-        superAffine.prependTranslation(-minLon, -maxLat);
+        superAffine.prependTranslation(-(minLon * LON_SCALE), -maxLat);
         superAffine.prependScale(scale, scale);
         superAffine.prependScale(1, -1);
         superAffine.prependTranslation(offsetX, offsetY);

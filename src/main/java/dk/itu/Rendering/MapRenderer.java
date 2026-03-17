@@ -1,7 +1,7 @@
 package dk.itu.Rendering;
 
-import dk.itu.models.OsmNode;
-import dk.itu.models.OsmWay;
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.OsmModels.OsmWay;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -26,7 +26,13 @@ public class MapRenderer {
             Map<String, String> tags = way.getTags();
             String natural = tags == null ? null : tags.get("natural");
             if (tags != null && tags.containsKey("highway")) {
+
+                String highway = tags.get("highway");
+                if ("construction".equals(highway) || "proposed".equals(highway)) {
+                    continue;
+                }
                 roads.add(way);
+
             } else if ("coastline".equals(natural)) {
                 coastline.add(way);
             } else if ("water".equals(natural)) {
@@ -49,12 +55,14 @@ public class MapRenderer {
         drawLand(g);
         drawUntaggedAreas(g);
         drawRoads(g);
+        drawWater(g);
     }
 
 
     private void drawRoads(Graphics2D g) {
         for (OsmWay road : roads) {
             road.draw(g, ROAD_COLOR, 1);
+
         }
     }
 
@@ -88,9 +96,5 @@ public class MapRenderer {
 
     private Color getUntaggedAreaColor(OsmWay way) {
             return UNTAGGED_AREA_COLOR;
-    }
-
-    private int clamp(int value) {
-        return Math.max(0, Math.min(255, value));
     }
 }

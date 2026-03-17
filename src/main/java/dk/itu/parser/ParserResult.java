@@ -1,8 +1,8 @@
 package dk.itu.parser;
 
-import dk.itu.models.OsmNode;
-import dk.itu.models.OsmRelation;
-import dk.itu.models.OsmWay;
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.OsmModels.OsmRelation;
+import dk.itu.models.OsmModels.OsmWay;
 
 import java.util.ArrayList;
 import java.util.List;

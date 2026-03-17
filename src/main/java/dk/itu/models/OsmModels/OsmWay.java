@@ -1,4 +1,4 @@
-package dk.itu.models;
+package dk.itu.models.OsmModels;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -12,6 +12,8 @@ public class OsmWay extends OsmElement {
 
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
+    private static final double LON_SCALE = 0.65;
+
 
     public OsmWay(long id, List<OsmNode> nodes, HashMap<String, String> tags) {
         super(id);
@@ -38,13 +40,14 @@ public class OsmWay extends OsmElement {
 
         if (first == null) return;
 
-        path.moveTo(first.getLon(), first.getLat());
+        path.moveTo(first.getLon() * LON_SCALE, first.getLat());
 
         for (int i = 1; i < nodes.size(); i++) {
             OsmNode n = nodes.get(i);
             if (n == null) continue;
-            path.lineTo(n.getLon(), n.getLat());
+            path.lineTo(n.getLon() * LON_SCALE, n.getLat());
         }
+
 
         OsmNode last = nodes.get(nodes.size() - 1);
         boolean isPolygon = nodes.size() >= 3 && last != null && first.getId() == last.getId();
