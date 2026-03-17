@@ -1,7 +1,7 @@
 package dk.itu.Rendering;
 
-import dk.itu.models.OsmNode;
-import dk.itu.models.OsmWay;
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.OsmModels.OsmWay;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -10,7 +10,7 @@ import java.util.Map;
 
 public class MapRenderer {
 
-    private static final Color ROAD_COLOR = Color.BLACK;
+    private static final Color ROAD_COLOR = new Color(74, 79, 85);
     private static final Color WATER_COLOR = new Color(150, 180, 255);
     private static final Color LAND_COLOR = new Color(210, 235, 200);
     static final Color UNTAGGED_AREA_COLOR = new Color(205, 232, 195);
@@ -25,12 +25,14 @@ public class MapRenderer {
         for (OsmWay way : ways.values()) {
             Map<String, String> tags = way.getTags();
             String natural = tags == null ? null : tags.get("natural");
-
-
-          
-
             if (tags != null && tags.containsKey("highway")) {
+
+                String highway = tags.get("highway");
+                if ("construction".equals(highway) || "proposed".equals(highway)) {
+                    continue;
+                }
                 roads.add(way);
+
             } else if ("coastline".equals(natural)) {
                 coastline.add(way);
             } else if ("water".equals(natural)) {
@@ -39,7 +41,6 @@ public class MapRenderer {
                 untaggedAreas.add(way);
             }
         }
-
         System.out.println("Roads: " + roads.size());
         System.out.println("coastline: " + coastline.size());
         System.out.println("Water: " + water.size());
@@ -54,12 +55,14 @@ public class MapRenderer {
         drawLand(g);
         drawUntaggedAreas(g);
         drawRoads(g);
+        drawWater(g);
     }
 
 
     private void drawRoads(Graphics2D g) {
         for (OsmWay road : roads) {
             road.draw(g, ROAD_COLOR, 1);
+
         }
     }
 
@@ -93,9 +96,5 @@ public class MapRenderer {
 
     private Color getUntaggedAreaColor(OsmWay way) {
             return UNTAGGED_AREA_COLOR;
-    }
-
-    private int clamp(int value) {
-        return Math.max(0, Math.min(255, value));
     }
 }

@@ -10,10 +10,10 @@ import java.util.HashMap;
 import java.util.List;
 
 import dk.itu.Interfaces_Abstract.FileParser;
-import dk.itu.models.Member;
-import dk.itu.models.OsmNode;
-import dk.itu.models.OsmRelation;
-import dk.itu.models.OsmWay;
+import dk.itu.models.OsmModels.Member;
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.OsmModels.OsmRelation;
+import dk.itu.models.OsmModels.OsmWay;
 
 public class OsmParser extends FileParser {
 
@@ -108,15 +108,9 @@ public class OsmParser extends FileParser {
             List<Member> members = new ArrayList<>();
             HashMap<String,String> tags = new HashMap<>();
 
-
-
             while ((line = br.readLine()) != null) {
-
                 line = line.trim();
-
                 if(line.contains("</relation>")){ break;}
-
-
                 if(line.startsWith("<member")) {
                     String type = getAttribute(line,"type");
                     String role = getAttribute(line,"role");
@@ -150,12 +144,8 @@ public class OsmParser extends FileParser {
                             break;
                         }
                         default: break;
-
                     }
-
                 }
-
-
                 else if(line.startsWith("<tag")) {
                     tags.put(getAttribute(line,"k"),getAttribute(line,"v"));
                 }
