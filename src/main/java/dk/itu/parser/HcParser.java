@@ -81,14 +81,16 @@ public class HcParser extends FileParser {
 
                     if(pointInPolygon(point, hc.getCoords())){
                         //Choose smallest parent
-                        if(best == null||hc.getHeight()<best.getHeight()){
+                        if(best == null||hc.getHeight()>best.getHeight()){
                             best = hc;
                         }
                     }
                 }
                 // If curve doesn't have any possible parent, then sea is its parent
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
+
             }
+
 
             // TODO: TEST CHILDREN, and if children gets added properly
             // TODO: ADD Node references to point to OsmNode objects
@@ -98,6 +100,7 @@ public class HcParser extends FileParser {
         } catch (IOException e) {
             System.out.println("Error reading file " + fileName);
         }
+
         return hcd;
     }
 
