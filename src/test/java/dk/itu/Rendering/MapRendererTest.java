@@ -1,7 +1,7 @@
 package dk.itu.Rendering;
 
-import dk.itu.models.OsmNode;
-import dk.itu.models.OsmWay;
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.OsmModels.OsmWay;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;

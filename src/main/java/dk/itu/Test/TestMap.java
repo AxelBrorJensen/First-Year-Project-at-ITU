@@ -4,13 +4,13 @@ import dk.itu.Rendering.MapRenderer;
 import dk.itu.SuperAffine;
 import dk.itu.parser.OsmParser;
 
-import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-public class TestMap extends JPanel {
+public class TestMap extends Canvas {
 
     private final MapRenderer renderer;
+    private static final double LON_SCALE = 0.65;
     private final SuperAffine transform = new SuperAffine();
 
     public TestMap() {
@@ -29,7 +29,7 @@ public class TestMap extends JPanel {
         double maxLat = bbox.get(2);
         double maxLon = bbox.get(3);
 
-        double mapWidth = maxLon - minLon;
+        double mapWidth = (maxLon - minLon) * LON_SCALE;
         double mapHeight = maxLat - minLat;
 
         double screenWidth = 1000;
@@ -50,9 +50,7 @@ public class TestMap extends JPanel {
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-
+    public void paint(Graphics g) {
         Graphics2D g2 = (Graphics2D) g;
 
         // Apply transform
@@ -62,15 +60,18 @@ public class TestMap extends JPanel {
     }
 
     public static void main(String[] args) {
+        Frame frame = new Frame("Bornholm Map Test");
+        TestMap canvas = new TestMap();
 
-        JFrame frame = new JFrame("Bornholm Map Test");
-
-        TestMap panel = new TestMap();
-
-        frame.add(panel);
-
+        frame.add(canvas);
         frame.setSize(1000, 800);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        //Closing the window
+        frame.addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                frame.dispose();
+            }
+        });
         frame.setVisible(true);
     }
 }
