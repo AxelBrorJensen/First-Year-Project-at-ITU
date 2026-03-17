@@ -107,5 +107,18 @@ public class HcParserTest {
         assertEquals(curves.get(5).getId(), c2.getId());
         assertEquals(2, h1_children.size());
     }
+    @Test
+    public void HeightChildrenTest() {
+        HcParser hcParser = new HcParser("BadCaseTestHeightCurve.hc");
+        HeightCurveData hcd = hcParser.parse();
+        List<HeightCurve> curves = hcd.curves;
+        // Debugging hints
+        for(HeightCurve curve : curves) {
+            System.out.println(curve +" - " + curve.getHeight());
+            for(HeightCurve child : curve.getChildren()) {
+                System.out.println(child.getHeight());
+            }
+        }
+    }
 
 }
