@@ -92,6 +92,7 @@ public class HcParserTest {
     @Test
     public void ChildrenTest() {
         List<HeightCurve> curves = heightCurveData.curves;
+        // Debugging hints
         for(HeightCurve curve : curves) {
             System.out.println(curve +" - " + curve.getHeight());
             for(HeightCurve child : curve.getChildren()) {
