@@ -3,14 +3,9 @@ package dk.itu.parser;
 import dk.itu.Interfaces_Abstract.FileParser;
 import dk.itu.models.HeightCurve.*;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class HcParser extends FileParser {
     private final String fileName;
@@ -90,7 +85,6 @@ public class HcParser extends FileParser {
                             best = hc;
                         }
                     }
-
                 }
                 // If curve doesn't have any possible parent, then sea is its parent
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
