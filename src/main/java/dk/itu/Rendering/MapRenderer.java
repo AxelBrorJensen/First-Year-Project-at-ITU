@@ -30,7 +30,13 @@ public class MapRenderer {
           
 
             if (tags != null && tags.containsKey("highway")) {
+
+                String highway = tags.get("highway");
+                if ("construction".equals(highway) || "proposed".equals(highway)) {
+                    continue;
+                }
                 roads.add(way);
+
             } else if ("coastline".equals(natural)) {
                 coastline.add(way);
             } else if ("water".equals(natural)) {
@@ -61,6 +67,7 @@ public class MapRenderer {
     private void drawRoads(Graphics2D g) {
         for (OsmWay road : roads) {
             road.draw(g, ROAD_COLOR, 1);
+
         }
     }
 
