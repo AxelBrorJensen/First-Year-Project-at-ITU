@@ -91,6 +91,7 @@ public class HcParser extends FileParser {
             }
 
             // TODO: TEST CHILDREN, and if children gets added properly
+            // TODO: ADD Node references to point to OsmNode objects
 
             hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves);
 
