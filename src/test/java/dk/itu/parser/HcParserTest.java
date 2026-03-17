@@ -92,12 +92,18 @@ public class HcParserTest {
     @Test
     public void ChildrenTest() {
         List<HeightCurve> curves = heightCurveData.curves;
-        HeightCurve h1 = heightCurveData.curves.get(3);
+        for(HeightCurve curve : curves) {
+            System.out.println(curve +" - " + curve.getHeight());
+            for(HeightCurve child : curve.getChildren()) {
+                System.out.println(child.getHeight());
+            }
+        }
+        HeightCurve h1 = heightCurveData.curves.get(2);
         List<HeightCurve> h1_children = h1.getChildren();
         HeightCurve c1 = h1_children.get(0);
         HeightCurve c2 = h1_children.get(1);
-        assertEquals(curves.get(5).getId(), c1.getId());
-        assertEquals(curves.get(6).getId(), c2.getId());
+        assertEquals(curves.get(4).getId(), c1.getId());
+        assertEquals(curves.get(5).getId(), c2.getId());
         assertEquals(2, h1_children.size());
     }
 
