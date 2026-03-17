@@ -108,15 +108,9 @@ public class OsmParser extends FileParser {
             List<Member> members = new ArrayList<>();
             HashMap<String,String> tags = new HashMap<>();
 
-
-
             while ((line = br.readLine()) != null) {
-
                 line = line.trim();
-
                 if(line.contains("</relation>")){ break;}
-
-
                 if(line.startsWith("<member")) {
                     String type = getAttribute(line,"type");
                     String role = getAttribute(line,"role");
@@ -150,12 +144,8 @@ public class OsmParser extends FileParser {
                             break;
                         }
                         default: break;
-
                     }
-
                 }
-
-
                 else if(line.startsWith("<tag")) {
                     tags.put(getAttribute(line,"k"),getAttribute(line,"v"));
                 }
