@@ -101,34 +101,32 @@ public class HcParser extends FileParser {
         return hcd;
     }
 
-    private boolean pointInPolygon(Coordinate coordinate, List<Coordinate> poly){
+    private boolean pointInPolygon(Coordinate c, List<Coordinate> poly) {
         if (poly == null || poly.size() < 3) return false;
-        // The coordinates of the point
-        double qx = coordinate.getLat();
-        double qy = coordinate.getLon();
+
+        double qx = c.getLon();
+        double qy = c.getLat();
 
         boolean inside = false;
-
         int n = poly.size();
 
-        // For loop. j is 1 ahead of i.
-        for(int i = 0, j = n-1; i<n;j=i++){
-            double ax = poly.get(i).getLat();
-            double ay = poly.get(i).getLon();
+        //int j is 1 ahead of i
+        for (int i = 0, j = n - 1; i < n; j = i++) {
 
-            double bx = poly.get(j).getLat();
-            double by = poly.get(j).getLon();
+            double ax = poly.get(i).getLon();
+            double ay = poly.get(i).getLat();
 
-            // YIntersect
-            if(qy<ay != qy<by){
-                double xIntersect = ax + (qy - ay) * (bx - ax) / (by - ay);
+            double bx = poly.get(j).getLon();
+            double by = poly.get(j).getLat();
 
-                if(qx<xIntersect){
-                    // Inside flicker
-                    inside = !inside;
-                }
+            if (ax == bx && ay == by) continue;
+
+            boolean intersects = ((ay > qy) != (by > qy)) &&
+                    (qx < (bx - ax) * (qy - ay) / (by - ay) + ax);
+
+            if (intersects) {
+                inside = !inside;
             }
-
         }
         return inside;
     }

@@ -23,6 +23,9 @@ public class HcParserTest {
         HcParser hcParser = new HcParser("example.hc");
         heightCurveData = hcParser.parse();
     }
+
+    // This first part tests if the parser, parses the data and adds it to the correct parameters.
+
     @Test
     public void notNullTest() {assertNotNull(heightCurveData);}
 
@@ -75,4 +78,27 @@ public class HcParserTest {
             assertEquals(testcoords.get(i).getLon(), coords.get(i).getLon(), EPS);
         }
     }
+
+    // This next part will test wether each heightcurve has the correct children assigned
+
+    @Test
+    public void seaChildrenTest() {
+        List<HeightCurve> seaChildren = heightCurveData.getSea().getChildren();
+        HeightCurve coast = heightCurveData.curves.getFirst();
+        assertEquals(2, seaChildren.size());
+        assertEquals(coast.getId(), seaChildren.getFirst().getId());
+    }
+
+    @Test
+    public void ChildrenTest() {
+        List<HeightCurve> curves = heightCurveData.curves;
+        HeightCurve h1 = heightCurveData.curves.get(3);
+        List<HeightCurve> h1_children = h1.getChildren();
+        HeightCurve c1 = h1_children.get(0);
+        HeightCurve c2 = h1_children.get(1);
+        assertEquals(curves.get(5).getId(), c1.getId());
+        assertEquals(curves.get(6).getId(), c2.getId());
+        assertEquals(2, h1_children.size());
+    }
+
 }
