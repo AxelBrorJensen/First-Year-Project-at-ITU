@@ -25,4 +25,7 @@ public class HeightCurveData {
         this.sea = sea;
         this.curves = List.copyOf(curves);
     }
+    public HeightCurve getSea() {
+        return this.sea;
+    }
 }

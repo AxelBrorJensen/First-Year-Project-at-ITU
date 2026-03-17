@@ -51,6 +51,16 @@ HcParser (HeightCurve): For the coming week we wish to get the HC-Parser to func
 We have also started to look more on how the HC-Parser should be able to check whether or not a point or a polygon is inside one another, which would help us very much later on, regarding rising sea levels and route finding
 
 
+Parsing:
+OsmParser:
+
+
+HcParser:
+Coordinate:
+HeightCurve
+HeightCurveData
+
+
 Coordinate:
 Coordinate is a class that consists of two parameters, latitude and longitude. This class is used to store these two coordinates and consists of two getter methods getLat() and getLon().
 
