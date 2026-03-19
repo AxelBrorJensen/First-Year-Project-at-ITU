@@ -49,7 +49,7 @@ public class MapRenderer {
         System.out.println("Untagged areas: " + untaggedAreas.size());
     }
 
-    public void draw(Graphics2D g) {
+    public void draw(Graphics2D g,  double zoomLevel) {
 
         g.setColor(new Color(200,220,255));
         g.fillRect(-1000,-1000,5000,5000);
@@ -57,18 +57,34 @@ public class MapRenderer {
         drawLand(g);
         drawWater(g);
         drawUntaggedAreas(g);
-        drawRoads(g);
+        drawRoads(g, zoomLevel);
 
     }
 
 
-    private void drawRoads(Graphics2D g) {
+    private void drawRoads(Graphics2D g, double zoomLevel) {
         for (OsmWay road : roads) {
             Map<String, String> tags = road.getTags();
             if (tags == null) continue;
 
             String highway = tags.get("highway");
             if (highway == null) continue;
+
+            if (zoomLevel < 2000) {
+                if (!(highway.equals("motorway") || highway.equals("trunk"))) {
+                    continue;
+                }
+
+            } else if (zoomLevel < 8000) {
+                if (!(highway.equals("motorway") ||
+                        highway.equals("trunk") ||
+                        highway.equals("primary") ||
+                        highway.equals("secondary") ||
+                        highway.equals("tertiary"))) {
+                    continue;
+                }
+            }
+
 
             Color color;
             int width;
