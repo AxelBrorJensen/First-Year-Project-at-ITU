@@ -90,8 +90,11 @@ public class App extends DrawingApp {
             gc.clearRect(0, 0, getWIDTH(), getHEIGHT());
             gc.setTransform(superAffine);
 
+            double zoomLevel = superAffine.getScaleX();
+
             if (mapRenderer != null) {
-                mapRenderer.draw(gc);
+                mapRenderer.draw(gc, zoomLevel);
+
             }
 
             for (Drawable drawable : drawables) {
