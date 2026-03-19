@@ -10,6 +10,7 @@ public class HeightCurve {
     List<Coordinate> coords;
     List<HeightCurve> children;
     boolean submerged;
+    private final BBox bbox;
 
     public HeightCurve() {
         this(0L, 0.0, new ArrayList<>(), new ArrayList<>());
@@ -25,6 +26,7 @@ public class HeightCurve {
         this.coords = coords != null ? coords : new ArrayList<>();
         this.children = children != null ? children : new ArrayList<>();
         this.submerged = false;
+        this.bbox = BBox.compute(coords);
     }
 
     public void addChild(HeightCurve child) {
@@ -55,5 +57,9 @@ public class HeightCurve {
         Coordinate a = coords.getFirst();
         Coordinate b = coords.getLast();
         return (a.getLat() == b.getLat()) && (a.getLon() == b.getLon());
+    }
+
+    public BBox getBBox(){
+        return bbox;
     }
 }

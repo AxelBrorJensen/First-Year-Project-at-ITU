@@ -70,6 +70,8 @@ public class HcParser extends FileParser {
                 //representative point
                 if(curve.getCoords().isEmpty()) continue;
                 Coordinate point = curve.getCoords().getFirst();
+                double qx = point.getLon();
+                double qy = point.getLat();
 
                 // Bestparent
                 HeightCurve best = null;
@@ -79,7 +81,7 @@ public class HcParser extends FileParser {
                     //Skip same curve
                     if(hc==curve) continue;
 
-                    if(pointInPolygon(point, hc.getCoords())){
+                    if(hc.getBBox().contains(point) && pointInPolygon(qx, qy, hc.getCoords())){
                         //Choose smallest parent
                         if(best == null||hc.getHeight()>best.getHeight()){
                             best = hc;
@@ -102,11 +104,8 @@ public class HcParser extends FileParser {
         return hcd;
     }
 
-    private boolean pointInPolygon(Coordinate c, List<Coordinate> poly) {
+    private boolean pointInPolygon(double qx, double qy, List<Coordinate> poly) {
         if (poly == null || poly.size() < 3) return false;
-
-        double qx = c.getLon();
-        double qy = c.getLat();
 
         boolean inside = false;
         int n = poly.size();
