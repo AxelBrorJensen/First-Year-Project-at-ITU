@@ -10,7 +10,8 @@ import java.util.Map;
 
 public class MapRenderer {
 
-    //private static final Color ROAD_COLOR = Color.BLACK;
+
+    private static final Color ROAD_COLOR = new Color(74, 79, 85);
     private static final Color WATER_COLOR = new Color(150, 180, 255);
     private static final Color LAND_COLOR = new Color(210, 235, 200);
     static final Color UNTAGGED_AREA_COLOR = new Color(205, 232, 195);
@@ -25,9 +26,6 @@ public class MapRenderer {
         for (OsmWay way : ways.values()) {
             Map<String, String> tags = way.getTags();
             String natural = tags == null ? null : tags.get("natural");
-
-
-
 
             if (tags != null && tags.containsKey("highway")) {
 
@@ -45,7 +43,6 @@ public class MapRenderer {
                 untaggedAreas.add(way);
             }
         }
-
         System.out.println("Roads: " + roads.size());
         System.out.println("coastline: " + coastline.size());
         System.out.println("Water: " + water.size());

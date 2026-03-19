@@ -50,4 +50,10 @@ public class HeightCurve {
     public boolean isSubmerged() {
         return submerged;
     }
+
+    public boolean isClosed(){
+        Coordinate a = coords.getFirst();
+        Coordinate b = coords.getLast();
+        return (a.getLat() == b.getLat()) && (a.getLon() == b.getLon());
+    }
 }

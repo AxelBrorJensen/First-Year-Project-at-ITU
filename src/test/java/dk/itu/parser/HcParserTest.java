@@ -1,0 +1,138 @@
+package dk.itu.parser;
+
+import dk.itu.models.HeightCurve.*;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.*;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+public class HcParserTest {
+
+    private static final double EPS = 1e-9;
+
+    private HeightCurveData heightCurveData;
+
+    @BeforeAll
+    public void setUp() {
+        HcParser hcParser = new HcParser("example.hc");
+        heightCurveData = hcParser.parse();
+    }
+
+    // This first part tests if the parser, parses the data and adds it to the correct parameters.
+
+    @Test
+    public void notNullTest() {assertNotNull(heightCurveData);}
+
+    @Test
+    public void boundingBoxTest() {
+        assertEquals(-90, heightCurveData.minLat, EPS);
+        assertEquals(-180, heightCurveData.minLon, EPS);
+        assertEquals(90, heightCurveData.maxLat, EPS);
+        assertEquals(180, heightCurveData.maxLon, EPS);
+    }
+
+    @Test
+    public void idMatchTest() {
+        long idfirst = 100;
+        long idlast = 310;
+
+        List<HeightCurve> heightCurves = heightCurveData.curves;
+
+        assertEquals(idfirst,heightCurves.getFirst().getId());
+        assertEquals(idlast,heightCurves.getLast().getId());
+    }
+
+    @Test
+    public void heightTest(){
+
+        List<HeightCurve> heightCurves = heightCurveData.curves;
+
+        assertEquals(0.0, heightCurves.get(0).getHeight(), EPS);
+        assertEquals(0.0, heightCurves.get(1).getHeight(), EPS);
+        assertEquals(2.5, heightCurves.get(2).getHeight(), EPS);
+        assertEquals(5, heightCurves.get(4).getHeight(), EPS);
+    }
+
+    @Test
+    public void latAndLonTest() {
+        List<Coordinate> testcoords = new ArrayList<>();
+        testcoords.add(new Coordinate(4.2, 0));
+        testcoords.add(new Coordinate(2.2, 4.2));
+        testcoords.add(new Coordinate(-2.2, 4.0));
+        testcoords.add(new Coordinate(-4.2, 1.2));
+        testcoords.add(new Coordinate(-4.0, -3.2));
+        testcoords.add(new Coordinate(-1.2, -4.6));
+        testcoords.add(new Coordinate(3.8, -3.6));
+        testcoords.add(new Coordinate(4.2, 0));
+
+        List<Coordinate> coords = heightCurveData.curves.getFirst().getCoords();
+
+        for(int i = 0; i < testcoords.size(); i++) {
+            assertEquals(testcoords.get(i).getLat(), coords.get(i).getLat(), EPS);
+            assertEquals(testcoords.get(i).getLon(), coords.get(i).getLon(), EPS);
+        }
+    }
+
+    // This next part will test wether each heightcurve has the correct children assigned
+
+    @Test
+    public void seaChildrenTest() {
+        List<HeightCurve> seaChildren = heightCurveData.getSea().getChildren();
+        HeightCurve coast = heightCurveData.curves.getFirst();
+        assertEquals(2, seaChildren.size());
+        assertEquals(coast.getId(), seaChildren.getFirst().getId());
+    }
+
+    @Test
+    public void ChildrenTest() {
+        List<HeightCurve> curves = heightCurveData.curves;
+        // Debugging hints
+        for(HeightCurve curve : curves) {
+            System.out.println(curve +" - " + curve.getHeight());
+            for(HeightCurve child : curve.getChildren()) {
+                System.out.println(child.getHeight());
+            }
+        }
+        HeightCurve h1 = heightCurveData.curves.get(2);
+        List<HeightCurve> h1_children = h1.getChildren();
+        HeightCurve c1 = h1_children.get(0);
+        HeightCurve c2 = h1_children.get(1);
+        assertEquals(curves.get(4).getId(), c1.getId());
+        assertEquals(curves.get(5).getId(), c2.getId());
+        assertEquals(2, h1_children.size());
+    }
+    @Test
+    public void HeightChildrenTest() {
+        HcParser hcParser = new HcParser("BadCaseTestHeightCurve.hc");
+        HeightCurveData hcd = hcParser.parse();
+        List<HeightCurve> curves = hcd.curves;
+        // Debugging hints
+        for(HeightCurve curve : curves) {
+            System.out.println(curve +" - " + curve.getHeight());
+            for(HeightCurve child : curve.getChildren()) {
+                System.out.println(child.getHeight());
+            }
+        }
+    }
+
+    @Test
+    public void CurvesAreClosedTest() {
+        HcParser hcParser = new HcParser("tuna/tuna.hc");
+        HeightCurveData hcd = hcParser.parse();
+        List<HeightCurve> curves = hcd.curves;
+        boolean isNotClosed = false;
+        for(HeightCurve curve : curves) {
+            if(!curve.isClosed()) {
+                isNotClosed = true;
+            }
+        }
+        assertFalse(isNotClosed);
+    }
+
+}
