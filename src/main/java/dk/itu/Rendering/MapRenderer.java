@@ -100,7 +100,7 @@ public class MapRenderer {
                 case "unclassified":
                 case "living_street":
                     width = 1;
-                    color = new Color(140, 140, 140); // 🔥 sweet spot
+                    color = new Color(140, 140, 140);
                     break;
 
                 case "service":
