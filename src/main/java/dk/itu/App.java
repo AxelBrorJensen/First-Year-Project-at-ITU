@@ -49,7 +49,7 @@ public class App extends DrawingApp {
         OsmParser parser = new OsmParser("bornholm/bornholm.osm");
         parser.parse();
 
-        mapRenderer = new MapRenderer(parser.getOsmWayMap());
+        mapRenderer = new MapRenderer(parser.getOsmWayMap(), parser.getOsmRelationMap());
 
         List<Double> bbox = parser.getBoundingBox();
         if (bbox.size() >= 4) {
