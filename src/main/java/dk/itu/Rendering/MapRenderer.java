@@ -10,7 +10,7 @@ import java.util.Map;
 
 public class MapRenderer {
 
-    private static final Color ROAD_COLOR = Color.BLACK;
+    //private static final Color ROAD_COLOR = Color.BLACK;
     private static final Color WATER_COLOR = new Color(150, 180, 255);
     private static final Color LAND_COLOR = new Color(210, 235, 200);
     static final Color UNTAGGED_AREA_COLOR = new Color(205, 232, 195);
@@ -27,7 +27,7 @@ public class MapRenderer {
             String natural = tags == null ? null : tags.get("natural");
 
 
-          
+
 
             if (tags != null && tags.containsKey("highway")) {
 
@@ -58,16 +58,68 @@ public class MapRenderer {
         g.fillRect(-1000,-1000,5000,5000);
 
         drawLand(g);
+        drawWater(g);
         drawUntaggedAreas(g);
         drawRoads(g);
-        drawWater(g);
+
     }
 
 
     private void drawRoads(Graphics2D g) {
         for (OsmWay road : roads) {
-            road.draw(g, ROAD_COLOR, 1);
+            Map<String, String> tags = road.getTags();
+            if (tags == null) continue;
 
+            String highway = tags.get("highway");
+            if (highway == null) continue;
+
+            Color color;
+            int width;
+
+            switch (highway) {
+
+                case "motorway":
+                case "trunk":
+                    width = 4;
+                    color = Color.BLACK;
+                    break;
+
+                case "primary":
+                    width = 3;
+                    color = new Color(60, 60, 60);
+                    break;
+
+                case "secondary":
+                    width = 2;
+                    color = new Color(90, 90, 90);
+                    break;
+
+                case "tertiary":
+                    width = 2;
+                    color = new Color(110, 110, 110);
+                    break;
+
+                case "residential":
+                case "unclassified":
+                case "living_street":
+                    width = 1;
+                    color = new Color(140, 140, 140); // 🔥 sweet spot
+                    break;
+
+                case "service":
+                    width = 1;
+                    color = new Color(160, 160, 160);
+                    break;
+
+                default:
+                    width = 1;
+                    color = new Color(150, 150, 150);
+            }
+            if ("yes".equals(tags.get("tunnel"))) {
+                color = new Color(120, 120, 120);
+            }
+
+            road.draw(g, color, width);
         }
     }
 
