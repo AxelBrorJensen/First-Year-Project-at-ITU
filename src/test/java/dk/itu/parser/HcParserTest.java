@@ -121,4 +121,18 @@ public class HcParserTest {
         }
     }
 
+    @Test
+    public void CurvesAreClosedTest() {
+        HcParser hcParser = new HcParser("tuna/tuna.hc");
+        HeightCurveData hcd = hcParser.parse();
+        List<HeightCurve> curves = hcd.curves;
+        boolean isNotClosed = false;
+        for(HeightCurve curve : curves) {
+            if(!curve.isClosed()) {
+                isNotClosed = true;
+            }
+        }
+        assertFalse(isNotClosed);
+    }
+
 }
