@@ -28,4 +28,23 @@ public class HeightCurveData {
     public HeightCurve getSea() {
         return this.sea;
     }
+    public double getMinLat() {
+        return minLat;
+    }
+
+    public double getMaxLat() {
+        return maxLat;
+    }
+
+    public double getMinLon() {
+        return minLon;
+    }
+
+    public double getMaxLon() {
+        return maxLon;
+    }
+
+    public List<HeightCurve> getCurves() {
+        return curves;
+    }
 }
