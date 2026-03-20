@@ -34,6 +34,7 @@ public class Benchmarks {
     }
     public static void  BenchmarkHcParsing(){
         final String path = "tuna/tuna.hc";
+
         Mark7("HcParser.parse(file)", i -> {
             try {
                 HcParser p =  new HcParser(path);
