@@ -47,21 +47,27 @@ public class HcParser extends FileParser {
                             double lat = getAttributeDouble(inner, "lat");
                             double lon = getAttributeDouble(inner, "lon");
 
-                            if (id < 0) {
-                                if (lat < minLat) minLat = lat;
-                                if (lat > maxLat) maxLat = lat;
-                                if (lon < minLon) minLon = lon;
-                                if (lon > maxLon) maxLon = lon;
-                            } else {
-                                coords.add(new Coordinate(lat, lon));
+                            // skip global bbox junk
+                            if (Math.abs(lat) == 90.0 || Math.abs(lon) == 180.0) {
+                                continue;
                             }
+                            // gem coordinate
+                            coords.add(new Coordinate(lat, lon));
+
+                            // opdater bbox KUN for valide points
+                            if (lat < minLat) minLat = lat;
+                            if (lat > maxLat) maxLat = lat;
+                            if (lon < minLon) minLon = lon;
+                            if (lon > maxLon) maxLon = lon;
                         }
                         // ignore all other tags like <nd ref="..."/>
                     }
 
                     // Only store normal curves
                     if (id >= 0) {
-                        curves.add(new HeightCurve(id, height, coords));
+                        if (coords.size() >= 2) {
+                            curves.add(new HeightCurve(id, height, coords));
+                        }
                     }
                 }
             }
@@ -88,7 +94,6 @@ public class HcParser extends FileParser {
                 }
                 // If curve doesn't have any possible parent, then sea is its parent
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
-
             }
 
             // TODO: ADD Node references to point to OsmNode objects
@@ -98,7 +103,6 @@ public class HcParser extends FileParser {
         } catch (IOException e) {
             System.out.println("Error reading file " + fileName);
         }
-
         return hcd;
     }
 
