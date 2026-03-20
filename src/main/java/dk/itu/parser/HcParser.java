@@ -71,6 +71,12 @@ public class HcParser extends FileParser {
                     }
                 }
             }
+
+            GridIndex<HeightCurve> grid = new GridIndex<>(512, minLat, maxLat, minLon, maxLon);
+            for (HeightCurve c : curves){
+                grid.insert(c);
+            }
+
             // Iterate over curves
             for(HeightCurve curve : curves){
                 //representative point
@@ -78,12 +84,13 @@ public class HcParser extends FileParser {
                 Coordinate point = curve.getCoords().getFirst();
                 double qx = point.getLon();
                 double qy = point.getLat();
+                List<HeightCurve> candidates = grid.query(point);
 
                 // Bestparent
                 HeightCurve best = null;
 
                 //iterate over curves again. O(n^2), primitive solution
-                for(HeightCurve hc : curves){
+                for(HeightCurve hc : candidates){
                     //Skip same curve
                     if(hc==curve) continue;
 

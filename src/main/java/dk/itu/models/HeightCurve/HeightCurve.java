@@ -3,7 +3,7 @@ package dk.itu.models.HeightCurve;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HeightCurve {
+public class HeightCurve implements HasBBox {
     // heightcurve class, Logic of when things are submerged
     long id;
     double height;
@@ -58,7 +58,7 @@ public class HeightCurve {
         Coordinate b = coords.getLast();
         return (a.getLat() == b.getLat()) && (a.getLon() == b.getLon());
     }
-
+    @Override
     public BBox getBBox(){
         return bbox;
     }
