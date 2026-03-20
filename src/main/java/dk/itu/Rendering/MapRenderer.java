@@ -12,7 +12,7 @@ public class MapRenderer {
 
 
     private static final Color ROAD_COLOR = new Color(74, 79, 85);
-    private static final Color WATER_COLOR = new Color(150, 180, 255);
+    private static final Color WATER_COLOR = new Color(150, 200, 255);
     private static final Color LAND_COLOR = new Color(210, 235, 200);
     static final Color UNTAGGED_AREA_COLOR = new Color(205, 232, 195);
 
@@ -50,10 +50,6 @@ public class MapRenderer {
     }
 
     public void draw(Graphics2D g,  double zoomLevel) {
-
-        g.setColor(new Color(200,220,255));
-        g.fillRect(-1000,-1000,5000,5000);
-
         drawLand(g);
         drawWater(g);
         drawUntaggedAreas(g);

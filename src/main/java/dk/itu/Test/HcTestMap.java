@@ -25,7 +25,7 @@ public class HcTestMap extends Canvas implements Runnable {
     private int lastMouseY;
 
     public HcTestMap() {
-        HcParser parser = new HcParser("tuna/tuna.hc");
+        HcParser parser = new HcParser("bornholm/bornholm.hc");
         this.data = parser.parse();
         this.renderer = new HcRendering(this.data);
 
@@ -56,7 +56,7 @@ public class HcTestMap extends Canvas implements Runnable {
 
         // Zoom (scroll + zoom omkring mus)
         addMouseWheelListener(e -> {
-            double zoomFactor = 1.05;
+            double zoomFactor = 1.005;
 
             double mouseX = e.getX();
             double mouseY = e.getY();

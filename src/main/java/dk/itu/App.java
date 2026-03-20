@@ -1,7 +1,10 @@
 package dk.itu;
 
 import dk.itu.Interfaces_Abstract.Drawable;
+import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
+import dk.itu.models.HeightCurve.HeightCurveData;
+import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import javafx.scene.Scene;
 import javafx.scene.input.MouseEvent;
@@ -22,6 +25,8 @@ public class App extends DrawingApp {
     private final SuperAffine superAffine = new SuperAffine();
     private final List<Drawable> drawables = new ArrayList<>();
     private MapRenderer mapRenderer;
+    private HcRendering hcRendering;
+
 
     @Override
     public void start(Stage stage) {
@@ -43,12 +48,16 @@ public class App extends DrawingApp {
 
         loadBornholmMap();
         drawAndRender();
+
     }
 
     private void loadBornholmMap() {
-        OsmParser parser = new OsmParser("bornholm/bornholm.osm");
+        OsmParser parser = new OsmParser("tuna/tuna.osm");
         parser.parse();
+        HcParser hcParser = new HcParser("tuna/tuna.hc");
+        HeightCurveData hcd = hcParser.parse();
 
+        hcRendering = new HcRendering(hcd);
         mapRenderer = new MapRenderer(parser.getOsmWayMap());
 
         List<Double> bbox = parser.getBoundingBox();
@@ -58,6 +67,12 @@ public class App extends DrawingApp {
 
         System.out.println("Nodes: " + parser.getOsmNodeMap().size());
         System.out.println("Ways: " + parser.getOsmWayMap().size());
+
+        System.out.println("HC minLat = " + hcd.getMinLat());
+        System.out.println("HC maxLat = " + hcd.getMaxLat());
+        System.out.println("HC minLon = " + hcd.getMinLon());
+        System.out.println("HC maxLon = " + hcd.getMaxLon());
+        System.out.println("OSM bbox = " + parser.getBoundingBox());
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
@@ -88,9 +103,16 @@ public class App extends DrawingApp {
         try {
             gc.setBackground(Color.decode("#a9d3de"));
             gc.clearRect(0, 0, getWIDTH(), getHEIGHT());
+            gc.setColor(new Color(200,220,255));
+            gc.fillRect(-1000,-1000,5000,5000);
+
             gc.setTransform(superAffine);
 
             double zoomLevel = superAffine.getScaleX();
+
+            if(hcRendering != null) {
+                hcRendering.draw(gc,superAffine);
+            }
 
             if (mapRenderer != null) {
                 mapRenderer.draw(gc, zoomLevel);
@@ -100,6 +122,7 @@ public class App extends DrawingApp {
             for (Drawable drawable : drawables) {
                 drawable.draw(gc);
             }
+
         } finally {
             gc.dispose();
         }
