@@ -11,6 +11,7 @@ public class HeightCurve implements HasBBox {
     List<HeightCurve> children;
     boolean submerged;
     private final BBox bbox;
+    public FastPolygon fastPoly;
 
     public HeightCurve() {
         this(0L, 0.0, new ArrayList<>(), new ArrayList<>());
@@ -26,7 +27,8 @@ public class HeightCurve implements HasBBox {
         this.coords = coords != null ? coords : new ArrayList<>();
         this.children = children != null ? children : new ArrayList<>();
         this.submerged = false;
-        this.bbox = BBox.compute(coords);
+        this.bbox = BBox.compute(this.coords);
+        this.fastPoly = new FastPolygon(this.coords);
     }
 
     public void addChild(HeightCurve child) {
