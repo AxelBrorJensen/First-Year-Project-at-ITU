@@ -3,6 +3,7 @@ package dk.itu.Rendering;
 import dk.itu.SuperAffine;
 import dk.itu.models.HeightCurve.*;
 import java.util.Comparator;
+import static dk.itu.App.LON_SCALE;
 
 import java.awt.*;
 
@@ -34,11 +35,11 @@ public class HcRendering {
         java.awt.geom.Path2D.Double path = new java.awt.geom.Path2D.Double();
 
         Coordinate first = coords.get(0);
-        path.moveTo(first.getLon(), first.getLat());
+        path.moveTo(first.getLon() * LON_SCALE, first.getLat());
 
         for (int i = 1; i < coords.size(); i++) {
             Coordinate c = coords.get(i);
-            path.lineTo(c.getLon(), c.getLat());
+            path.lineTo(c.getLon() * LON_SCALE, c.getLat());
         }
 
         path.closePath();

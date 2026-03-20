@@ -21,7 +21,7 @@ import java.util.List;
 public class App extends DrawingApp {
     private double screenX = 0;
     private double screenY = 0;
-    private static final double LON_SCALE = 0.65;
+    public static final double LON_SCALE = 0.56;
     private final SuperAffine superAffine = new SuperAffine();
     private final List<Drawable> drawables = new ArrayList<>();
     private MapRenderer mapRenderer;
@@ -110,18 +110,9 @@ public class App extends DrawingApp {
 
             double zoomLevel = superAffine.getScaleX();
 
-            if(hcRendering != null) {
-                hcRendering.draw(gc,superAffine);
-            }
+            if (hcRendering != null) {hcRendering.draw(gc,superAffine);}
 
-            if (mapRenderer != null) {
-                mapRenderer.draw(gc, zoomLevel);
-
-            }
-
-            for (Drawable drawable : drawables) {
-                drawable.draw(gc);
-            }
+            if (mapRenderer != null) {mapRenderer.draw(gc, zoomLevel);}
 
         } finally {
             gc.dispose();
