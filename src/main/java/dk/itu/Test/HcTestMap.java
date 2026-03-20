@@ -56,7 +56,7 @@ public class HcTestMap extends Canvas implements Runnable {
 
         // Zoom (scroll + zoom omkring mus)
         addMouseWheelListener(e -> {
-            double zoomFactor = 1.05;
+            double zoomFactor = 1.005;
 
             double mouseX = e.getX();
             double mouseY = e.getY();

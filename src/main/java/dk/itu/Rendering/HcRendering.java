@@ -18,8 +18,8 @@ public class HcRendering {
         g.setTransform(transform);
 
         //Hav
-        g.setColor(new Color(150, 200, 255));
-        g.fillRect(-1000, -1000, 10000, 10000);
+        //g.setColor(new Color(150, 200, 255));
+        //g.fillRect(-1000, -1000, 10000, 10000);
 
         double scale = transform.getScaleX();
 
