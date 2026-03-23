@@ -44,7 +44,9 @@ public class MapRenderer {
     public MapRenderer(Map<Long, OsmWay> ways, Map<Long, OsmRelation> relations) {
         for (OsmWay way : ways.values()) {
             Map<String, String> tags = way.getTags();
+
             boolean classified = false;
+
 
             if (tags != null && tags.containsKey("highway")) {
                 String highway = tags.get("highway");
@@ -81,6 +83,7 @@ public class MapRenderer {
             }
         }
 
+
         buildCoastlineRelationLandPolygons(relations);
 
         System.out.println("Roads: " + roads.size());
@@ -92,6 +95,7 @@ public class MapRenderer {
         System.out.println("Untagged ways: " + untaggedWays.size());
         System.out.println("Coastline relation land polygons: " + coastlineRelationLandPolygons.size());
     }
+
 
     public void draw(Graphics2D g) {
         g.setColor(new Color(200, 220, 255));
@@ -110,6 +114,7 @@ public class MapRenderer {
     private void drawRoads(Graphics2D g) {
         for (OsmWay road : roads) {
             road.draw(g, ROAD_COLOR, 1);
+
         }
     }
 

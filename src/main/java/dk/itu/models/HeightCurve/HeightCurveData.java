@@ -1,5 +1,6 @@
 package dk.itu.models.HeightCurve;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,5 +24,27 @@ public class HeightCurveData {
         this.maxLon = maxLon;
         this.sea = sea;
         this.curves = List.copyOf(curves);
+    }
+    public HeightCurve getSea() {
+        return this.sea;
+    }
+    public double getMinLat() {
+        return minLat;
+    }
+
+    public double getMaxLat() {
+        return maxLat;
+    }
+
+    public double getMinLon() {
+        return minLon;
+    }
+
+    public double getMaxLon() {
+        return maxLon;
+    }
+
+    public List<HeightCurve> getCurves() {
+        return curves;
     }
 }

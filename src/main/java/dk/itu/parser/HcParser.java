@@ -3,14 +3,9 @@ package dk.itu.parser;
 import dk.itu.Interfaces_Abstract.FileParser;
 import dk.itu.models.HeightCurve.*;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class HcParser extends FileParser {
     private final String fileName;
@@ -22,7 +17,8 @@ public class HcParser extends FileParser {
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 
             String line;
-            double minLat=0; double maxLat=0; double minLon=0; double maxLon=0;
+            double minLat=Double.POSITIVE_INFINITY; double maxLat=Double.NEGATIVE_INFINITY;
+            double minLon=Double.POSITIVE_INFINITY; double maxLon=Double.NEGATIVE_INFINITY;
 
             List<HeightCurve> curves = new ArrayList<>();
 
@@ -30,64 +26,84 @@ public class HcParser extends FileParser {
             HeightCurve sea = new HeightCurve(0,-1,new ArrayList<>());
 
             // adds all heightcurves to curves list
-            while((line = br.readLine()) != null){
+            while ((line = br.readLine()) != null) {
+                String trimmed = line.trim();
 
-                if(line.startsWith("<id")){
-                    long id = getAttributeLong(line, "id");
+                if (trimmed.startsWith("<hc")) {  // use trimmed
+                    long id = getAttributeLong(trimmed, "id");
+                    double height = getAttributeDouble(trimmed, "height");
 
-                    // add bounds if id < 0
-                    // else parse id, height and coordinates
-                    if(id<0){
-                        minLat = getAttributeDouble(line, "minLat");
-                        maxLat = getAttributeDouble(line, "maxLat");
-                        minLon = getAttributeDouble(line, "minLon");
-                        maxLon = getAttributeDouble(line, "maxLon");
-                    } else {
-                        double height = getAttributeDouble(line, "height");
+                    List<Coordinate> coords = new ArrayList<>();
 
-                        List<Coordinate> coordinates = new ArrayList<>();
+                    // read until end of this <hc> block
+                    while ((line = br.readLine()) != null) {
+                        String inner = line.trim();
 
-                        //add coordinates
-                        while ((line = br.readLine()) != null && line.startsWith("<coords")) {
-                            double lat = getAttributeDouble(line, "lat");
-                            double lon = getAttributeDouble(line, "lon");
-                            coordinates.add(new Coordinate(lat,lon));
+                        if (inner.startsWith("</hc")) {
+                            break;
                         }
 
-                        HeightCurve hc = new HeightCurve(id,height,coordinates);
+                        if (inner.startsWith("<coords")) {
+                            double lat = getAttributeDouble(inner, "lat");
+                            double lon = getAttributeDouble(inner, "lon");
 
-                        curves.add(hc);
+                            // skip global bbox junk
+                            if (Math.abs(lat) == 90.0 || Math.abs(lon) == 180.0) {
+                                continue;
+                            }
+                            // gem coordinate
+                            coords.add(new Coordinate(lat, lon));
+
+                            // opdater bbox KUN for valide points
+                            if (lat < minLat) minLat = lat;
+                            if (lat > maxLat) maxLat = lat;
+                            if (lon < minLon) minLon = lon;
+                            if (lon > maxLon) maxLon = lon;
+                        }
+                        // ignore all other tags like <nd ref="..."/>
+                    }
+
+                    // Only store normal curves
+                    if (id >= 0) {
+                        if (coords.size() >= 2) {
+                            curves.add(new HeightCurve(id, height, coords));
+                        }
                     }
                 }
             }
+
+            GridIndex<HeightCurve> grid = new GridIndex<>(512, minLat, maxLat, minLon, maxLon);
+            for (HeightCurve c : curves){
+                grid.insert(c);
+            }
+
             // Iterate over curves
             for(HeightCurve curve : curves){
                 //representative point
-                if(curve.getChildren().isEmpty()) continue;
+                if(curve.getCoords().isEmpty()) continue;
                 Coordinate point = curve.getCoords().getFirst();
+                double qx = point.getLon();
+                double qy = point.getLat();
+                List<HeightCurve> candidates = grid.query(point);
 
                 // Bestparent
                 HeightCurve best = null;
 
-                //iterate over curves again. O(n^2), primitive solution
-                for(HeightCurve hc : curves){
+                for(HeightCurve hc : candidates){
                     //Skip same curve
                     if(hc==curve) continue;
-
-                    if(pointInPolygon(point, hc.getCoords())){
+                    if(hc.fastPoly != null && hc.getBBox().contains(point) && pointInPolygon(qx, qy, hc.fastPoly)){
                         //Choose smallest parent
-                        if(best == null||hc.getHeight()<best.getHeight()){
+                        if(best == null||hc.getHeight()>best.getHeight()){
                             best = hc;
                         }
                     }
-
                 }
                 // If curve doesn't have any possible parent, then sea is its parent
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
 
-            // TODO: TEST IF LAT, LON & ID PARSING WORKS
-            // TODO: TEST CHILDREN, and if children gets added properly
+            // TODO: ADD Node references to point to OsmNode objects
 
             hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves);
 
@@ -97,35 +113,29 @@ public class HcParser extends FileParser {
         return hcd;
     }
 
-    private boolean pointInPolygon(Coordinate coordinate, List<Coordinate> poly){
-        if (poly == null || poly.size() < 3) return false;
-        // The coordinates of the point
-        double qx = coordinate.getLat();
-        double qy = coordinate.getLon();
-
+    private boolean pointInPolygon(double qx, double qy, FastPolygon poly) {
         boolean inside = false;
+        double[] xs = poly.xs;
+        double[] ys = poly.ys;
+        double[] slopes = poly.slopes;
+        double[] minY = poly.minY;
+        double[] maxY = poly.maxY;
+        int n = poly.n;
 
-        int n = poly.size();
+        for (int i = 0, j = n - 1; i < n; j = i++) {
 
-        // For loop. j is 1 ahead of i.
-        for(int i = 0, j = n-1; i<n;j=i++){
-            double ax = poly.get(i).getLat();
-            double ay = poly.get(i).getLon();
+            // Fast Y-reject
+            if (qy <= minY[i] || qy > maxY[i]) continue;
 
-            double bx = poly.get(j).getLat();
-            double by = poly.get(j).getLon();
+            // Compute intersection with precomputed slope
+            double xIntersect = xs[i] + slopes[i] * (qy - ys[i]);
 
-            // YIntersect
-            if(qy<ay != qy<by){
-                double xIntersect = ax + (qy - ay) * (bx - ax) / (by - ay);
-
-                if(qx<xIntersect){
-                    // Inside flicker
-                    inside = !inside;
-                }
-            }
-
+            if (qx < xIntersect)
+                inside = !inside;
         }
+
         return inside;
     }
+
+
 }

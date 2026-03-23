@@ -3,13 +3,15 @@ package dk.itu.models.HeightCurve;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HeightCurve {
+public class HeightCurve implements HasBBox {
     // heightcurve class, Logic of when things are submerged
     long id;
     double height;
     List<Coordinate> coords;
     List<HeightCurve> children;
     boolean submerged;
+    private final BBox bbox;
+    public FastPolygon fastPoly;
 
     public HeightCurve() {
         this(0L, 0.0, new ArrayList<>(), new ArrayList<>());
@@ -25,6 +27,8 @@ public class HeightCurve {
         this.coords = coords != null ? coords : new ArrayList<>();
         this.children = children != null ? children : new ArrayList<>();
         this.submerged = false;
+        this.bbox = BBox.compute(this.coords);
+        this.fastPoly = new FastPolygon(this.coords);
     }
 
     public void addChild(HeightCurve child) {
@@ -49,5 +53,15 @@ public class HeightCurve {
 
     public boolean isSubmerged() {
         return submerged;
+    }
+
+    public boolean isClosed(){
+        Coordinate a = coords.getFirst();
+        Coordinate b = coords.getLast();
+        return (a.getLat() == b.getLat()) && (a.getLon() == b.getLon());
+    }
+    @Override
+    public BBox getBBox(){
+        return bbox;
     }
 }

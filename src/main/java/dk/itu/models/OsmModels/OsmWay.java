@@ -8,12 +8,12 @@ import java.awt.geom.Path2D;
 import java.util.HashMap;
 import java.util.List;
 
+import static dk.itu.App.LON_SCALE;
+
 public class OsmWay extends OsmElement {
 
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
-    private static final double LON_SCALE = 0.65;
-
 
     public OsmWay(long id, List<OsmNode> nodes, HashMap<String, String> tags) {
         super(id);
