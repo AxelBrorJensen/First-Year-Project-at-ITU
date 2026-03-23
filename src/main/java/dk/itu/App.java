@@ -115,7 +115,7 @@ public class App extends DrawingApp {
 
             if (hcRendering != null) {hcRendering.draw(gc,superAffine);}
 
-            if (mapRenderer != null) {mapRenderer.draw(gc, zoomLevel);}
+            if (mapRenderer != null) {mapRenderer.draw(gc);}
 
         } finally {
             gc.dispose();

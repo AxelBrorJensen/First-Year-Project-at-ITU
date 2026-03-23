@@ -57,7 +57,7 @@ public class TestMap extends Canvas {
         g2.setTransform(transform);
 
         double zoomLevel = transform.getScaleX();
-        renderer.draw(g2, zoomLevel);
+        renderer.draw(g2);
     }
 
     public static void main(String[] args) {
