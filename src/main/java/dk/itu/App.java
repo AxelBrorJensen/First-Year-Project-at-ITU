@@ -57,8 +57,11 @@ public class App extends DrawingApp {
         HcParser hcParser = new HcParser("tuna/tuna.hc");
         HeightCurveData hcd = hcParser.parse();
 
+
+        mapRenderer = new MapRenderer(parser.getOsmWayMap(), parser.getOsmRelationMap());
+
         hcRendering = new HcRendering(hcd);
-        mapRenderer = new MapRenderer(parser.getOsmWayMap());
+
 
         List<Double> bbox = parser.getBoundingBox();
         if (bbox.size() >= 4) {

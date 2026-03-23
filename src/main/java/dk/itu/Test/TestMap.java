@@ -19,7 +19,7 @@ public class TestMap extends Canvas {
         OsmParser parser = new OsmParser("bornholm/bornholm.osm");
         parser.parse();
 
-        renderer = new MapRenderer(parser.getOsmWayMap());
+        renderer = new MapRenderer(parser.getOsmWayMap(), parser.getOsmRelationMap());
 
         // Bounding box
         List<Double> bbox = parser.getBoundingBox();
