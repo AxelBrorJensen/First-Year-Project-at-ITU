@@ -1,6 +1,5 @@
 package dk.itu;
 
-import dk.itu.Interfaces_Abstract.Drawable;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
 import dk.itu.models.HeightCurve.HeightCurveData;
@@ -8,16 +7,17 @@ import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import javafx.scene.Scene;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.control.Slider;
 import javafx.stage.Stage;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.util.ArrayList;
 import java.util.List;
 
 public class App extends DrawingApp {
@@ -25,11 +25,11 @@ public class App extends DrawingApp {
     private double screenY = 0;
     public static final double LON_SCALE = 0.56;
     private final SuperAffine superAffine = new SuperAffine();
-    private final List<Drawable> drawables = new ArrayList<>();
     private MapRenderer mapRenderer;
     private HcRendering hcRendering;
 
     private CheckBox showHeightCurvesCheckBox;
+    private Slider waterLevelSlider;
 
 
     @Override
@@ -50,9 +50,22 @@ public class App extends DrawingApp {
         showHeightCurvesCheckBox.setSelected(true);
         showHeightCurvesCheckBox.setOnAction(e -> drawAndRender());
 
+        //Slider
+        waterLevelSlider = new Slider();
+        waterLevelSlider.setMin(0);
+        waterLevelSlider.setMax(150);
+        waterLevelSlider.setValue(0);
+        waterLevelSlider.setShowTickMarks(true);
+        waterLevelSlider.setShowTickLabels(true);
+        waterLevelSlider.setMajorTickUnit(50);
+        waterLevelSlider.setBlockIncrement(5);
+        waterLevelSlider.valueProperty().addListener(
+                (observable, oldValue, newValue) -> drawAndRender());
+
+
         //Topbar
-        HBox topbar = new HBox(showHeightCurvesCheckBox);
-        topbar.setSpacing(10);
+        HBox topbar = new HBox(showHeightCurvesCheckBox, new Label("Water Level"),waterLevelSlider);
+        topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
 
         root.setTop(topbar);
@@ -70,7 +83,7 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "tuna";
+        String file = "bornholm";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
@@ -134,12 +147,21 @@ public class App extends DrawingApp {
 
             double zoomLevel = superAffine.getScaleX();
 
+            double waterlevel = waterLevelSlider.getValue();
+
             if(showHeightCurvesCheckBox.isSelected()) {
-                if (hcRendering != null) {hcRendering.drawCurves(gc,superAffine);}
+                if (hcRendering != null) {
+                    hcRendering.setSeaLevel(waterlevel);
+                    hcRendering.drawFloodedAreas(gc,superAffine);
+                    hcRendering.drawCurves(gc,superAffine);
+                }
             } else {
                 if (mapRenderer != null) {mapRenderer.draw(gc);}
-
-                if (hcRendering != null) {hcRendering.drawContours(gc,superAffine);}
+                if (hcRendering != null) {
+                    hcRendering.setSeaLevel(waterlevel);
+                    hcRendering.drawFloodedAreas(gc,superAffine);
+                    hcRendering.drawContours(gc,superAffine);
+                }
             }
 
 

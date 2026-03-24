@@ -10,14 +10,16 @@ import java.awt.*;
 
 public class HcRendering {
     private final HeightCurveData data;
-    private int waterLevel = 0;
-
+    private final HeightCurve sea;
+    private double sealevel;
     public HcRendering(HeightCurveData data) {
         this.data = data;
+        this.sea = data.sea;
     }
 
-    public void setWaterLevel(int level) {
-        this.waterLevel = level;
+    public void setSeaLevel(double level) {
+        this.sealevel = level;
+        applySeaLevel();
     }
 
     public void drawContours(Graphics2D g,SuperAffine transform) {
@@ -43,9 +45,7 @@ public class HcRendering {
     private void drawCurve(Graphics2D g, HeightCurve curve, double scale) {
 
         //  SKIP hvis under vand
-        if (curve.getHeight() < waterLevel) {
-            return;
-        }
+        if (curve.isSubmerged()) {return;}
 
         var coords = curve.getCoords();
         if (coords.size() < 3) return;
@@ -71,16 +71,27 @@ public class HcRendering {
     }
 
     private void drawCurveContour(Graphics2D g, HeightCurve curve, double scale) {
+
+        // skip vand
+        if(curve.isSubmerged()) {return;}
+
         var coords = curve.getCoords();
+
         if (coords.size() < 3) return;
+
         java.awt.geom.Path2D.Double path = new java.awt.geom.Path2D.Double();
+
         Coordinate first = coords.get(0);
+
         path.moveTo(first.getLon() * LON_SCALE, first.getLat());
+
         for (int i = 1; i < coords.size(); i++) {
             Coordinate c = coords.get(i);
             path.lineTo(c.getLon() * LON_SCALE, c.getLat());
         }
+
         path.closePath();
+
         g.setColor(getContourColor(curve.getHeight()));
         g.setStroke(new BasicStroke((float)(0.25 / scale)));
         g.draw(path);
@@ -115,5 +126,44 @@ public class HcRendering {
         float brightness = (float)(0.45 + t * 0.25);
 
         return Color.getHSBColor(hue,saturation,brightness);
+    }
+    public void applySeaLevel(){
+        // reset submerged
+        for(HeightCurve curve : data.getCurves()) {
+            curve.resetSubmerged();
+        }
+        // resubmerge based on sealevel
+        for(HeightCurve curve : data.getCurves()) {
+            curve.submerge(sealevel);
+        }
+    }
+    private void fillAsWater(Graphics2D g, HeightCurve curve) {
+        var coords = curve.getCoords();
+
+        if (coords.size() < 3) return;
+
+        java.awt.geom.Path2D.Double path = new java.awt.geom.Path2D.Double();
+
+        Coordinate first = coords.get(0);
+
+        path.moveTo(first.getLon() * LON_SCALE, first.getLat());
+
+        for (int i = 1; i < coords.size(); i++) {
+            Coordinate c = coords.get(i);
+            path.lineTo(c.getLon() * LON_SCALE, c.getLat());
+        }
+        path.closePath();
+
+        g.setColor(new Color(70,130,200,180));
+        g.fill(path);
+    }
+    public void drawFloodedAreas(Graphics2D g, SuperAffine transform) {
+        g.setTransform(transform);
+
+        for (HeightCurve curve : data.getCurves()) {
+            if (curve.isSubmerged()) {
+                fillAsWater(g, curve);
+            }
+        }
     }
 }
