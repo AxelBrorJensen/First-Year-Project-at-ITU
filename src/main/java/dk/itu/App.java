@@ -7,9 +7,11 @@ import dk.itu.models.HeightCurve.HeightCurveData;
 import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import javafx.scene.Scene;
+import javafx.scene.control.CheckBox;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
@@ -27,34 +29,51 @@ public class App extends DrawingApp {
     private MapRenderer mapRenderer;
     private HcRendering hcRendering;
 
+    private CheckBox showHeightCurvesCheckBox;
+
 
     @Override
     public void start(Stage stage) {
         stage.setTitle("Bornholm Map");
         stage.setResizable(false);
 
+        BorderPane root = new BorderPane();
+
+        // Mouse event
         BorderPane mouseEventComponent = new BorderPane();
         mouseEventComponent.setOnMousePressed(this::handleMousePressed);
         mouseEventComponent.setOnMouseDragged(this::handleMouseDragged);
         mouseEventComponent.setOnScroll(this::handleScroll);
 
-        stage.setScene(
-            new Scene(
-                new StackPane(this.imageView, mouseEventComponent),
-                getWIDTH(), getHEIGHT()
-            )
-        );
+        //Checkbox
+        showHeightCurvesCheckBox = new CheckBox("Show Height Curves");
+        showHeightCurvesCheckBox.setSelected(true);
+        showHeightCurvesCheckBox.setOnAction(e -> drawAndRender());
+
+        //Topbar
+        HBox topbar = new HBox(showHeightCurvesCheckBox);
+        topbar.setSpacing(10);
+        topbar.setStyle("-fx-padding: 10;");
+
+        root.setTop(topbar);
+
+        // Map image + mouse
+        root.setCenter(new StackPane(this.imageView, mouseEventComponent));
+
+        stage.setScene(new Scene(root,getWIDTH(),getHEIGHT()));
+
         stage.show();
 
         loadBornholmMap();
         drawAndRender();
-
     }
 
     private void loadBornholmMap() {
-        OsmParser parser = new OsmParser("tuna/tuna.osm");
+        String file = "tuna";
+
+        OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
-        HcParser hcParser = new HcParser("tuna/tuna.hc");
+        HcParser hcParser = new HcParser(file + "/" + file + ".hc");
         HeightCurveData hcd = hcParser.parse();
 
 
@@ -113,9 +132,14 @@ public class App extends DrawingApp {
 
             double zoomLevel = superAffine.getScaleX();
 
-            if (hcRendering != null) {hcRendering.draw(gc,superAffine);}
+            if(showHeightCurvesCheckBox.isSelected()) {
+                if (hcRendering != null) {hcRendering.drawCurves(gc,superAffine);}
+            } else {
+                if (mapRenderer != null) {mapRenderer.draw(gc);}
 
-            if (mapRenderer != null) {mapRenderer.draw(gc);}
+                if (hcRendering != null) {hcRendering.drawContours(gc,superAffine);}
+            }
+
 
         } finally {
             gc.dispose();
