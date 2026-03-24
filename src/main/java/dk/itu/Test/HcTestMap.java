@@ -16,7 +16,6 @@ public class HcTestMap extends Canvas implements Runnable {
     private HcRendering renderer;
     private SuperAffine transform = new SuperAffine();
 
-    // Zoom + Pan state
     private double scale;
     private double offsetX = 0;
     private double offsetY = 0;
@@ -24,8 +23,18 @@ public class HcTestMap extends Canvas implements Runnable {
     private int lastMouseX;
     private int lastMouseY;
 
+    // SLIDER (størrelse)
+    private int sliderX = 30;
+    private int sliderY = 40;
+    private int sliderWidth = 300;
+
+    private int Button = sliderX;
+    private boolean dragging = false;
+
+    private int waterLevel = 0;
+
     public HcTestMap() {
-        HcParser parser = new HcParser("tuna/tuna.hc");
+        HcParser parser = new HcParser("bornholm/bornholm.hc");
         this.data = parser.parse();
         this.renderer = new HcRendering(this.data);
 
@@ -33,16 +42,32 @@ public class HcTestMap extends Canvas implements Runnable {
     }
 
     private void setupMouseControls() {
-        // Pan (drag)
         addMouseListener(new MouseAdapter() {
             public void mousePressed(MouseEvent e) {
-                lastMouseX = e.getX();
-                lastMouseY = e.getY();
+                int mx = e.getX();
+                int my = e.getY();
+
+                // Slider hitbox (størrelsen på at ramme den)
+                if (mx >= sliderX && mx <= sliderX + sliderWidth && my >= sliderY - 20 && my <= sliderY + 20) {
+                    dragging = true;
+                    updateSlider(mx);
+                    return;
+                }
+                lastMouseX = mx;
+                lastMouseY = my;
+            }
+
+            public void mouseReleased(MouseEvent e) {
+                dragging = false;
             }
         });
 
-        addMouseMotionListener(new MouseAdapter() {
+        addMouseMotionListener(new MouseMotionAdapter() {
             public void mouseDragged(MouseEvent e) {
+                if (dragging) {
+                    updateSlider(e.getX());
+                    return;
+                }
                 int dx = e.getX() - lastMouseX;
                 int dy = e.getY() - lastMouseY;
 
@@ -54,7 +79,6 @@ public class HcTestMap extends Canvas implements Runnable {
             }
         });
 
-        // Zoom (scroll + zoom omkring mus)
         addMouseWheelListener(e -> {
             double zoomFactor = 1.05;
 
@@ -68,12 +92,20 @@ public class HcTestMap extends Canvas implements Runnable {
             } else {
                 scale /= zoomFactor;
             }
-
             Point2D after = transform.inverseTransform(mouseX, mouseY);
 
             offsetX += before.getX() - after.getX();
             offsetY += before.getY() - after.getY();
         });
+    }
+
+    private void updateSlider(int mouseX) {
+        Button = Math.max(sliderX, Math.min(mouseX, sliderX + sliderWidth));
+
+        int range = Button - sliderX;
+        waterLevel = (int)((range / (double)sliderWidth) * 165);
+
+        renderer.setWaterLevel(waterLevel);
     }
 
     public void run() {
@@ -91,7 +123,6 @@ public class HcTestMap extends Canvas implements Runnable {
 
         Graphics2D g = (Graphics2D) bs.getDrawGraphics();
 
-        // Baggrund
         g.setColor(Color.WHITE);
         g.fillRect(0, 0, getWidth(), getHeight());
 
@@ -106,29 +137,35 @@ public class HcTestMap extends Canvas implements Runnable {
         double centerLon = (minLon + maxLon) / 2.0;
         double centerLat = (minLat + maxLat) / 2.0;
 
-        // Init scale én gang
         if (scale == 0) {
             double scaleX = (double) width / (maxLon - minLon);
             double scaleY = (double) height / (maxLat - minLat);
             scale = Math.min(scaleX, scaleY) * 0.9;
         }
 
-        // Transform
         transform.setToIdentity();
-
-        // 1. skærm center
         transform.translate(width / 2.0, height / 2.0);
-
-        // 2. zoom + flip Y
         transform.scale(scale, -scale);
-
-        // 3. pan
         transform.translate(offsetX, offsetY);
-
-        // 4. center kort
         transform.translate(-centerLon, -centerLat);
 
         renderer.draw(g, transform);
+
+        // RESET transform til kanppen
+        g.setTransform(new java.awt.geom.AffineTransform());
+
+        // Slider linje (tyk)
+        g.setColor(Color.DARK_GRAY);
+        g.fillRoundRect(sliderX, sliderY, sliderWidth, 10, 10, 10);
+
+        // Knap (størrelse)
+        g.setColor(Color.GRAY);
+        g.fillOval(Button - 12, sliderY - 8, 24, 24);
+
+        // Tekst
+        g.setColor(Color.BLACK);
+        g.setFont(new Font("Arial", Font.BOLD, 18));
+        g.drawString("Water Level: " + waterLevel, sliderX, sliderY - 15);
 
         g.dispose();
         bs.show();
