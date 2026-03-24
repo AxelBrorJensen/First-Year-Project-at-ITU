@@ -4,6 +4,7 @@ import dk.itu.models.OsmModels.Member;
 import dk.itu.models.OsmModels.OsmNode;
 import dk.itu.models.OsmModels.OsmRelation;
 import dk.itu.models.OsmModels.OsmWay;
+import javafx.scene.layout.Background;
 
 import java.awt.*;
 import java.awt.geom.Path2D;
@@ -90,11 +91,10 @@ public class MapRenderer {
 
 
     public void draw(Graphics2D g) {
-        g.setColor(new Color(200, 220, 255));
+        g.setColor(MapColor.BACKGROUND);
         g.fillRect(-1000, -1000, 5000, 5000);
-
         drawWays(g, water, MapColor.WATER, null);
-        drawCoastlineRelationLand(g);
+        drawFilledPolygons(g, coastlineRelationLandPolygons, MapColor.COASTLINE);
         drawWays(g, untaggedWays, MapColor.UNTAGGED, null);
         drawWays(g, otherTagged, MapColor.OTHER_TAGGED, null);
         drawWays(g, coastline, MapColor.COASTLINE, null);
@@ -109,9 +109,9 @@ public class MapRenderer {
         }
     }
 
-    private void drawCoastlineRelationLand(Graphics2D g) {
-        g.setColor(MapColor.COASTLINE);
-        for (Path2D polygon : coastlineRelationLandPolygons) {
+    private void drawFilledPolygons(Graphics2D g, List<Path2D> polygons, Color color) {
+        g.setColor(color);
+        for (Path2D polygon : polygons) {
             g.fill(polygon);
         }
     }

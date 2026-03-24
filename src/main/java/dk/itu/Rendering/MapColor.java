@@ -12,4 +12,5 @@ public final class MapColor {
     public static final Color BEACH = new Color(255, 255, 0);
     public static final Color UNTAGGED = Color.WHITE;
     public static final Color OTHER_TAGGED = new Color(200, 220, 190);
+    public static final Color BACKGROUND = new Color(200, 220, 255);
 }
