@@ -152,10 +152,12 @@ public class App extends DrawingApp {
 
             double zoomLevel = superAffine.getScaleX();
 
+
             if(showHeightCurvesCheckBox.isSelected()) {
                 if (hcRendering != null) {hcRendering.drawCurves(gc,superAffine);}
             } else {
                 if (mapRenderer != null) {mapRenderer.draw(gc);}
+
 
                 if (hcRendering != null) {hcRendering.drawContours(gc,superAffine);}
             }
