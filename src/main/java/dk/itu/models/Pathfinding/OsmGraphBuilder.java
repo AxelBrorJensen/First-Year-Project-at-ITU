@@ -1,0 +1,77 @@
+package dk.itu.models.Pathfinding;
+
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.OsmModels.OsmWay;
+import dk.itu.parser.OsmParser;
+import dk.itu.parser.ParserResult;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+public class OsmGraphBuilder {
+    ParserResult result;
+    HashMap<Long, Integer> osmIdToIndex = new HashMap<>();
+    ArrayList<OsmNode> indexToNode = new ArrayList<>();
+    private EdgeWeightedDigraph graph;
+
+    public OsmGraphBuilder(ParserResult result){
+        this.result = result;
+    }
+
+    public EdgeWeightedDigraph buildGraph(){
+        //Extract nodes from parser result
+        HashMap <Long, OsmNode> nodeMap = result.getOsmNodeMap();
+        int V = nodeMap.size();
+        graph = new EdgeWeightedDigraph(V);
+
+        //Assign indices
+        int index = 0;
+        for (OsmNode node : nodeMap.values()){
+            osmIdToIndex.put(node.getId(), index);
+            indexToNode.add(node);
+            index++;
+        }
+
+        //build edges from ways
+        for (OsmWay way : result.getOsmWayMap().values()){
+            List<OsmNode> nodes = way.getNodes();
+
+            for(int i = 0; i < nodes.size()-1; i++){
+                OsmNode a = nodes.get(i);
+                OsmNode b = nodes.get(i+1);
+
+                int v = osmIdToIndex.get(a.getId());
+                int w = osmIdToIndex.get(b.getId());
+
+                double dist = haversine(a.getLat(), a.getLon(), b.getLat(), b.getLon());
+
+                //add forward edge
+                graph.addEdge(new DirectedEdge(v, w, dist));
+                graph.addEdge(new DirectedEdge(w, v, dist));
+                //TODO.. add an if statement on seconds edge to check for !oneway
+            }
+        }
+        return graph;
+    }
+    public ArrayList<OsmNode> getIndexToNode(){
+        return indexToNode;
+    }
+    public HashMap<Long, Integer> getOsmIdToIndex(){
+        return osmIdToIndex;
+    }
+
+    //classic haversine formula
+    private double haversine(double lat1, double lon1, double lat2, double lon2){
+        double R = 6371000; //meters
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        lat1 = Math.toRadians(lat1);
+        lat2 = Math.toRadians(lat2);
+
+        double a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.sin(dLon/2)*Math.sin(dLon/2)*Math.cos(lat1)*Math.cos(lat2);
+
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+}
