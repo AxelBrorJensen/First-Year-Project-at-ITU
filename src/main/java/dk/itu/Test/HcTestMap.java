@@ -34,7 +34,7 @@ public class HcTestMap extends Canvas implements Runnable {
     private int waterLevel = 0;
 
     public HcTestMap() {
-        HcParser parser = new HcParser("bornholm/bornholm.hc");
+        HcParser parser = new HcParser("tuna/tuna.hc");
         this.data = parser.parse();
         this.renderer = new HcRendering(this.data);
 
