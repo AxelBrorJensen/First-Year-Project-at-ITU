@@ -97,8 +97,6 @@ public class MapRenderer {
 
         drawFilledPolygons(g, coastlineRelationLandPolygons, MapColor.COASTLINE);
 
-        drawCoastlineRelationLand(g);
-
         drawWays(g, untaggedWays, MapColor.UNTAGGED, null);
         drawWays(g, otherTagged, MapColor.OTHER_TAGGED, null);
         drawWays(g, coastline, MapColor.COASTLINE, null);
