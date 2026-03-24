@@ -60,6 +60,7 @@ public class HeightCurve implements HasBBox {
         Coordinate b = coords.getLast();
         return (a.getLat() == b.getLat()) && (a.getLon() == b.getLon());
     }
+
     @Override
     public BBox getBBox(){
         return bbox;
