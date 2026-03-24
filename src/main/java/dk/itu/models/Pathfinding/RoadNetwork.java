@@ -7,14 +7,6 @@ import java.util.HashMap;
 
 public class RoadNetwork {
     public EdgeWeightedDigraph graph;
-    HashMap<Long, Integer> osmIdToIndex;
-    ArrayList<OsmNode> indexToNode;
-
-    public RoadNetwork(int nodeCount){
-        graph = new EdgeWeightedDigraph(nodeCount);
-        osmIdToIndex = new HashMap<>();
-        indexToNode = new ArrayList<>(nodeCount);
-    }
-
-
+    public HashMap<Long, Integer> osmIdToIndex;
+    public ArrayList<OsmNode> indexToNode;
 }
