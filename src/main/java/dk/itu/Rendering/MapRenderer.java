@@ -4,6 +4,7 @@ import dk.itu.models.OsmModels.Member;
 import dk.itu.models.OsmModels.OsmNode;
 import dk.itu.models.OsmModels.OsmRelation;
 import dk.itu.models.OsmModels.OsmWay;
+import javafx.scene.layout.Background;
 
 import java.awt.*;
 import java.awt.geom.Path2D;
@@ -85,6 +86,7 @@ public class MapRenderer {
 
     public void draw(Graphics2D g) {
 
+
         // Background (vand)
         g.setColor(new Color(200, 220, 255));
         g.fillRect(-1000, -1000, 5000, 5000);
@@ -101,6 +103,7 @@ public class MapRenderer {
         drawWays(g, forest);
         drawWays(g, beach);
         drawWays(g, roads);
+
     }
 
     private void drawWays(Graphics2D g, List<OsmWay> ways) {
