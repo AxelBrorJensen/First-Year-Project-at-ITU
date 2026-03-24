@@ -17,6 +17,7 @@ import java.util.Map;
 
 import static dk.itu.App.LON_SCALE;
 
+
 public class MapRenderer {
 
     private final List<OsmWay> roads = new ArrayList<>();
@@ -93,7 +94,11 @@ public class MapRenderer {
         g.fillRect(-1000, -1000, 5000, 5000);
 
         drawWays(g, water, MapColor.WATER, null);
+
         drawFilledPolygons(g, coastlineRelationLandPolygons, MapColor.COASTLINE);
+
+        drawCoastlineRelationLand(g);
+
         drawWays(g, untaggedWays, MapColor.UNTAGGED, null);
         drawWays(g, otherTagged, MapColor.OTHER_TAGGED, null);
         drawWays(g, coastline, MapColor.COASTLINE, null);
@@ -107,10 +112,12 @@ public class MapRenderer {
             way.draw(g, color, strokeWidth);
         }
     }
+
     
     private void drawFilledPolygons(Graphics2D g, List<Path2D> polygons, Color color) {
         g.setColor(color);
         for (Path2D polygon : polygons) {
+
             g.fill(polygon);
         }
     }

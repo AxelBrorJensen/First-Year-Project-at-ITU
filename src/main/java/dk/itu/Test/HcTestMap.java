@@ -128,7 +128,7 @@ public class HcTestMap extends Canvas implements Runnable {
         // 4. center kort
         transform.translate(-centerLon, -centerLat);
 
-        renderer.draw(g, transform);
+        renderer.drawCurves(g, transform);
 
         g.dispose();
         bs.show();
