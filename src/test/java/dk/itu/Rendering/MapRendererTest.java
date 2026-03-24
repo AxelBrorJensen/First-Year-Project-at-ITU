@@ -35,7 +35,7 @@ public class MapRendererTest {
         MapRenderer renderer = new MapRenderer(ways);
         Graphics2D g = new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB).createGraphics();
 
-        assertDoesNotThrow(() -> renderer.draw(g, 1.0));
+        assertDoesNotThrow(() -> renderer.draw(g));
 
         assertEquals(1, road.drawCalls);
         assertEquals(1, water.drawCalls);

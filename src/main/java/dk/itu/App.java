@@ -93,7 +93,7 @@ public class App extends DrawingApp {
             double zoomLevel = superAffine.getScaleX();
 
             if (mapRenderer != null) {
-                mapRenderer.draw(gc, zoomLevel);
+                mapRenderer.draw(gc);
 
             }
 
