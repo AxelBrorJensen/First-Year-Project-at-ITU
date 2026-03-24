@@ -26,7 +26,7 @@ public abstract class DrawingApp extends Application {
     protected final ImageView imageView = new ImageView();
 
     /**
-     * Returns a Graphics2D instance used to draw unto the screen.
+     * Returns a Graphics2D instance used to drawCurves unto the screen.
      */
     public final Graphics2D getNewGraphicsContext() {
         Graphics2D g2d = bufferedImage.createGraphics();

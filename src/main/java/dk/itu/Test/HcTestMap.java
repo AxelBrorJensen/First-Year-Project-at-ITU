@@ -34,7 +34,7 @@ public class HcTestMap extends Canvas implements Runnable {
     private int waterLevel = 0;
 
     public HcTestMap() {
-        HcParser parser = new HcParser("tuna/tuna.hc");
+        HcParser parser = new HcParser("bornholm/bornholm.hc");
         this.data = parser.parse();
         this.renderer = new HcRendering(this.data);
 
@@ -80,7 +80,7 @@ public class HcTestMap extends Canvas implements Runnable {
         });
 
         addMouseWheelListener(e -> {
-            double zoomFactor = 1.05;
+            double zoomFactor = 1.005;
 
             double mouseX = e.getX();
             double mouseY = e.getY();
@@ -149,7 +149,7 @@ public class HcTestMap extends Canvas implements Runnable {
         transform.translate(offsetX, offsetY);
         transform.translate(-centerLon, -centerLat);
 
-        renderer.draw(g, transform);
+        renderer.drawCurves(g, transform);
 
         // RESET transform til kanppen
         g.setTransform(new java.awt.geom.AffineTransform());

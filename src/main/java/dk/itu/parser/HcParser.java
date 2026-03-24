@@ -71,21 +71,28 @@ public class HcParser extends FileParser {
                     }
                 }
             }
+
+            GridIndex<HeightCurve> grid = new GridIndex<>(512, minLat, maxLat, minLon, maxLon);
+            for (HeightCurve c : curves){
+                grid.insert(c);
+            }
+
             // Iterate over curves
             for(HeightCurve curve : curves){
                 //representative point
                 if(curve.getCoords().isEmpty()) continue;
                 Coordinate point = curve.getCoords().getFirst();
+                double qx = point.getLon();
+                double qy = point.getLat();
+                List<HeightCurve> candidates = grid.query(point);
 
                 // Bestparent
                 HeightCurve best = null;
 
-                //iterate over curves again. O(n^2), primitive solution
-                for(HeightCurve hc : curves){
+                for(HeightCurve hc : candidates){
                     //Skip same curve
                     if(hc==curve) continue;
-
-                    if(pointInPolygon(point, hc.getCoords())){
+                    if(hc.fastPoly != null && hc.getBBox().contains(point) && pointInPolygon(qx, qy, hc.fastPoly)){
                         //Choose smallest parent
                         if(best == null||hc.getHeight()>best.getHeight()){
                             best = hc;
@@ -106,33 +113,29 @@ public class HcParser extends FileParser {
         return hcd;
     }
 
-    private boolean pointInPolygon(Coordinate c, List<Coordinate> poly) {
-        if (poly == null || poly.size() < 3) return false;
-
-        double qx = c.getLon();
-        double qy = c.getLat();
-
+    private boolean pointInPolygon(double qx, double qy, FastPolygon poly) {
         boolean inside = false;
-        int n = poly.size();
+        double[] xs = poly.xs;
+        double[] ys = poly.ys;
+        double[] slopes = poly.slopes;
+        double[] minY = poly.minY;
+        double[] maxY = poly.maxY;
+        int n = poly.n;
 
-        //int j is 1 ahead of i
         for (int i = 0, j = n - 1; i < n; j = i++) {
 
-            double ax = poly.get(i).getLon();
-            double ay = poly.get(i).getLat();
+            // Fast Y-reject
+            if (qy <= minY[i] || qy > maxY[i]) continue;
 
-            double bx = poly.get(j).getLon();
-            double by = poly.get(j).getLat();
+            // Compute intersection with precomputed slope
+            double xIntersect = xs[i] + slopes[i] * (qy - ys[i]);
 
-            if (ax == bx && ay == by) continue;
-
-            boolean intersects = ((ay > qy) != (by > qy)) &&
-                    (qx < (bx - ax) * (qy - ay) / (by - ay) + ax);
-
-            if (intersects) {
+            if (qx < xIntersect)
                 inside = !inside;
-            }
         }
+
         return inside;
     }
+
+
 }

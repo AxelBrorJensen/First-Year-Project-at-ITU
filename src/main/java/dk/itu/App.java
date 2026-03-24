@@ -1,13 +1,18 @@
 package dk.itu;
 
 import dk.itu.Interfaces_Abstract.Drawable;
+import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
+import dk.itu.models.HeightCurve.HeightCurveData;
+import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import javafx.scene.Scene;
+import javafx.scene.control.CheckBox;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 import java.awt.Color;
@@ -18,27 +23,45 @@ import java.util.List;
 public class App extends DrawingApp {
     private double screenX = 0;
     private double screenY = 0;
-    private static final double LON_SCALE = 0.65;
+    public static final double LON_SCALE = 0.56;
     private final SuperAffine superAffine = new SuperAffine();
     private final List<Drawable> drawables = new ArrayList<>();
     private MapRenderer mapRenderer;
+    private HcRendering hcRendering;
+
+    private CheckBox showHeightCurvesCheckBox;
+
 
     @Override
     public void start(Stage stage) {
         stage.setTitle("Bornholm Map");
         stage.setResizable(false);
 
+        BorderPane root = new BorderPane();
+
+        // Mouse event
         BorderPane mouseEventComponent = new BorderPane();
         mouseEventComponent.setOnMousePressed(this::handleMousePressed);
         mouseEventComponent.setOnMouseDragged(this::handleMouseDragged);
         mouseEventComponent.setOnScroll(this::handleScroll);
 
-        stage.setScene(
-            new Scene(
-                new StackPane(this.imageView, mouseEventComponent),
-                getWIDTH(), getHEIGHT()
-            )
-        );
+        //Checkbox
+        showHeightCurvesCheckBox = new CheckBox("Show Height Curves");
+        showHeightCurvesCheckBox.setSelected(true);
+        showHeightCurvesCheckBox.setOnAction(e -> drawAndRender());
+
+        //Topbar
+        HBox topbar = new HBox(showHeightCurvesCheckBox);
+        topbar.setSpacing(10);
+        topbar.setStyle("-fx-padding: 10;");
+
+        root.setTop(topbar);
+
+        // Map image + mouse
+        root.setCenter(new StackPane(this.imageView, mouseEventComponent));
+
+        stage.setScene(new Scene(root,getWIDTH(),getHEIGHT()));
+
         stage.show();
 
         loadBornholmMap();
@@ -46,10 +69,20 @@ public class App extends DrawingApp {
     }
 
     private void loadBornholmMap() {
-        OsmParser parser = new OsmParser("bornholm/bornholm.osm");
-        parser.parse();
 
-        mapRenderer = new MapRenderer(parser.getOsmWayMap());
+        String file = "tuna";
+
+        OsmParser parser = new OsmParser(file + "/" + file + ".osm");
+        parser.parse();
+        HcParser hcParser = new HcParser(file + "/" + file + ".hc");
+
+        HeightCurveData hcd = hcParser.parse();
+
+
+        mapRenderer = new MapRenderer(parser.getOsmWayMap(), parser.getOsmRelationMap());
+
+        hcRendering = new HcRendering(hcd);
+
 
         List<Double> bbox = parser.getBoundingBox();
         if (bbox.size() >= 4) {
@@ -58,6 +91,12 @@ public class App extends DrawingApp {
 
         System.out.println("Nodes: " + parser.getOsmNodeMap().size());
         System.out.println("Ways: " + parser.getOsmWayMap().size());
+
+        System.out.println("HC minLat = " + hcd.getMinLat());
+        System.out.println("HC maxLat = " + hcd.getMaxLat());
+        System.out.println("HC minLon = " + hcd.getMinLon());
+        System.out.println("HC maxLon = " + hcd.getMaxLon());
+        System.out.println("OSM bbox = " + parser.getBoundingBox());
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
@@ -88,15 +127,22 @@ public class App extends DrawingApp {
         try {
             gc.setBackground(Color.decode("#a9d3de"));
             gc.clearRect(0, 0, getWIDTH(), getHEIGHT());
+            gc.setColor(new Color(200,220,255));
+            gc.fillRect(-1000,-1000,5000,5000);
+
             gc.setTransform(superAffine);
 
-            if (mapRenderer != null) {
-                mapRenderer.draw(gc);
+            double zoomLevel = superAffine.getScaleX();
+
+            if(showHeightCurvesCheckBox.isSelected()) {
+                if (hcRendering != null) {hcRendering.drawCurves(gc,superAffine);}
+            } else {
+                if (mapRenderer != null) {mapRenderer.draw(gc);}
+
+                if (hcRendering != null) {hcRendering.drawContours(gc,superAffine);}
             }
 
-            for (Drawable drawable : drawables) {
-                drawable.draw(gc);
-            }
+
         } finally {
             gc.dispose();
         }
