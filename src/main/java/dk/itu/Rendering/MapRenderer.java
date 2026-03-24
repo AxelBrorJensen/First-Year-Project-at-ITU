@@ -7,16 +7,10 @@ import dk.itu.models.OsmModels.OsmWay;
 
 import java.awt.*;
 import java.awt.geom.Path2D;
-
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.Iterator;
+import java.util.*;
 import java.util.List;
 
 import static dk.itu.App.LON_SCALE;
-
 
 public class MapRenderer {
 
@@ -37,30 +31,27 @@ public class MapRenderer {
     public MapRenderer(Map<Long, OsmWay> ways, Map<Long, OsmRelation> relations) {
         for (OsmWay way : ways.values()) {
             Map<String, String> tags = way.getTags();
-
             boolean classified = false;
 
             // Roads
             if (tags != null && tags.containsKey("highway")) {
-    String highway = tags.get("highway");
+                String highway = tags.get("highway");
 
-    if ("construction".equals(highway) ||
-        "proposed".equals(highway) ||
-        "track".equals(highway) ||
-        "path".equals(highway) ||
-        "footway".equals(highway)) {
-        continue;
-    }
+                if ("construction".equals(highway) ||
+                        "proposed".equals(highway) ||
+                        "track".equals(highway) ||
+                        "path".equals(highway) ||
+                        "footway".equals(highway)) {
+                    continue;
+                }
 
-    roads.add(way);
-    classified = true;
-}
-
+                roads.add(way);
+                classified = true;
             }
 
+            // Natur / land
             if (tags != null) {
                 String natural = tags.get("natural");
-
 
                 if ("coastline".equals(natural)) {
                     coastline.add(way);
@@ -69,7 +60,6 @@ public class MapRenderer {
                 } else if ("water".equals(natural)) {
                     water.add(way);
                     classified = true;
-
 
                 } else if ("beach".equals(natural)) {
                     beach.add(way);
@@ -91,45 +81,42 @@ public class MapRenderer {
         }
 
         buildCoastlineRelationLandPolygons(relations);
-
     }
 
+    public void draw(Graphics2D g) {
 
-public void draw(Graphics2D g) {
+        // Background (vand)
+        g.setColor(new Color(200, 220, 255));
+        g.fillRect(-1000, -1000, 5000, 5000);
 
-    // Background
-    g.setColor(new Color(200, 220, 255));
-    g.fillRect(-1000, -1000, 5000, 5000);
+        // Vand-ways
+        drawWays(g, water);
 
-    // Water (via StyleResolver)
-    drawWays(g, water);
+        // Land polygons (MEGET vigtig for coastline)
+        drawFilledPolygons(g, coastlineRelationLandPolygons, new Color(210, 235, 200));
 
-    drawFilledPolygons(g, coastlineRelationLandPolygons, new Color(210, 235, 200));
-
-    // Rest
-    drawWays(g, untaggedWays);
-    drawWays(g, otherTagged);
-    // drawWays(g, coastline);
-    drawWays(g, forest);
-    drawWays(g, beach);
-    drawWays(g, roads);
-}
-
-private void drawWays(Graphics2D g, List<OsmWay> ways) {
-    for (OsmWay way : ways) {
-        Style style = StyleResolver.getStyle(way.getTags());
-        if (style == null) continue;
-        way.draw(g, style.color, style.width);
+        // Resten
+        drawWays(g, untaggedWays);
+        drawWays(g, otherTagged);
+        drawWays(g, forest);
+        drawWays(g, beach);
+        drawWays(g, roads);
     }
-}
 
-private void drawFilledPolygons(Graphics2D g, List<Path2D> polygons, Color color) {
-    g.setColor(color);
-    for (Path2D polygon : polygons) {
-        g.fill(polygon);
+    private void drawWays(Graphics2D g, List<OsmWay> ways) {
+        for (OsmWay way : ways) {
+            Style style = StyleResolver.getStyle(way.getTags());
+            if (style == null) continue;
+            way.draw(g, style.color, style.width);
+        }
     }
-}
 
+    private void drawFilledPolygons(Graphics2D g, List<Path2D> polygons, Color color) {
+        g.setColor(color);
+        for (Path2D polygon : polygons) {
+            g.fill(polygon);
+        }
+    }
 
     private void buildCoastlineRelationLandPolygons(Map<Long, OsmRelation> relations) {
         if (relations == null || relations.isEmpty()) {
@@ -141,24 +128,14 @@ private void drawFilledPolygons(Graphics2D g, List<Path2D> polygons, Color color
                 continue;
             }
 
-
             List<OsmWay> outerWays = new ArrayList<>();
             List<OsmWay> innerWays = new ArrayList<>();
 
             for (Member member : relation.getMembers()) {
-
                 if (!(member.getElement() instanceof OsmWay way)) {
-    continue;
-}
-
-String role = member.getRole();
-if ("inner".equals(role)) {
-    innerWays.add(way);
-} else {
-    outerWays.add(way);
-}
-
+                    continue;
                 }
+
                 String role = member.getRole();
                 if ("inner".equals(role)) {
                     innerWays.add(way);
@@ -169,69 +146,64 @@ if ("inner".equals(role)) {
 
             List<List<OsmNode>> outerRings = stitchWaysIntoClosedRings(outerWays);
 
-if (outerRings.isEmpty()) {
-    continue;
-}
+            if (outerRings.isEmpty()) {
+                continue;
+            }
 
-List<List<OsmNode>> innerRings = stitchWaysIntoClosedRings(innerWays);
+            List<List<OsmNode>> innerRings = stitchWaysIntoClosedRings(innerWays);
 
-Path2D relationPolygon = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+            Path2D relationPolygon = new Path2D.Double(Path2D.WIND_EVEN_ODD);
 
-for (List<OsmNode> ring : outerRings) {
-    appendRing(relationPolygon, ring);
-}
+            for (List<OsmNode> ring : outerRings) {
+                appendRing(relationPolygon, ring);
+            }
 
-for (List<OsmNode> ring : innerRings) {
-    appendRing(relationPolygon, ring);
-}
+            for (List<OsmNode> ring : innerRings) {
+                appendRing(relationPolygon, ring);
+            }
 
-coastlineRelationLandPolygons.add(relationPolygon);
-}
-}
-
-    private boolean isCoastlineMultipolygonRelation(OsmRelation relation) {
-      Map<String, String> tags = relation.getTags();
-      if (tags == null) {
-          return false;
-      }
-
-    String type = tags.get("type");
-    if (!"multipolygon".equals(type) && !"boundary".equals(type)) {
-        return false;
+            coastlineRelationLandPolygons.add(relationPolygon);
+        }
     }
 
-    String natural = tags.get("natural");
-    String place = tags.get("place");
+    private boolean isCoastlineMultipolygonRelation(OsmRelation relation) {
+        Map<String, String> tags = relation.getTags();
+        if (tags == null) return false;
 
-    return "coastline".equals(natural) ||
-           "island".equals(place) ||
-           "islet".equals(place);
-}
+        String type = tags.get("type");
+        if (!"multipolygon".equals(type) && !"boundary".equals(type)) return false;
+
+        String natural = tags.get("natural");
+        String place = tags.get("place");
+
+        return "coastline".equals(natural) ||
+                "island".equals(place) ||
+                "islet".equals(place);
+    }
+
     private List<List<OsmNode>> stitchWaysIntoClosedRings(List<OsmWay> ways) {
-    List<List<OsmNode>> rings = new ArrayList<>();
-    List<OsmWay> remaining = new ArrayList<>(ways);
+        List<List<OsmNode>> rings = new ArrayList<>();
+        List<OsmWay> remaining = new ArrayList<>(ways);
 
-    while (!remaining.isEmpty()) {
-        OsmWay seed = remaining.remove(0);
-        Deque<OsmNode> chain = new ArrayDeque<>(safeNodes(seed));
+        while (!remaining.isEmpty()) {
+            OsmWay seed = remaining.remove(0);
+            Deque<OsmNode> chain = new ArrayDeque<>(safeNodes(seed));
 
-        if (chain.size() < 2) {
-            continue;
-        }
+            if (chain.size() < 2) continue;
 
-        boolean changed;
-        do {
-            changed = false;
-            Iterator<OsmWay> it = remaining.iterator();
+            boolean changed;
+            do {
+                changed = false;
+                Iterator<OsmWay> it = remaining.iterator();
 
-            while (it.hasNext()) {
-                OsmWay candidate = it.next();
-                List<OsmNode> nodes = safeNodes(candidate);
+                while (it.hasNext()) {
+                    OsmWay candidate = it.next();
+                    List<OsmNode> nodes = safeNodes(candidate);
 
-                if (nodes.size() < 2) {
-                    it.remove();
-                    continue;
-                }
+                    if (nodes.size() < 2) {
+                        it.remove();
+                        continue;
+                    }
 
                     if (appendIfConnected(chain, nodes)) {
                         it.remove();
@@ -277,21 +249,17 @@ coastlineRelationLandPolygons.add(relationPolygon);
 
     private List<OsmNode> safeNodes(OsmWay way) {
         List<OsmNode> list = new ArrayList<>();
-        if (way == null || way.getNodes() == null) {
-            return list;
-        }
+        if (way == null || way.getNodes() == null) return list;
+
         for (OsmNode n : way.getNodes()) {
-            if (n != null) {
-                list.add(n);
-            }
+            if (n != null) list.add(n);
         }
+
         return list;
     }
 
     private boolean isClosed(Deque<OsmNode> chain) {
-        if (chain.size() < 4) {
-            return false;
-        }
+        if (chain.size() < 4) return false;
         return sameNodeId(chain.peekFirst(), chain.peekLast());
     }
 
@@ -300,12 +268,11 @@ coastlineRelationLandPolygons.add(relationPolygon);
     }
 
     private void appendRing(Path2D path, List<OsmNode> ring) {
-        if (ring == null || ring.size() < 4) {
-            return;
-        }
+        if (ring == null || ring.size() < 4) return;
 
         OsmNode first = ring.get(0);
         path.moveTo(first.getLon() * LON_SCALE, first.getLat());
+
         for (int i = 1; i < ring.size(); i++) {
             OsmNode n = ring.get(i);
             path.lineTo(n.getLon() * LON_SCALE, n.getLat());
