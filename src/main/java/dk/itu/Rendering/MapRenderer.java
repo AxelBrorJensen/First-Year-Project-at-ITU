@@ -15,17 +15,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import static dk.itu.App.LON_SCALE;
+
 public class MapRenderer {
-
-    private static final double LON_SCALE = 0.65;
-
-    private static final Color ROAD_COLOR = Color.BLACK;
-    private static final Color WATER_COLOR = new Color(150, 180, 255);
-    private static final Color COASTLINE_COLOR = new Color(210, 235, 200);
-    private static final Color FOREST_COLOR = new Color(0, 152, 0);
-    private static final Color BEACH_COLOR = new Color(255, 255, 0);
-    static final Color UNTAGGED_AREA_COLOR = Color.WHITE;
-    static final Color OTHER_TAGGED_COLOR = new Color(200, 220, 190);
 
     private final List<OsmWay> roads = new ArrayList<>();
     private final List<OsmWay> water = new ArrayList<>();
@@ -34,8 +26,8 @@ public class MapRenderer {
     private final List<OsmWay> beach = new ArrayList<>();
     private final List<OsmWay> untaggedWays = new ArrayList<>();
     private final List<OsmWay> otherTagged = new ArrayList<>();
-
     private final List<Path2D> coastlineRelationLandPolygons = new ArrayList<>();
+
 
     public MapRenderer(Map<Long, OsmWay> ways) {
         this(ways, new HashMap<>());
@@ -83,7 +75,6 @@ public class MapRenderer {
             }
         }
 
-
         buildCoastlineRelationLandPolygons(relations);
 
         System.out.println("Roads: " + roads.size());
@@ -98,65 +89,28 @@ public class MapRenderer {
 
 
     public void draw(Graphics2D g) {
-        g.setColor(new Color(200, 220, 255));
+        g.setColor(MapColor.BACKGROUND);
         g.fillRect(-1000, -1000, 5000, 5000);
 
-        drawWater(g);
-        drawCoastlineRelationLand(g);
-        drawUntaggedWays(g);
-        drawOtherTagged(g);
-        drawCoast(g);
-        drawForest(g);
-        drawBeach(g);
-        drawRoads(g);
+        drawWays(g, water, MapColor.WATER, null);
+        drawFilledPolygons(g, coastlineRelationLandPolygons, MapColor.COASTLINE);
+        drawWays(g, untaggedWays, MapColor.UNTAGGED, null);
+        drawWays(g, otherTagged, MapColor.OTHER_TAGGED, null);
+        drawWays(g, coastline, MapColor.COASTLINE, null);
+        drawWays(g, forest, MapColor.FOREST, null);
+        drawWays(g, beach, MapColor.BEACH, null);
+        drawWays(g, roads, MapColor.ROAD, 1);
     }
 
-    private void drawRoads(Graphics2D g) {
-        for (OsmWay road : roads) {
-            road.draw(g, ROAD_COLOR, 1);
-
+    private void drawWays(Graphics2D g, List<OsmWay> ways, Color color, Integer strokeWidth) {
+        for (OsmWay way : ways) {
+            way.draw(g, color, strokeWidth);
         }
     }
-
-    private void drawWater(Graphics2D g) {
-        for (OsmWay w : water) {
-            w.draw(g, WATER_COLOR, null);
-        }
-    }
-
-    private void drawCoast(Graphics2D g) {
-        for (OsmWay coast : coastline) {
-            coast.draw(g, COASTLINE_COLOR, null);
-        }
-    }
-
-    private void drawForest(Graphics2D g) {
-        for (OsmWay treeArea : forest) {
-            treeArea.draw(g, FOREST_COLOR, null);
-        }
-    }
-
-    private void drawBeach(Graphics2D g) {
-        for (OsmWay beachWay : beach) {
-            beachWay.draw(g, BEACH_COLOR, null);
-        }
-    }
-
-    private void drawOtherTagged(Graphics2D g) {
-        for (OsmWay way : otherTagged) {
-            way.draw(g, OTHER_TAGGED_COLOR, null);
-        }
-    }
-
-    private void drawUntaggedWays(Graphics2D g) {
-        for (OsmWay way : untaggedWays) {
-            way.draw(g, UNTAGGED_AREA_COLOR, null);
-        }
-    }
-
-    private void drawCoastlineRelationLand(Graphics2D g) {
-        g.setColor(COASTLINE_COLOR);
-        for (Path2D polygon : coastlineRelationLandPolygons) {
+    
+    private void drawFilledPolygons(Graphics2D g, List<Path2D> polygons, Color color) {
+        g.setColor(color);
+        for (Path2D polygon : polygons) {
             g.fill(polygon);
         }
     }
