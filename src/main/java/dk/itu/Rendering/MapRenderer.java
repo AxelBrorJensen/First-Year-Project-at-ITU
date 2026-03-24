@@ -15,9 +15,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-public class MapRenderer {
+import static dk.itu.App.LON_SCALE;
 
-    private static final double LON_SCALE = 0.65;
+
+public class MapRenderer {
 
     private final List<OsmWay> roads = new ArrayList<>();
     private final List<OsmWay> water = new ArrayList<>();
@@ -26,8 +27,8 @@ public class MapRenderer {
     private final List<OsmWay> beach = new ArrayList<>();
     private final List<OsmWay> untaggedWays = new ArrayList<>();
     private final List<OsmWay> otherTagged = new ArrayList<>();
-
     private final List<Path2D> coastlineRelationLandPolygons = new ArrayList<>();
+
 
     public MapRenderer(Map<Long, OsmWay> ways) {
         this(ways, new HashMap<>());
@@ -75,7 +76,6 @@ public class MapRenderer {
             }
         }
 
-
         buildCoastlineRelationLandPolygons(relations);
 
         System.out.println("Roads: " + roads.size());
@@ -90,11 +90,15 @@ public class MapRenderer {
 
 
     public void draw(Graphics2D g) {
-        g.setColor(new Color(200, 220, 255));
+        g.setColor(MapColor.BACKGROUND);
         g.fillRect(-1000, -1000, 5000, 5000);
 
         drawWays(g, water, MapColor.WATER, null);
+
+        drawFilledPolygons(g, coastlineRelationLandPolygons, MapColor.COASTLINE);
+
         drawCoastlineRelationLand(g);
+
         drawWays(g, untaggedWays, MapColor.UNTAGGED, null);
         drawWays(g, otherTagged, MapColor.OTHER_TAGGED, null);
         drawWays(g, coastline, MapColor.COASTLINE, null);
@@ -109,9 +113,11 @@ public class MapRenderer {
         }
     }
 
-    private void drawCoastlineRelationLand(Graphics2D g) {
-        g.setColor(MapColor.COASTLINE);
-        for (Path2D polygon : coastlineRelationLandPolygons) {
+    
+    private void drawFilledPolygons(Graphics2D g, List<Path2D> polygons, Color color) {
+        g.setColor(color);
+        for (Path2D polygon : polygons) {
+
             g.fill(polygon);
         }
     }

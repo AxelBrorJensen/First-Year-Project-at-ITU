@@ -7,10 +7,11 @@ import dk.itu.parser.OsmParser;
 import java.awt.*;
 import java.util.List;
 
+import static dk.itu.App.LON_SCALE;
+
 public class TestMap extends Canvas {
 
     private final MapRenderer renderer;
-    private static final double LON_SCALE = 0.65;
     private final SuperAffine transform = new SuperAffine();
 
     public TestMap() {

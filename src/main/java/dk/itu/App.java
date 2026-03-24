@@ -69,11 +69,13 @@ public class App extends DrawingApp {
     }
 
     private void loadBornholmMap() {
+
         String file = "tuna";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
         HcParser hcParser = new HcParser(file + "/" + file + ".hc");
+
         HeightCurveData hcd = hcParser.parse();
 
 
