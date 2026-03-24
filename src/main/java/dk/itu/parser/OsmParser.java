@@ -22,7 +22,7 @@ public class OsmParser extends FileParser {
     private final HashMap<Long, OsmNode> osmNodeMap = new HashMap<>();
     private final HashMap<Long, OsmWay> osmWayMap = new HashMap<>();
     private final HashMap<Long, OsmRelation> osmRelationMap = new HashMap<>();
-    private static ParserResult result = new ParserResult();
+    private final ParserResult result = new ParserResult();
 
     public OsmParser(String filename) {
         this.fileName = filename;
@@ -167,7 +167,7 @@ public class OsmParser extends FileParser {
         }
     }
 
-    public static ParserResult getResult(){
+    public ParserResult getResult(){
         return result;
     }
 

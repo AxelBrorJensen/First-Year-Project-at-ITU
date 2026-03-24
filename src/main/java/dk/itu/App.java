@@ -4,8 +4,11 @@ import dk.itu.Interfaces_Abstract.Drawable;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
 import dk.itu.models.HeightCurve.HeightCurveData;
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.Pathfinding.*;
 import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
+import dk.itu.parser.ParserResult;
 import javafx.scene.Scene;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
@@ -13,8 +16,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
+import java.awt.*;
+import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +29,7 @@ public class App extends DrawingApp {
     private final List<Drawable> drawables = new ArrayList<>();
     private MapRenderer mapRenderer;
     private HcRendering hcRendering;
+    List<OsmNode> route;
 
 
     @Override
@@ -56,8 +60,23 @@ public class App extends DrawingApp {
         parser.parse();
         HcParser hcParser = new HcParser("tuna/tuna.hc");
         HeightCurveData hcd = hcParser.parse();
+        ParserResult result = parser.getResult();
 
-        hcRendering = new HcRendering(hcd);
+// ✅ Build the graph
+        OsmGraphBuilder builder = new OsmGraphBuilder(result);
+        EdgeWeightedDigraph graph = builder.buildGraph();
+
+// ✅ Wrap it in a RoadNetwork
+        RoadNetwork rn = new RoadNetwork();
+        rn.graph = graph;
+        rn.osmIdToIndex = builder.getOsmIdToIndex();
+        rn.indexToNode = builder.getIndexToNode();
+
+        Routefinder routefinder = new Routefinder(rn);
+        route = routefinder.findRoute(1079094912L, 12570341893L);
+
+
+        //hcRendering = new HcRendering(hcd);
         mapRenderer = new MapRenderer(parser.getOsmWayMap());
 
         List<Double> bbox = parser.getBoundingBox();
@@ -73,6 +92,8 @@ public class App extends DrawingApp {
         System.out.println("HC minLon = " + hcd.getMinLon());
         System.out.println("HC maxLon = " + hcd.getMaxLon());
         System.out.println("OSM bbox = " + parser.getBoundingBox());
+
+
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
@@ -113,6 +134,22 @@ public class App extends DrawingApp {
             if (hcRendering != null) {hcRendering.draw(gc,superAffine);}
 
             if (mapRenderer != null) {mapRenderer.draw(gc, zoomLevel);}
+            //route drawing
+            if (route != null && route.size() > 1) {
+                Path2D path = new Path2D.Double();
+
+                OsmNode first = route.get(0);
+                path.moveTo(first.getLon() * LON_SCALE, first.getLat());
+                for (OsmNode n : route) {
+                    path.lineTo(n.getLon() * LON_SCALE, n.getLat());
+                }
+
+
+                float strokeWidth = (float) (3.0 / superAffine.getScaleX());
+                gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                gc.setColor(new Color(225, 6, 0));
+                gc.draw(path);
+            }
 
         } finally {
             gc.dispose();

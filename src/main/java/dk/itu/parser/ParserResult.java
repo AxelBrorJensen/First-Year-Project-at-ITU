@@ -22,8 +22,14 @@ public class ParserResult {
     public HashMap<Long, OsmNode> getOsmNodeMap() {return osmNodeMap;}
     public HashMap<Long, OsmWay> getOsmWayMap() {return osmWayMap;}
 
-    public void addNode(OsmNode n)        { nodes.add(n); }
-    public void addWay(OsmWay w)          { ways.add(w); }
+    public void addNode(OsmNode n)        {
+        nodes.add(n);
+        osmNodeMap.put(n.getId(), n);
+    }
+    public void addWay(OsmWay w)          {
+        ways.add(w);
+        osmWayMap.put(w.getId(), w);
+    }
     public void addRelation(OsmRelation r){ relations.add(r); }
 
 

@@ -32,4 +32,10 @@ public class EdgeWeightedDigraph {
         }
         return list; //returnere alle edges
     }
+    public int getEdges(){
+        return E;
+    }
+    public int V(){
+        return V;
+    }
 }
