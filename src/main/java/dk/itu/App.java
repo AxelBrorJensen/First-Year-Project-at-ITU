@@ -163,7 +163,7 @@ public class App extends DrawingApp {
             }
 
 
-            if (mapRenderer != null) {mapRenderer.draw(gc, zoomLevel);}
+            if (mapRenderer != null) {mapRenderer.draw(gc);}
             //route drawing
             if (route != null && route.size() > 1) {
                 Path2D path = new Path2D.Double();
