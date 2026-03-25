@@ -166,4 +166,38 @@ public class HcRendering {
             }
         }
     }
+
+    // For finding heightcurve at mouse location
+    public HeightCurve getCurveOnCoordinate(HeightCurve curve,double lon,double lat) {
+
+        //Return if not in root
+        FastPolygon fp = new FastPolygon(curve.getCoords());
+        if(!fp.pointInPolygon(lon,lat,fp)){
+            return null;
+        }
+
+        // Checks if lon and lat is in any child polygon.
+        for(HeightCurve child: curve.getChildren()){
+
+            FastPolygon childpoly = new FastPolygon(child.getCoords());
+
+            // Skips if not in polygon
+            if(childpoly.pointInPolygon(lon,lat,childpoly)){
+
+                // recursive find of the deepest child at coordinate
+                HeightCurve deepest = getCurveOnCoordinate(child,lon,lat);
+
+                if(deepest!=null){
+                    return deepest;
+                } else {
+                    return child;
+                }
+            }
+        }
+        return curve;
+    }
+    public HeightCurve getSea(){
+        return sea;
+    }
+
 }

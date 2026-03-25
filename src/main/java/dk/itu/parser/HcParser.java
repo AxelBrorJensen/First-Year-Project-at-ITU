@@ -92,7 +92,7 @@ public class HcParser extends FileParser {
                 for(HeightCurve hc : candidates){
                     //Skip same curve
                     if(hc==curve) continue;
-                    if(hc.fastPoly != null && hc.getBBox().contains(point) && pointInPolygon(qx, qy, hc.fastPoly)){
+                    if(hc.fastPoly != null && hc.getBBox().contains(point) && hc.fastPoly.pointInPolygon(qx, qy, hc.fastPoly)){
                         //Choose smallest parent
                         if(best == null||hc.getHeight()>best.getHeight()){
                             best = hc;
@@ -111,30 +111,6 @@ public class HcParser extends FileParser {
             System.out.println("Error reading file " + fileName);
         }
         return hcd;
-    }
-
-    private boolean pointInPolygon(double qx, double qy, FastPolygon poly) {
-        boolean inside = false;
-        double[] xs = poly.xs;
-        double[] ys = poly.ys;
-        double[] slopes = poly.slopes;
-        double[] minY = poly.minY;
-        double[] maxY = poly.maxY;
-        int n = poly.n;
-
-        for (int i = 0, j = n - 1; i < n; j = i++) {
-
-            // Fast Y-reject
-            if (qy <= minY[i] || qy > maxY[i]) continue;
-
-            // Compute intersection with precomputed slope
-            double xIntersect = xs[i] + slopes[i] * (qy - ys[i]);
-
-            if (qx < xIntersect)
-                inside = !inside;
-        }
-
-        return inside;
     }
 
 

@@ -2,6 +2,8 @@ package dk.itu;
 
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
+import dk.itu.models.HeightCurve.FastPolygon;
+import dk.itu.models.HeightCurve.HeightCurve;
 import dk.itu.models.HeightCurve.HeightCurveData;
 import dk.itu.models.OsmModels.OsmNode;
 import dk.itu.models.Pathfinding.*;
@@ -9,14 +11,14 @@ import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import dk.itu.parser.ParserResult;
 import javafx.scene.Scene;
-import javafx.scene.control.CheckBox;
+import javafx.scene.control.*;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.control.Slider;
 import javafx.stage.Stage;
 
 import java.awt.*;
@@ -36,6 +38,9 @@ public class App extends DrawingApp {
 
     private CheckBox showHeightCurvesCheckBox;
     private Slider waterLevelSlider;
+    private Label hoverLabel;
+    private CheckBox showhoverLabel;
+    private CheckBox showLatLon;
 
 
     @Override
@@ -51,10 +56,19 @@ public class App extends DrawingApp {
         mouseEventComponent.setOnMouseDragged(this::handleMouseDragged);
         mouseEventComponent.setOnScroll(this::handleScroll);
 
+
+        mouseEventComponent.setOnMouseMoved(event -> {
+            if(showhoverLabel.isSelected()) {
+                hoverLabel.setVisible(true);
+                handleMouseMove(event, hoverLabel);
+            }
+        });
+
         //Checkbox
         showHeightCurvesCheckBox = new CheckBox("Show Height Curves");
-        showHeightCurvesCheckBox.setSelected(true);
+        showHeightCurvesCheckBox.setSelected(false);
         showHeightCurvesCheckBox.setOnAction(e -> drawAndRender());
+
 
         //Slider
         waterLevelSlider = new Slider();
@@ -68,16 +82,42 @@ public class App extends DrawingApp {
         waterLevelSlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> drawAndRender());
 
+        //HcData checkbox
+        showLatLon = new CheckBox("Show Lat Lon");
+        showLatLon.setSelected(false);
+
+        //HoverLevel Checkbox
+        showhoverLabel = new CheckBox("Show Hover Label");
+        showhoverLabel.setSelected(false);
+        showhoverLabel.setOnAction(e -> {
+            if (!showhoverLabel.isSelected()) {
+                hoverLabel.setVisible(false);
+            }
+        });
+
+        //Hoverlabel
+        hoverLabel = new Label();
+        hoverLabel.setStyle("""
+        -fx-background-color: rgba(0,0,0,0.75);-fx-text-fill: white;
+        -fx-padding: 4 6;-fx-background-radius: 4;""");
+        hoverLabel.setVisible(false);
+
 
         //Topbar
-        HBox topbar = new HBox(showHeightCurvesCheckBox, new Label("Water Level"),waterLevelSlider);
+        HBox topbar = new HBox(showhoverLabel,showLatLon,showHeightCurvesCheckBox,new Label("Water Level"),waterLevelSlider);
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
 
         root.setTop(topbar);
 
+
         // Map image + mouse
-        root.setCenter(new StackPane(this.imageView, mouseEventComponent));
+        StackPane mapPane = new StackPane(this.imageView,mouseEventComponent);
+
+        Pane overlay = new Pane(hoverLabel);
+        overlay.setPickOnBounds(false);
+
+        root.setCenter(new StackPane(mapPane, overlay));
 
         stage.setScene(new Scene(root,getWIDTH(),getHEIGHT()));
 
@@ -89,7 +129,7 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "samso";
+        String file = "tuna";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
@@ -98,6 +138,7 @@ public class App extends DrawingApp {
         HeightCurveData hcd = hcParser.parse();
         ParserResult result = parser.getResult();
 
+        /*
 // ✅ Build the graph
         OsmGraphBuilder builder = new OsmGraphBuilder(result);
         EdgeWeightedDigraph graph = builder.buildGraph();
@@ -110,10 +151,13 @@ public class App extends DrawingApp {
 
         Routefinder routefinder = new Routefinder(rn);
         route = routefinder.findRoute(1079094912L, 12570341893L);
+        */
 
 
-        //hcRendering = new HcRendering(hcd);
+        hcRendering = new HcRendering(hcd);
+
         mapRenderer = new MapRenderer(parser.getOsmWayMap());
+
 
         List<Double> bbox = parser.getBoundingBox();
         if (bbox.size() >= 4) {
@@ -186,9 +230,8 @@ public class App extends DrawingApp {
 
             }
 
-
-            if (mapRenderer != null) {mapRenderer.draw(gc);}
             //route drawing
+            /*
             if (route != null && route.size() > 1) {
                 Path2D path = new Path2D.Double();
 
@@ -203,7 +246,7 @@ public class App extends DrawingApp {
                 gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 gc.setColor(new Color(225, 6, 0));
                 gc.draw(path);
-            }
+            }*/
 
 
         } finally {
@@ -238,5 +281,45 @@ public class App extends DrawingApp {
             .prependTranslation(event.getX(), event.getY());
 
         drawAndRender();
+    }
+    private void handleMouseMove(MouseEvent e, Label hoverLabel) {
+
+        // Still using your AWT-based SuperAffine
+        java.awt.geom.Point2D awtPoint = superAffine.inverseTransform(e.getX(), e.getY());
+
+        // Convert to JavaFX Point2D for UI usage
+        javafx.geometry.Point2D p = new javafx.geometry.Point2D(
+                awtPoint.getX(),
+                awtPoint.getY()
+        );
+
+        double mapX = p.getX();
+        double mapY = p.getY();
+
+        double lon = mapX / LON_SCALE;
+        double lat = mapY;
+
+        if(showLatLon.isSelected()) {
+            hoverLabel.setText(String.format("Lat: %.5f\nLon: %.5f", lat, lon));
+        }
+        else {
+            HeightCurve currentHovered = null;
+            //Finds root heightcurves starting at sea.
+            for(HeightCurve root : hcRendering.getSea().getChildren()){
+                // recursive find of deepest heightcurve at mouse x and y
+                currentHovered = hcRendering.getCurveOnCoordinate(root,lon,lat);
+                if(currentHovered != null) {break;}
+            }
+            if(currentHovered != null) {
+                hoverLabel.setText(String.format("Id:%d\nHeight:%.5f",currentHovered.getId(),currentHovered.getHeight()));
+            } else {
+                hoverLabel.setText("No Hovered");
+            }
+        }
+
+        hoverLabel.setLayoutX(e.getX() + 15);
+        hoverLabel.setLayoutY(e.getY() + 15);
+
+        hoverLabel.setVisible(true);
     }
 }
