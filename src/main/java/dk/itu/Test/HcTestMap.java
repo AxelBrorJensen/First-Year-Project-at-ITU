@@ -105,7 +105,7 @@ public class HcTestMap extends Canvas implements Runnable {
         int range = Button - sliderX;
         waterLevel = (int)((range / (double)sliderWidth) * 165);
 
-        renderer.setWaterLevel(waterLevel);
+        renderer.setSeaLevel(waterLevel);
     }
 
     public void run() {

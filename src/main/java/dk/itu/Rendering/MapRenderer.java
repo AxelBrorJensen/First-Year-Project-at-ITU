@@ -97,12 +97,12 @@ public class MapRenderer {
         // Land polygons (MEGET vigtig for coastline)
         drawFilledPolygons(g, coastlineRelationLandPolygons, new Color(210, 235, 200));
 
-        // Resten
-        drawWays(g, untaggedWays);
-        drawWays(g, otherTagged);
-        drawWays(g, forest);
-        drawWays(g, beach);
-        drawWays(g, roads);
+        drawWays(g, untaggedWays, MapColor.UNTAGGED, null);
+        drawWays(g, otherTagged, MapColor.OTHER_TAGGED, null);
+        drawWays(g, coastline, MapColor.COASTLINE, null);
+        drawWays(g, forest, MapColor.FOREST, null);
+        drawWays(g, beach, MapColor.BEACH, null);
+        drawWays(g, roads, MapColor.ROAD, 1);
 
     }
 
