@@ -3,8 +3,11 @@ package dk.itu;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
 import dk.itu.models.HeightCurve.HeightCurveData;
+import dk.itu.models.OsmModels.OsmNode;
+import dk.itu.models.Pathfinding.*;
 import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
+import dk.itu.parser.ParserResult;
 import javafx.scene.Scene;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -16,8 +19,10 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.control.Slider;
 import javafx.stage.Stage;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
+import java.awt.*;
+import java.awt.geom.Path2D;
+import java.util.ArrayList;
+
 import java.util.List;
 
 public class App extends DrawingApp {
@@ -27,6 +32,7 @@ public class App extends DrawingApp {
     private final SuperAffine superAffine = new SuperAffine();
     private MapRenderer mapRenderer;
     private HcRendering hcRendering;
+    List<OsmNode> route;
 
     private CheckBox showHeightCurvesCheckBox;
     private Slider waterLevelSlider;
@@ -90,12 +96,24 @@ public class App extends DrawingApp {
         HcParser hcParser = new HcParser(file + "/" + file + ".hc");
 
         HeightCurveData hcd = hcParser.parse();
+        ParserResult result = parser.getResult();
+
+// ✅ Build the graph
+        OsmGraphBuilder builder = new OsmGraphBuilder(result);
+        EdgeWeightedDigraph graph = builder.buildGraph();
+
+// ✅ Wrap it in a RoadNetwork
+        RoadNetwork rn = new RoadNetwork();
+        rn.graph = graph;
+        rn.osmIdToIndex = builder.getOsmIdToIndex();
+        rn.indexToNode = builder.getIndexToNode();
+
+        Routefinder routefinder = new Routefinder(rn);
+        route = routefinder.findRoute(1079094912L, 12570341893L);
 
 
-        mapRenderer = new MapRenderer(parser.getOsmWayMap(), parser.getOsmRelationMap());
-
-        hcRendering = new HcRendering(hcd);
-
+        //hcRendering = new HcRendering(hcd);
+        mapRenderer = new MapRenderer(parser.getOsmWayMap());
 
         List<Double> bbox = parser.getBoundingBox();
         if (bbox.size() >= 4) {
@@ -110,6 +128,8 @@ public class App extends DrawingApp {
         System.out.println("HC minLon = " + hcd.getMinLon());
         System.out.println("HC maxLon = " + hcd.getMaxLon());
         System.out.println("OSM bbox = " + parser.getBoundingBox());
+
+
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
@@ -149,6 +169,7 @@ public class App extends DrawingApp {
 
             double waterlevel = waterLevelSlider.getValue();
 
+
             if(showHeightCurvesCheckBox.isSelected()) {
                 if (hcRendering != null) {
                     hcRendering.setSeaLevel(waterlevel);
@@ -162,6 +183,26 @@ public class App extends DrawingApp {
                     hcRendering.drawFloodedAreas(gc,superAffine);
                     hcRendering.drawContours(gc,superAffine);
                 }
+
+            }
+
+
+            if (mapRenderer != null) {mapRenderer.draw(gc);}
+            //route drawing
+            if (route != null && route.size() > 1) {
+                Path2D path = new Path2D.Double();
+
+                OsmNode first = route.get(0);
+                path.moveTo(first.getLon() * LON_SCALE, first.getLat());
+                for (OsmNode n : route) {
+                    path.lineTo(n.getLon() * LON_SCALE, n.getLat());
+                }
+
+
+                float strokeWidth = (float) (3.0 / superAffine.getScaleX());
+                gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                gc.setColor(new Color(225, 6, 0));
+                gc.draw(path);
             }
 
 
