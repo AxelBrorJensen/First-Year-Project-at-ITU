@@ -8,6 +8,7 @@ import java.util.Comparator;
 import static dk.itu.App.LON_SCALE;
 
 import java.awt.*;
+import java.util.Objects;
 
 
 public class HcRendering {
@@ -44,7 +45,8 @@ public class HcRendering {
         //  SKIP hvis under vand
         if (curve.isSubmerged()) {return;}
 
-        Path2D.Double path = getCirclePath(curve);
+        Path2D.Double path = new Path2D.Double();
+        getRegionPath(curve,path);
 
         g.setColor(getColor(curve.getHeight()));
         g.fill(path);
@@ -58,7 +60,8 @@ public class HcRendering {
         // skip vand
         if(curve.isSubmerged()) {return;}
 
-        Path2D.Double path = getCirclePath(curve);
+        Path2D.Double path = new Path2D.Double();
+        getRegionPath(curve,path);
 
         g.setColor(getContourColor(curve.getHeight()));
         g.setStroke(new BasicStroke((float)(0.25 / scale)));
@@ -92,20 +95,32 @@ public class HcRendering {
     }
 
     private void fillAsWater(Graphics2D g, HeightCurve curve) {
-        Path2D.Double path = getCirclePath(curve);
+        Path2D.Double path = buildFillRegion(curve);
+        if(path == null) {return;}
 
         g.setColor(new Color(70,130,200,180));
         g.fill(path);
     }
 
-    private Path2D.Double getCirclePath(HeightCurve curve) {
+    private Path2D.Double buildFillRegion(HeightCurve curve) {
+        if(curve.getCoords().size()<3){return null;}
+        Path2D.Double path = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+
+        //Parent
+        getRegionPath(curve,path);
+
+        for(HeightCurve child : curve.getChildren()){
+            getRegionPath(child,path);
+        }
+        return path;
+    }
+
+    private void getRegionPath(HeightCurve curve, Path2D.Double path) {
         var coords = curve.getCoords();
 
-        if (coords.size() < 3) return null;
+        if (coords.size() < 3) return;
 
-        java.awt.geom.Path2D.Double path = new java.awt.geom.Path2D.Double();
-
-        Coordinate first = coords.get(0);
+        Coordinate first = coords.getFirst();
 
         path.moveTo(first.getLon() * LON_SCALE, first.getLat());
 
@@ -114,7 +129,6 @@ public class HcRendering {
             path.lineTo(c.getLon() * LON_SCALE, c.getLat());
         }
         path.closePath();
-        return path;
     }
 
     private Color getColor(double height) {
@@ -127,9 +141,9 @@ public class HcRendering {
         // LOG = bedre kontrast i lave højder
         double t = Math.log(1 + height) / Math.log(1 + maxHeight);
 
-        float hue = (float)(0.33 - t * 0.13);   // grøn → brun
-        float saturation = (float)(0.9 - t * 0.6);
-        float brightness = (float)(0.55 + t * 0.45);
+        float hue = (float)(0.25 - t * 0.13);   // grøn → brun
+        float saturation = (float)(0.65 - t * 0.3);
+        float brightness = (float)(0.4 + t * 0.5);
 
         return Color.getHSBColor(hue, saturation, brightness);
     }
@@ -169,11 +183,7 @@ public class HcRendering {
                 // recursive find of the deepest child at coordinate
                 HeightCurve deepest = getCurveOnCoordinate(child,lon,lat);
 
-                if(deepest!=null){
-                    return deepest;
-                } else {
-                    return child;
-                }
+                return Objects.requireNonNullElse(deepest, child);
             }
         }
         return curve;
