@@ -9,7 +9,7 @@ import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import dk.itu.parser.ParserResult;
 import javafx.scene.Scene;
-import javafx.scene.control.CheckBox;
+import javafx.scene.control.*;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
@@ -17,7 +17,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.control.Slider;
 import javafx.stage.Stage;
 import javafx.geometry.Point2D;
 
@@ -40,6 +39,7 @@ public class App extends DrawingApp {
     private Slider waterLevelSlider;
     private Label hoverLabel;
     private CheckBox showhoverLabel;
+    private CheckBox showLatLon;
 
 
     @Override
@@ -81,6 +81,10 @@ public class App extends DrawingApp {
         waterLevelSlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> drawAndRender());
 
+        //HcData checkbox
+        showLatLon = new CheckBox("Show Lat Lon");
+        showLatLon.setSelected(false);
+
         //HoverLevel Checkbox
         showhoverLabel = new CheckBox("Show Hover Label");
         showhoverLabel.setSelected(false);
@@ -97,8 +101,9 @@ public class App extends DrawingApp {
         -fx-padding: 4 6;-fx-background-radius: 4;""");
         hoverLabel.setVisible(false);
 
+
         //Topbar
-        HBox topbar = new HBox(showhoverLabel,showHeightCurvesCheckBox, new Label("Water Level"),waterLevelSlider);
+        HBox topbar = new HBox(showhoverLabel,showLatLon,showHeightCurvesCheckBox,new Label("Water Level"),waterLevelSlider);
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
 
@@ -293,7 +298,11 @@ public class App extends DrawingApp {
         double lon = mapX / LON_SCALE;
         double lat = mapY;
 
-        hoverLabel.setText(String.format("Lat: %.5f\nLon: %.5f", lat, lon));
+        if(showLatLon.isSelected()) {
+            hoverLabel.setText(String.format("Lat: %.5f\nLon: %.5f", lat, lon));
+        } else {
+            hoverLabel.setText("");
+        }
 
         hoverLabel.setLayoutX(e.getX() + 15);
         hoverLabel.setLayoutY(e.getY() + 15);
