@@ -89,7 +89,7 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "samso";
+        String file = "tuna";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
@@ -98,6 +98,7 @@ public class App extends DrawingApp {
         HeightCurveData hcd = hcParser.parse();
         ParserResult result = parser.getResult();
 
+        /*
 // ✅ Build the graph
         OsmGraphBuilder builder = new OsmGraphBuilder(result);
         EdgeWeightedDigraph graph = builder.buildGraph();
@@ -110,10 +111,13 @@ public class App extends DrawingApp {
 
         Routefinder routefinder = new Routefinder(rn);
         route = routefinder.findRoute(1079094912L, 12570341893L);
+        */
 
 
-        //hcRendering = new HcRendering(hcd);
+        hcRendering = new HcRendering(hcd);
+
         mapRenderer = new MapRenderer(parser.getOsmWayMap());
+
 
         List<Double> bbox = parser.getBoundingBox();
         if (bbox.size() >= 4) {
@@ -186,9 +190,8 @@ public class App extends DrawingApp {
 
             }
 
-
-            if (mapRenderer != null) {mapRenderer.draw(gc);}
             //route drawing
+            /*
             if (route != null && route.size() > 1) {
                 Path2D path = new Path2D.Double();
 
@@ -203,7 +206,7 @@ public class App extends DrawingApp {
                 gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 gc.setColor(new Color(225, 6, 0));
                 gc.draw(path);
-            }
+            }*/
 
 
         } finally {
