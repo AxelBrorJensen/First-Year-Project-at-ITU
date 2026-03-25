@@ -61,6 +61,25 @@ public class HeightCurve implements HasBBox {
         return (a.getLat() == b.getLat()) && (a.getLon() == b.getLon());
     }
 
+    public void resetSubmerged() {
+        this.submerged = false;
+        for (HeightCurve child : this.children) {
+            child.resetSubmerged();
+        }
+    }
+
+    public void submerge(double seaLevel) {
+        if(this.height < seaLevel) {
+            this.submerged = true;
+        }
+
+        if(this.submerged) {
+            for(HeightCurve child : this.children) {
+                child.submerge(seaLevel);
+            }
+        }
+    }
+
     @Override
     public BBox getBBox(){
         return bbox;

@@ -97,7 +97,6 @@ public class MapRenderer {
         // Land polygons (MEGET vigtig for coastline)
         drawFilledPolygons(g, coastlineRelationLandPolygons, new Color(210, 235, 200));
 
-        // Resten
         drawWays(g, untaggedWays);
         drawWays(g, otherTagged);
         drawWays(g, forest);

@@ -33,4 +33,27 @@ public class FastPolygon {
             slopes[i] = (xj - xi) / (yj - yi);  // precompute expensive division
         }
     }
+    public boolean pointInPolygon(double qx, double qy, FastPolygon poly) {
+        boolean inside = false;
+        double[] xs = poly.xs;
+        double[] ys = poly.ys;
+        double[] slopes = poly.slopes;
+        double[] minY = poly.minY;
+        double[] maxY = poly.maxY;
+        int n = poly.n;
+
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+
+            // Fast Y-reject
+            if (qy <= minY[i] || qy > maxY[i]) continue;
+
+            // Compute intersection with precomputed slope
+            double xIntersect = xs[i] + slopes[i] * (qy - ys[i]);
+
+            if (qx < xIntersect)
+                inside = !inside;
+        }
+
+        return inside;
+    }
 }
