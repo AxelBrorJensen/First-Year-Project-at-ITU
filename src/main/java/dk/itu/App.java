@@ -2,6 +2,8 @@ package dk.itu;
 
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
+import dk.itu.models.HeightCurve.FastPolygon;
+import dk.itu.models.HeightCurve.HeightCurve;
 import dk.itu.models.HeightCurve.HeightCurveData;
 import dk.itu.models.OsmModels.OsmNode;
 import dk.itu.models.Pathfinding.*;
@@ -18,7 +20,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import javafx.geometry.Point2D;
 
 import java.awt.*;
 import java.awt.geom.Path2D;
@@ -300,8 +301,20 @@ public class App extends DrawingApp {
 
         if(showLatLon.isSelected()) {
             hoverLabel.setText(String.format("Lat: %.5f\nLon: %.5f", lat, lon));
-        } else {
-            hoverLabel.setText("");
+        }
+        else {
+            HeightCurve currentHovered = null;
+            //Finds root heightcurves starting at sea.
+            for(HeightCurve root : hcRendering.getSea().getChildren()){
+                // recursive find of deepest heightcurve at mouse x and y
+                currentHovered = hcRendering.getCurveOnCoordinate(root,lon,lat);
+                if(currentHovered != null) {break;}
+            }
+            if(currentHovered != null) {
+                hoverLabel.setText(String.format("Id:%d\nHeight:%.5f",currentHovered.getId(),currentHovered.getHeight()));
+            } else {
+                hoverLabel.setText("No Hovered");
+            }
         }
 
         hoverLabel.setLayoutX(e.getX() + 15);
