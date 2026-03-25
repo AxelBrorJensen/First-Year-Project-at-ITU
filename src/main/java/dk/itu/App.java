@@ -15,9 +15,11 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.control.Slider;
 import javafx.stage.Stage;
+import javafx.geometry.Point2D;
 
 import java.awt.*;
 import java.awt.geom.Path2D;
@@ -36,6 +38,8 @@ public class App extends DrawingApp {
 
     private CheckBox showHeightCurvesCheckBox;
     private Slider waterLevelSlider;
+    private Label hoverLabel;
+    private CheckBox showhoverLabel;
 
 
     @Override
@@ -51,10 +55,19 @@ public class App extends DrawingApp {
         mouseEventComponent.setOnMouseDragged(this::handleMouseDragged);
         mouseEventComponent.setOnScroll(this::handleScroll);
 
+
+        mouseEventComponent.setOnMouseMoved(event -> {
+            if(showhoverLabel.isSelected()) {
+                hoverLabel.setVisible(true);
+                handleMouseMove(event, hoverLabel);
+            }
+        });
+
         //Checkbox
         showHeightCurvesCheckBox = new CheckBox("Show Height Curves");
-        showHeightCurvesCheckBox.setSelected(true);
+        showHeightCurvesCheckBox.setSelected(false);
         showHeightCurvesCheckBox.setOnAction(e -> drawAndRender());
+
 
         //Slider
         waterLevelSlider = new Slider();
@@ -68,16 +81,37 @@ public class App extends DrawingApp {
         waterLevelSlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> drawAndRender());
 
+        //HoverLevel Checkbox
+        showhoverLabel = new CheckBox("Show Hover Label");
+        showhoverLabel.setSelected(false);
+        showhoverLabel.setOnAction(e -> {
+            if (!showhoverLabel.isSelected()) {
+                hoverLabel.setVisible(false);
+            }
+        });
+
+        //Hoverlabel
+        hoverLabel = new Label();
+        hoverLabel.setStyle("""
+        -fx-background-color: rgba(0,0,0,0.75);-fx-text-fill: white;
+        -fx-padding: 4 6;-fx-background-radius: 4;""");
+        hoverLabel.setVisible(false);
 
         //Topbar
-        HBox topbar = new HBox(showHeightCurvesCheckBox, new Label("Water Level"),waterLevelSlider);
+        HBox topbar = new HBox(showhoverLabel,showHeightCurvesCheckBox, new Label("Water Level"),waterLevelSlider);
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
 
         root.setTop(topbar);
 
+
         // Map image + mouse
-        root.setCenter(new StackPane(this.imageView, mouseEventComponent));
+        StackPane mapPane = new StackPane(this.imageView,mouseEventComponent);
+
+        Pane overlay = new Pane(hoverLabel);
+        overlay.setPickOnBounds(false);
+
+        root.setCenter(new StackPane(mapPane, overlay));
 
         stage.setScene(new Scene(root,getWIDTH(),getHEIGHT()));
 
@@ -241,5 +275,29 @@ public class App extends DrawingApp {
             .prependTranslation(event.getX(), event.getY());
 
         drawAndRender();
+    }
+    private void handleMouseMove(MouseEvent e, Label hoverLabel) {
+
+        // Still using your AWT-based SuperAffine
+        java.awt.geom.Point2D awtPoint = superAffine.inverseTransform(e.getX(), e.getY());
+
+        // Convert to JavaFX Point2D for UI usage
+        javafx.geometry.Point2D p = new javafx.geometry.Point2D(
+                awtPoint.getX(),
+                awtPoint.getY()
+        );
+
+        double mapX = p.getX();
+        double mapY = p.getY();
+
+        double lon = mapX / LON_SCALE;
+        double lat = mapY;
+
+        hoverLabel.setText(String.format("Lat: %.5f\nLon: %.5f", lat, lon));
+
+        hoverLabel.setLayoutX(e.getX() + 15);
+        hoverLabel.setLayoutY(e.getY() + 15);
+
+        hoverLabel.setVisible(true);
     }
 }
