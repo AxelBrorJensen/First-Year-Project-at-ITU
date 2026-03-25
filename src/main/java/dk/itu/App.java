@@ -83,7 +83,7 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "bornholm";
+        String file = "samso";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
