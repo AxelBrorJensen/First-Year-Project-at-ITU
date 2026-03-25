@@ -35,6 +35,7 @@ public class App extends DrawingApp {
     private MapRenderer mapRenderer;
     private HcRendering hcRendering;
     List<OsmNode> route;
+    private HeightCurveData hcd;
 
     private CheckBox showHeightCurvesCheckBox;
     private Slider waterLevelSlider;
@@ -129,13 +130,13 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "tuna";
+        String file = "bornholm";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
         HcParser hcParser = new HcParser(file + "/" + file + ".hc");
 
-        HeightCurveData hcd = hcParser.parse();
+        hcd = hcParser.parse();
         ParserResult result = parser.getResult();
 
         /*
@@ -152,7 +153,6 @@ public class App extends DrawingApp {
         Routefinder routefinder = new Routefinder(rn);
         route = routefinder.findRoute(1079094912L, 12570341893L);
         */
-
 
         hcRendering = new HcRendering(hcd);
 
@@ -305,7 +305,7 @@ public class App extends DrawingApp {
         else {
             HeightCurve currentHovered = null;
             //Finds root heightcurves starting at sea.
-            for(HeightCurve root : hcRendering.getSea().getChildren()){
+            for(HeightCurve root : hcd.sea.getChildren()){
                 // recursive find of deepest heightcurve at mouse x and y
                 currentHovered = hcRendering.getCurveOnCoordinate(root,lon,lat);
                 if(currentHovered != null) {break;}
