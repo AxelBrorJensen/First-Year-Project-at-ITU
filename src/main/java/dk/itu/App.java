@@ -284,10 +284,9 @@ public class App extends DrawingApp {
     }
     private void handleMouseMove(MouseEvent e, Label hoverLabel) {
 
-        // Still using your AWT-based SuperAffine
         java.awt.geom.Point2D awtPoint = superAffine.inverseTransform(e.getX(), e.getY());
 
-        // Convert to JavaFX Point2D for UI usage
+        // Convert to Javafx Point2D for UI usage
         javafx.geometry.Point2D p = new javafx.geometry.Point2D(
                 awtPoint.getX(),
                 awtPoint.getY()

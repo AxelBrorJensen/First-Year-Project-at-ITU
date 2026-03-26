@@ -64,7 +64,18 @@ public class HcRendering {
         getRegionPath(curve,path);
 
         g.setColor(getContourColor(curve.getHeight()));
-        g.setStroke(new BasicStroke((float)(0.25 / scale)));
+        float width = (float)(0.25 / scale);
+        float dash = (float)(10.0 / scale);
+        float[] dash1 = {dash};
+        BasicStroke stroke = new BasicStroke(
+                width,
+                BasicStroke.CAP_SQUARE,
+                BasicStroke.JOIN_BEVEL,
+                10.0f,
+                dash1,
+                0.0f
+                );
+        g.setStroke(stroke);
         g.draw(path);
     }
 
@@ -188,9 +199,4 @@ public class HcRendering {
         }
         return curve;
     }
-
-    public HeightCurve getSea(){
-        return sea;
-    }
-
 }
