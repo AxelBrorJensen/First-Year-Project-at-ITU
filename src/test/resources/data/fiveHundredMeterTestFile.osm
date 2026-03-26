@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="Test">
+
+  <!-- Approx 500m apart -->
+  <node id="1" lat="55.0000" lon="12.0000"/>
+  <node id="2" lat="55.0045" lon="12.0000"/>
+
+  <way id="100">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="residential"/>
+  </way>
+
+</osm>
