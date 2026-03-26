@@ -12,7 +12,9 @@ import dk.itu.parser.OsmParser;
 import dk.itu.parser.ParserResult;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
@@ -26,6 +28,7 @@ import java.awt.geom.Path2D;
 import java.util.ArrayList;
 
 import java.util.List;
+import java.util.Random;
 
 public class App extends DrawingApp {
     private double screenX = 0;
@@ -42,6 +45,11 @@ public class App extends DrawingApp {
     private Label hoverLabel;
     private CheckBox showhoverLabel;
     private CheckBox showLatLon;
+
+    private ToggleButton RouteModeToggleButton;
+    private Button ClearRouteToggleButton;
+
+    private TextArea terminal;
 
 
     @Override
@@ -68,6 +76,7 @@ public class App extends DrawingApp {
         //Checkbox
         showHeightCurvesCheckBox = new CheckBox("Show Height Curves");
         showHeightCurvesCheckBox.setSelected(false);
+        showHeightCurvesCheckBox.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: lightgreen");
         showHeightCurvesCheckBox.setOnAction(e -> drawAndRender());
 
 
@@ -78,18 +87,27 @@ public class App extends DrawingApp {
         waterLevelSlider.setValue(0);
         waterLevelSlider.setShowTickMarks(true);
         waterLevelSlider.setShowTickLabels(true);
-        waterLevelSlider.setMajorTickUnit(50);
-        waterLevelSlider.setBlockIncrement(5);
+        waterLevelSlider.setMajorTickUnit(25);
+        waterLevelSlider.setBlockIncrement(2.5);
+        waterLevelSlider.setSnapToTicks(true);
+        waterLevelSlider.setPrefWidth(250);
+        waterLevelSlider.setStyle("-fx-background-color: aqua;");
         waterLevelSlider.valueProperty().addListener(
-                (observable, oldValue, newValue) -> drawAndRender());
+                (observable, oldValue, newValue) -> {
+                    double level = (double) newValue;
+                    terminal.setText("Water Level: " + String.format("%.2f", level));
+                    drawAndRender();
+                });
 
         //HcData checkbox
         showLatLon = new CheckBox("Show Lat Lon");
+        showLatLon.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: bisque;");
         showLatLon.setSelected(false);
 
         //HoverLevel Checkbox
         showhoverLabel = new CheckBox("Show Hover Label");
         showhoverLabel.setSelected(false);
+        showhoverLabel.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: lightgray;");
         showhoverLabel.setOnAction(e -> {
             if (!showhoverLabel.isSelected()) {
                 hoverLabel.setVisible(false);
@@ -103,9 +121,37 @@ public class App extends DrawingApp {
         -fx-padding: 4 6;-fx-background-radius: 4;""");
         hoverLabel.setVisible(false);
 
+        //RouteModeToggle
+        RouteModeToggleButton = new ToggleButton("Route Mode");
+        RouteModeToggleButton.setSelected(false);
+        RouteModeToggleButton.setText("Route Mode");
+        RouteModeToggleButton.setStyle("""
+        -fx-Font: bold italic 15pt "Arial";
+        -fx-effect: dropshadow(one-pass-box,black,8,0.0,2,0);
+               \s""");
+        RouteModeToggleButton.setOnAction(null);
 
+        //ClearRouteToggle
+        ClearRouteToggleButton = new Button("Clear Route");
+        ClearRouteToggleButton.setText("Clear Route");
+        ClearRouteToggleButton.setStyle("""
+        -fx-background-color: lightblue;
+        -fx-Font: bold italic 15pt "Arial";
+        -fx-effect: dropshadow(one-pass-box,black,8,0.0,2,0);
+               \s""");
+        ClearRouteToggleButton.setOnAction(e -> {
+            terminal.setText("Cleared Route");
+        });
+
+        //UI terminal
+        terminal = new TextArea();
+        terminal.setEditable(false);
+        terminal.setWrapText(true);
+        terminal.setPrefWidth(170);
+        terminal.setPrefHeight(40);
         //Topbar
-        HBox topbar = new HBox(showhoverLabel,showLatLon,showHeightCurvesCheckBox,new Label("Water Level"),waterLevelSlider);
+        HBox topbar = new HBox(showhoverLabel,showLatLon,showHeightCurvesCheckBox,
+                new Label("Water Level"),waterLevelSlider,RouteModeToggleButton,ClearRouteToggleButton,terminal);
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
 
