@@ -156,7 +156,7 @@ public class App extends DrawingApp {
 
         hcRendering = new HcRendering(hcd);
 
-        mapRenderer = new MapRenderer(parser.getOsmWayMap());
+        mapRenderer = new MapRenderer(parser.getOsmWayMap(), parser.getOsmRelationMap());
 
 
         List<Double> bbox = parser.getBoundingBox();
