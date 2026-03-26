@@ -121,6 +121,13 @@ public class MapRenderer {
         }
     }
 
+    /*
+    Går igennem alle relations
+    Vælger kun coastline-multipolygoner via isCoastlineMultipolygonRelation()
+    Samler realtions i Inner-/OuterWays Lister
+    outerWays
+    Kalder StichWaysIntoClosedRings()
+    */
     private void buildCoastlineRelationLandPolygons(Map<Long, OsmRelation> relations) {
         if (relations == null || relations.isEmpty()) {
             return;
@@ -184,6 +191,7 @@ public class MapRenderer {
                 "islet".equals(place);
     }
 
+    //Syr/lukker Inner-/Outerways listerne til lukkede ringe
     private List<List<OsmNode>> stitchWaysIntoClosedRings(List<OsmWay> ways) {
         List<List<OsmNode>> rings = new ArrayList<>();
         List<OsmWay> remaining = new ArrayList<>(ways);
@@ -224,6 +232,7 @@ public class MapRenderer {
         return rings;
     }
 
+    //Forbinder ways ud fra deres endne noder, og ikke ud fra deres placering i fileren
     private boolean appendIfConnected(Deque<OsmNode> chain, List<OsmNode> nodes) {
         OsmNode head = chain.peekFirst();
         OsmNode tail = chain.peekLast();
@@ -270,6 +279,7 @@ public class MapRenderer {
         return a != null && b != null && a.getId() == b.getId();
     }
 
+    //laver nodernes koordinater om til en Path2D.
     private void appendRing(Path2D path, List<OsmNode> ring) {
         if (ring == null || ring.size() < 4) return;
 
