@@ -130,11 +130,11 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "bornholm";
+        String file = "tuna";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
-        HcParser hcParser = new HcParser(file + "/" + file + ".hc");
+        HcParser hcParser = new HcParser(file + "/" + file + ".hc",parser.getOsmNodeMap());
 
         hcd = hcParser.parse();
         ParserResult result = parser.getResult();
@@ -172,7 +172,6 @@ public class App extends DrawingApp {
         System.out.println("HC minLon = " + hcd.getMinLon());
         System.out.println("HC maxLon = " + hcd.getMaxLon());
         System.out.println("OSM bbox = " + parser.getBoundingBox());
-
 
     }
 

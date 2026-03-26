@@ -2,6 +2,7 @@ package dk.itu.parser;
 
 import dk.itu.models.HeightCurve.*;
 
+import dk.itu.models.OsmModels.OsmNode;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -20,7 +21,7 @@ public class HcParserTest {
 
     @BeforeAll
     public void setUp() {
-        HcParser hcParser = new HcParser("example.hc");
+        HcParser hcParser = new HcParser("example.hc",null);
         heightCurveData = hcParser.parse();
     }
 
@@ -109,7 +110,7 @@ public class HcParserTest {
     }
     @Test
     public void HeightChildrenTest() {
-        HcParser hcParser = new HcParser("BadCaseTestHeightCurve.hc");
+        HcParser hcParser = new HcParser("BadCaseTestHeightCurve.hc",null);
         HeightCurveData hcd = hcParser.parse();
         List<HeightCurve> curves = hcd.curves;
         // Debugging hints
@@ -123,7 +124,7 @@ public class HcParserTest {
 
     @Test
     public void CurvesAreClosedTest() {
-        HcParser hcParser = new HcParser("bornholm/bornholm.hc");
+        HcParser hcParser = new HcParser("bornholm/bornholm.hc",null);
         HeightCurveData hcd = hcParser.parse();
         List<HeightCurve> curves = hcd.curves;
         boolean isClosed = true;
@@ -133,6 +134,47 @@ public class HcParserTest {
             }
         }
         assertTrue(isClosed);
+    }
+
+    @Test
+    public void NodeRefMatchTest() {
+        OsmParser osmParser = new OsmParser("tuna/tuna.osm");
+        osmParser.parse();
+        ParserResult parserResult = osmParser.getResult();
+        HcParser hcParser_tuna = new HcParser("tuna/tuna.hc",parserResult.getOsmNodeMap());
+        HeightCurveData heightCurveData_tuna = hcParser_tuna.parse();
+
+        int lists = 0;
+        int refs = 0;
+
+        if(heightCurveData_tuna.boundingBoxCurve.getNodeReferences()!=null) {lists++;}
+
+        for(OsmNode node : heightCurveData_tuna.boundingBoxCurve.getNodeReferences()) {
+            if(node == null) break;
+            refs++;
+        }
+
+        boolean hasMatchingId=true;
+
+        for(HeightCurve heightCurve : heightCurveData_tuna.curves) {
+            List<OsmNode> nodes = heightCurve.getNodeReferences();
+
+
+            if(!nodes.isEmpty()){
+                for(OsmNode node : nodes) {
+                    if(node == null) break;
+                    refs++;
+                    long id = node.getId();
+                    if(!parserResult.getOsmNodeMap().containsKey(id)) {
+                        hasMatchingId = false;
+                    }
+                }
+                lists++;
+            }
+        }
+        assertTrue(hasMatchingId);
+        assertEquals(1733,refs);
+        assertEquals(28,lists);
     }
 
 }

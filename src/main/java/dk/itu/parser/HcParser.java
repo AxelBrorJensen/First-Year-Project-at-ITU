@@ -2,6 +2,7 @@ package dk.itu.parser;
 
 import dk.itu.Interfaces_Abstract.FileParser;
 import dk.itu.models.HeightCurve.*;
+import dk.itu.models.OsmModels.OsmNode;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -9,7 +10,9 @@ import java.util.*;
 
 public class HcParser extends FileParser {
     private final String fileName;
-    public HcParser(String fileName){ this.fileName = fileName;}
+    private final HashMap<Long,OsmNode> osmNodeMap;
+
+    public HcParser(String fileName,HashMap<Long,OsmNode> osmNodeMap){ this.fileName = fileName;this.osmNodeMap = osmNodeMap;}
     public HeightCurveData parse(){
         HeightCurveData hcd = null;
         try{
@@ -21,6 +24,8 @@ public class HcParser extends FileParser {
             double minLon=Double.POSITIVE_INFINITY; double maxLon=Double.NEGATIVE_INFINITY;
 
             List<HeightCurve> curves = new ArrayList<>();
+
+            HeightCurve boundingBoxCurve = null;
 
             // Empty sea heightcurve
             HeightCurve sea = new HeightCurve(0,-1,new ArrayList<>());
@@ -34,6 +39,9 @@ public class HcParser extends FileParser {
                     double height = getAttributeDouble(trimmed, "height");
 
                     List<Coordinate> coords = new ArrayList<>();
+                    List<OsmNode> nodes = new ArrayList<>();
+
+                    boolean isBbox =false;
 
                     // read until end of this <hc> block
                     while ((line = br.readLine()) != null) {
@@ -48,9 +56,12 @@ public class HcParser extends FileParser {
                             double lon = getAttributeDouble(inner, "lon");
 
                             // skip global bbox junk
+
                             if (Math.abs(lat) == 90.0 || Math.abs(lon) == 180.0) {
+                                isBbox =true;
                                 continue;
                             }
+
                             // gem coordinate
                             coords.add(new Coordinate(lat, lon));
 
@@ -60,14 +71,27 @@ public class HcParser extends FileParser {
                             if (lon < minLon) minLon = lon;
                             if (lon > maxLon) maxLon = lon;
                         }
-                        // ignore all other tags like <nd ref="..."/>
+
+                        // nd ref
+                        if(inner.startsWith("<nd")) {
+                            long nodeId = getAttributeLong(inner, "ref");
+                            OsmNode node = osmNodeMap.get(nodeId);
+                            nodes.add(node);
+                        }
+                    }
+
+                    if(isBbox){
+                        HeightCurve Bbox = new HeightCurve(id,height,null);
+                        Bbox.addNodes(nodes);
+                        boundingBoxCurve = Bbox;
+                        continue;
                     }
 
                     // Only store normal curves
-                    if (id >= 0) {
-                        if (coords.size() >= 2) {
-                            curves.add(new HeightCurve(id, height, coords));
-                        }
+                    if (coords.size() >= 2) {
+                        HeightCurve curve = new HeightCurve(id, height, coords);
+                        curve.addNodes(nodes);
+                        curves.add(curve);
                     }
                 }
             }
@@ -105,13 +129,11 @@ public class HcParser extends FileParser {
 
             // TODO: ADD Node references to point to OsmNode objects
 
-            hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves);
+            hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves,boundingBoxCurve);
 
         } catch (IOException e) {
             System.out.println("Error reading file " + fileName);
         }
         return hcd;
     }
-
-
 }

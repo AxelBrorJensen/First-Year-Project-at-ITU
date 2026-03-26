@@ -37,7 +37,7 @@ public class Benchmarks {
 
         Mark7("HcParser.parse(file)", i -> {
             try {
-                HcParser p =  new HcParser(path);
+                HcParser p =  new HcParser(path,null);
                 var result = p.parse();
                 int size = 0;
                 if(result != null){
