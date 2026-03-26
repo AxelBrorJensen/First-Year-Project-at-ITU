@@ -1,5 +1,7 @@
 package dk.itu.models.HeightCurve;
 
+import dk.itu.models.OsmModels.OsmNode;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +14,8 @@ public class HeightCurve implements HasBBox {
     boolean submerged;
     private final BBox bbox;
     public FastPolygon fastPoly;
+
+    private List<OsmNode> nodeReferences;
 
     public HeightCurve() {
         this(0L, 0.0, new ArrayList<>(), new ArrayList<>());
@@ -29,6 +33,11 @@ public class HeightCurve implements HasBBox {
         this.submerged = false;
         this.bbox = BBox.compute(this.coords);
         this.fastPoly = new FastPolygon(this.coords);
+        this.nodeReferences = new ArrayList<>();
+    }
+
+    public void addNodes(List<OsmNode> nodes) {
+        nodeReferences=nodes;
     }
 
     public void addChild(HeightCurve child) {
@@ -79,6 +88,8 @@ public class HeightCurve implements HasBBox {
             }
         }
     }
+
+    public List<OsmNode> getNodeReferences() {return this.nodeReferences; }
 
     @Override
     public BBox getBBox(){
