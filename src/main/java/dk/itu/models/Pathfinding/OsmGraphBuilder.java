@@ -14,6 +14,7 @@ public class OsmGraphBuilder {
     HashMap<Long, Integer> osmIdToIndex = new HashMap<>();
     ArrayList<OsmNode> indexToNode = new ArrayList<>();
     private EdgeWeightedDigraph graph;
+    double totalLength = 0;
 
     public OsmGraphBuilder(ParserResult result){
         this.result = result;
@@ -45,7 +46,7 @@ public class OsmGraphBuilder {
                 int w = osmIdToIndex.get(b.getId());
 
                 double dist = haversine(a.getLat(), a.getLon(), b.getLat(), b.getLon());
-
+                totalLength += dist;
                 //add forward edge
                 graph.addEdge(new DirectedEdge(v, w, dist));
                 graph.addEdge(new DirectedEdge(w, v, dist));
@@ -72,6 +73,9 @@ public class OsmGraphBuilder {
         double a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.sin(dLon/2)*Math.sin(dLon/2)*Math.cos(lat1)*Math.cos(lat2);
 
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+    public double getTotalLength(){
+        return totalLength;
     }
 
 }
