@@ -104,6 +104,23 @@ public class MapRenderer {
         drawWays(g, beach);
         drawWays(g, roads);
 
+        // Optional view of rectangles for Roads R-tree
+        /*
+        for (OsmWay way : roads) {
+            Path2D path = new Path2D.Double();
+            path.moveTo(way.minLon*LON_SCALE, way.minLat);
+            path.lineTo(way.maxLon*LON_SCALE, way.minLat);
+            path.lineTo(way.maxLon*LON_SCALE, way.maxLat);
+            path.lineTo(way.minLon*LON_SCALE, way.maxLat);
+            path.lineTo(way.minLon*LON_SCALE, way.minLat);
+            path.closePath();
+            g.setStroke(new BasicStroke((float)0.000001));
+            g.setColor(new Color(0,0,0));
+            g.draw(path);
+            g.setColor(new Color(170, 180, 255,60));
+            g.fill(path);
+        }
+        */
     }
 
     private void drawWays(Graphics2D g, List<OsmWay> ways) {
@@ -292,5 +309,8 @@ public class MapRenderer {
         }
 
         path.closePath();
+    }
+    public List<OsmWay> getRoads() {
+        return roads;
     }
 }

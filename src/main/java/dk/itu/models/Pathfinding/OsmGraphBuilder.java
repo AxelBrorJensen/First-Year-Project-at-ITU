@@ -23,19 +23,22 @@ public class OsmGraphBuilder {
     public EdgeWeightedDigraph buildGraph(){
         //Extract nodes from parser result
         HashMap <Long, OsmNode> nodeMap = result.getOsmNodeMap();
-        int V = nodeMap.size();
-        graph = new EdgeWeightedDigraph(V);
+        List<OsmWay> roads = result.getRoads();
 
-        //Assign indices
-        int index = 0;
-        for (OsmNode node : nodeMap.values()){
-            osmIdToIndex.put(node.getId(), index);
-            indexToNode.add(node);
-            index++;
+        for(OsmWay way : roads){
+            for (OsmNode node : way.getNodes()){
+                if(!osmIdToIndex.containsKey(node.getId())){
+                    osmIdToIndex.put(node.getId(), indexToNode.size());
+                    indexToNode.add(node);
+                }
+            }
         }
 
+        int V = indexToNode.size();
+        graph = new EdgeWeightedDigraph(V);
+
         //build edges from ways
-        for (OsmWay way : result.getOsmWayMap().values()){
+        for (OsmWay way : roads){
             List<OsmNode> nodes = way.getNodes();
 
             for(int i = 0; i < nodes.size()-1; i++){

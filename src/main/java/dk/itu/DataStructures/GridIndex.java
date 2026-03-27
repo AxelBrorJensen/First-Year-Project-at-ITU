@@ -1,4 +1,8 @@
-package dk.itu.models.HeightCurve;
+package dk.itu.DataStructures;
+
+import dk.itu.models.HeightCurve.BBox;
+import dk.itu.models.HeightCurve.Coordinate;
+import dk.itu.models.HeightCurve.HasBBox;
 
 import java.util.ArrayList;
 import java.util.List;

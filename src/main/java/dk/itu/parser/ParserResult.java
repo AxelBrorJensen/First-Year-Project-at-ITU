@@ -7,6 +7,7 @@ import dk.itu.models.OsmModels.OsmWay;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ParserResult {
     private List<OsmNode> nodes = new ArrayList<>();
@@ -32,5 +33,24 @@ public class ParserResult {
     }
     public void addRelation(OsmRelation r){ relations.add(r); }
 
+    public List<OsmWay> getRoads(){
+        List<OsmWay> roads = new ArrayList<>();
+        for(OsmWay way : ways){
+            Map<String, String> tags = way.getTags();
+            if (tags != null && tags.containsKey("highway")) {
+                String highway = tags.get("highway");
 
+                if ("construction".equals(highway) ||
+                        "proposed".equals(highway) ||
+                        "track".equals(highway) ||
+                        "path".equals(highway) ||
+                        "footway".equals(highway)) {
+                    continue;
+                }
+
+                roads.add(way);
+            }
+        }
+        return roads;
+    }
 }
