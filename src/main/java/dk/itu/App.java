@@ -2,11 +2,10 @@ package dk.itu;
 
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
-import dk.itu.models.HeightCurve.FastPolygon;
 import dk.itu.models.HeightCurve.HeightCurve;
 import dk.itu.models.HeightCurve.HeightCurveData;
 import dk.itu.models.OsmModels.OsmNode;
-import dk.itu.models.Pathfinding.*;
+import dk.itu.models.OsmModels.OsmWay;
 import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import dk.itu.parser.ParserResult;
@@ -15,6 +14,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.effect.Effect;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
@@ -24,15 +24,15 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 import java.awt.*;
-import java.awt.geom.Path2D;
-import java.util.ArrayList;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class App extends DrawingApp {
     private double screenX = 0;
     private double screenY = 0;
+    private double mouseX = 0;
+    private double mouseY = 0;
     public static final double LON_SCALE = 0.56;
     private final SuperAffine superAffine = new SuperAffine();
     private MapRenderer mapRenderer;
@@ -176,7 +176,7 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "tuna";
+        String file = "samso";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
@@ -337,11 +337,11 @@ public class App extends DrawingApp {
                 awtPoint.getY()
         );
 
-        double mapX = p.getX();
-        double mapY = p.getY();
+        mouseX = p.getX();
+        mouseY = p.getY();
 
-        double lon = mapX / LON_SCALE;
-        double lat = mapY;
+        double lon = mouseX / LON_SCALE;
+        double lat = mouseY;
 
         if(showLatLon.isSelected()) {
             hoverLabel.setText(String.format("Lat: %.5f\nLon: %.5f", lat, lon));
@@ -365,5 +365,10 @@ public class App extends DrawingApp {
         hoverLabel.setLayoutY(e.getY() + 15);
 
         hoverLabel.setVisible(true);
+    }
+    private OsmNode getClosestNodeOnRoad(){
+        List<OsmWay> roads = mapRenderer.getRoads();
+
+        return null;
     }
 }

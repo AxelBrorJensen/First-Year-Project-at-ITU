@@ -14,11 +14,19 @@ public class OsmWay extends OsmElement {
 
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
+    public double maxLon, minLon,maxLat,minLat;
 
     public OsmWay(long id, List<OsmNode> nodes, HashMap<String, String> tags) {
         super(id);
         this.nodes = nodes;
         this.tags = tags;
+    }
+
+    public void setMinMax(double minLat, double minLon, double maxLat, double maxLon) {
+        this.minLat = minLat;
+        this.minLon = minLon;
+        this.maxLat = maxLat;
+        this.maxLon = maxLon;
     }
 
     public List<OsmNode> getNodes() {
@@ -28,7 +36,6 @@ public class OsmWay extends OsmElement {
     public HashMap<String, String> getTags() {
         return tags;
     }
-
 
     public void draw(Graphics2D g, Color color, Integer strokeWidth) {
 

@@ -79,13 +79,23 @@ public class OsmParser extends FileParser {
             List<OsmNode> nodes = new ArrayList<>();
             HashMap<String,String> tags = new HashMap<>();
 
+            double minLon = Double.POSITIVE_INFINITY,minLat = Double.POSITIVE_INFINITY;
+            double maxLon = Double.NEGATIVE_INFINITY,maxLat = Double.NEGATIVE_INFINITY;
+
             while ((line = br.readLine()) != null) {
                 line = line.trim();
 
                 if(line.startsWith("</way>")){ break;}
 
                 if(line.startsWith("<nd")) {
-                    nodes.add(osmNodeMap.get(getAttributeLong(line,"ref")));
+                    OsmNode osmnode = osmNodeMap.get(getAttributeLong(line,"ref"));
+                    nodes.add(osmnode);
+
+                    // Get min and max for the way
+                    if(osmnode.getLat() < minLat) minLat = osmnode.getLat();
+                    if(osmnode.getLat() > maxLat) maxLat = osmnode.getLat();
+                    if(osmnode.getLon()<minLon) minLon = osmnode.getLon();
+                    if(osmnode.getLon()>maxLon) maxLon = osmnode.getLon();
                 }
 
                 if(line.startsWith("<tag")) {
@@ -94,6 +104,7 @@ public class OsmParser extends FileParser {
             }
 
             OsmWay osmway = new OsmWay(wayId, nodes, tags);
+            osmway.setMinMax(minLat, minLon, maxLat, maxLon);
 
             osmWayMap.put(osmway.getId(), osmway);
             result.addWay(osmway);
