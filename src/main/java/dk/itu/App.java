@@ -80,9 +80,10 @@ public class App extends DrawingApp {
         mouseEventComponent.setOnScroll(this::handleScroll);
 
         mouseEventComponent.setOnMouseMoved(event -> {
+            handleMouseMove(event);
             if(showhoverLabel.isSelected()) {
                 hoverLabel.setVisible(true);
-                handleMouseMove(event, hoverLabel);
+                handleMouseHoverLabel(event, hoverLabel);
             }
         });
 
@@ -137,7 +138,7 @@ public class App extends DrawingApp {
         //RouteModeToggle
         routeModeToggleButton = new ToggleButton("Route Mode");
         routeModeToggleButton.setSelected(false);
-        routeModeToggleButton.setText("Route Mode");
+        routeModeToggleButton.setText("Route");
         routeModeToggleButton.setStyle("""
         -fx-Font: bold italic 15pt "Arial";
         -fx-effect: dropshadow(one-pass-box,black,8,0.0,2,0);
@@ -156,14 +157,18 @@ public class App extends DrawingApp {
 
         //ClearRouteToggle
         clearRouteToggleButton = new Button("Clear Route");
-        clearRouteToggleButton.setText("Clear Route");
+        clearRouteToggleButton.setText("Clear");
         clearRouteToggleButton.setStyle("""
         -fx-background-color: lightblue;
         -fx-Font: bold italic 15pt "Arial";
         -fx-effect: dropshadow(one-pass-box,black,8,0.0,2,0);
                \s""");
         clearRouteToggleButton.setOnAction(e -> {
+            startNode = null;
+            endNode = null;
+            route = null;
             terminal.setText("Cleared Route");
+            drawAndRender();
         });
 
         //UI terminal
@@ -199,7 +204,7 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "tuna";
+        String file = "samso";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
@@ -232,8 +237,7 @@ public class App extends DrawingApp {
         //add KDTree for points in route
         for(OsmWay road : result.getRoads()){
             for(OsmNode node : road.getNodes()){
-                nodeTree.insert(node.getLon()*LON_SCALE,node.getLat(),node);
-                System.out.println(node.getId());
+                nodeTree.insert(node.getLon(),node.getLat(),node);
             }
         }
     }
@@ -293,12 +297,6 @@ public class App extends DrawingApp {
             }
 
             //route drawing
-
-            if(routeMode){
-                for(OsmNode n : route){
-                    System.out.println(n.getLon() + " " + n.getLat());
-                }
-            }
             if (route != null && route.size() > 1) {
                 Path2D path = new Path2D.Double();
 
@@ -306,13 +304,12 @@ public class App extends DrawingApp {
                 path.moveTo(first.getLon() * LON_SCALE, first.getLat());
                 for (OsmNode n : route) {
                     path.lineTo(n.getLon() * LON_SCALE, n.getLat());
-                    System.out.println(n.getLon() + " " + n.getLat());
                 }
 
 
-                float strokeWidth = (float) (3.0 / superAffine.getScaleX());
+                float strokeWidth = (float) (6.0 / superAffine.getScaleX());
                 gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                gc.setColor(new Color(225, 6, 0));
+                gc.setColor(new Color(0, 100, 255));
                 gc.draw(path);
             }
 
@@ -350,7 +347,8 @@ public class App extends DrawingApp {
 
         drawAndRender();
     }
-    private void handleMouseMove(MouseEvent e, Label hoverLabel) {
+
+    private void handleMouseMove(MouseEvent e) {
 
         java.awt.geom.Point2D awtPoint = superAffine.inverseTransform(e.getX(), e.getY());
 
@@ -362,7 +360,9 @@ public class App extends DrawingApp {
 
         mouseX = p.getX() / LON_SCALE;
         mouseY = p.getY();
+    }
 
+    private void handleMouseHoverLabel(MouseEvent e, Label hoverLabel) {
         double lon = mouseX;
         double lat = mouseY;
 
@@ -403,13 +403,13 @@ public class App extends DrawingApp {
         if(startNode == null) {
             startNode = nearest;
             terminal.setText("Start node:" + startNode.getId());
-            System.out.println("start node:" + startNode.getId());
         } else if(endNode == null) {
             endNode = nearest;
             terminal.setText("End node:" + endNode.getId());
             computeRoad();
         }
     }
+
     private void computeRoad(){
         if(startNode == null || endNode == null) return;
         terminal.setText("Computing Route");
@@ -425,18 +425,23 @@ public class App extends DrawingApp {
         rn.indexToNode = builder.getIndexToNode();
 
         Routefinder routefinder = new Routefinder(rn);
-        route = routefinder.findRoute(1078669354,1403883295);
+        route = routefinder.findRoute(startNode.getId(), endNode.getId());
         if(route == null || route.isEmpty()){
             terminal.setText("No route found");
         } else {
             terminal.setText("Route found, Grab a Beer");
         }
+        enableNormalMouseHandlers();
+        routeModeToggleButton.setSelected(false);
         drawAndRender();
+
     }
+
     private void enableNormalMouseHandlers(){
         mouseEventComponent.setOnMousePressed(this::handleMousePressed);
         mouseEventComponent.setOnMouseDragged(this::handleMouseDragged);
     }
+
     private void enableRouteModeMouseHandlers(){
         mouseEventComponent.setOnMousePressed(this::handleRouteModeMousePressed);
         mouseEventComponent.setOnMouseDragged(null);

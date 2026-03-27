@@ -37,7 +37,7 @@ public class KDimensionTree<T>{
 
         double bestDistance = distTo(best,x,y);
 
-        if(nodeDistance<bestDistance)bestDistance = nodeDistance;
+        if(nodeDistance<bestDistance)best = node;
 
         boolean compareX = (depth % 2 == 0);
 
