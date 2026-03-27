@@ -23,6 +23,7 @@ public class OsmGraphBuilder {
     public EdgeWeightedDigraph buildGraph(){
         //Extract nodes from parser result
         HashMap <Long, OsmNode> nodeMap = result.getOsmNodeMap();
+        List<OsmWay> roads = result.getRoads();
         int V = nodeMap.size();
         graph = new EdgeWeightedDigraph(V);
 

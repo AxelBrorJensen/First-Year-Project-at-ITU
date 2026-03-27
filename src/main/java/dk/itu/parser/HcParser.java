@@ -1,5 +1,6 @@
 package dk.itu.parser;
 
+import dk.itu.DataStructures.GridIndex;
 import dk.itu.Interfaces_Abstract.FileParser;
 import dk.itu.models.HeightCurve.*;
 import dk.itu.models.OsmModels.OsmNode;

@@ -1,11 +1,16 @@
 package dk.itu;
 
+import dk.itu.DataStructures.KDimensionTree;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
 import dk.itu.models.HeightCurve.HeightCurve;
 import dk.itu.models.HeightCurve.HeightCurveData;
 import dk.itu.models.OsmModels.OsmNode;
 import dk.itu.models.OsmModels.OsmWay;
+import dk.itu.models.Pathfinding.EdgeWeightedDigraph;
+import dk.itu.models.Pathfinding.OsmGraphBuilder;
+import dk.itu.models.Pathfinding.RoadNetwork;
+import dk.itu.models.Pathfinding.Routefinder;
 import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import dk.itu.parser.ParserResult;
@@ -14,7 +19,6 @@ import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.effect.Effect;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
@@ -25,7 +29,7 @@ import javafx.stage.Stage;
 
 import java.awt.*;
 
-import java.util.ArrayList;
+import java.awt.geom.Path2D;
 import java.util.List;
 
 public class App extends DrawingApp {
@@ -37,8 +41,11 @@ public class App extends DrawingApp {
     private final SuperAffine superAffine = new SuperAffine();
     private MapRenderer mapRenderer;
     private HcRendering hcRendering;
+    private ParserResult result;
     List<OsmNode> route;
     private HeightCurveData hcd;
+
+    private BorderPane mouseEventComponent;
 
     private CheckBox showHeightCurvesCheckBox;
     private Slider waterLevelSlider;
@@ -46,10 +53,16 @@ public class App extends DrawingApp {
     private CheckBox showhoverLabel;
     private CheckBox showLatLon;
 
-    private ToggleButton RouteModeToggleButton;
-    private Button ClearRouteToggleButton;
+    private ToggleButton routeModeToggleButton;
+    private Button clearRouteToggleButton;
+    private boolean routeMode = false;
+    private OsmNode startNode;
+    private OsmNode endNode;
+    private List<OsmWay> roads;
 
     private TextArea terminal;
+
+    private KDimensionTree<OsmNode> nodeTree;
 
 
     @Override
@@ -60,11 +73,11 @@ public class App extends DrawingApp {
         BorderPane root = new BorderPane();
 
         // Mouse event
-        BorderPane mouseEventComponent = new BorderPane();
-        mouseEventComponent.setOnMousePressed(this::handleMousePressed);
-        mouseEventComponent.setOnMouseDragged(this::handleMouseDragged);
-        mouseEventComponent.setOnScroll(this::handleScroll);
+        mouseEventComponent = new BorderPane();
 
+        enableNormalMouseHandlers();
+
+        mouseEventComponent.setOnScroll(this::handleScroll);
 
         mouseEventComponent.setOnMouseMoved(event -> {
             if(showhoverLabel.isSelected()) {
@@ -122,24 +135,34 @@ public class App extends DrawingApp {
         hoverLabel.setVisible(false);
 
         //RouteModeToggle
-        RouteModeToggleButton = new ToggleButton("Route Mode");
-        RouteModeToggleButton.setSelected(false);
-        RouteModeToggleButton.setText("Route Mode");
-        RouteModeToggleButton.setStyle("""
+        routeModeToggleButton = new ToggleButton("Route Mode");
+        routeModeToggleButton.setSelected(false);
+        routeModeToggleButton.setText("Route Mode");
+        routeModeToggleButton.setStyle("""
         -fx-Font: bold italic 15pt "Arial";
         -fx-effect: dropshadow(one-pass-box,black,8,0.0,2,0);
                \s""");
-        RouteModeToggleButton.setOnAction(null);
+        routeModeToggleButton.setOnAction(e -> {
+            routeMode = routeModeToggleButton.isSelected();
+            if(routeMode){
+                enableRouteModeMouseHandlers();
+                terminal.setText("Route Mode: Click Start point");
+                startNode = null;
+                endNode = null;
+            } else  {
+                enableNormalMouseHandlers();
+            }
+        });
 
         //ClearRouteToggle
-        ClearRouteToggleButton = new Button("Clear Route");
-        ClearRouteToggleButton.setText("Clear Route");
-        ClearRouteToggleButton.setStyle("""
+        clearRouteToggleButton = new Button("Clear Route");
+        clearRouteToggleButton.setText("Clear Route");
+        clearRouteToggleButton.setStyle("""
         -fx-background-color: lightblue;
         -fx-Font: bold italic 15pt "Arial";
         -fx-effect: dropshadow(one-pass-box,black,8,0.0,2,0);
                \s""");
-        ClearRouteToggleButton.setOnAction(e -> {
+        clearRouteToggleButton.setOnAction(e -> {
             terminal.setText("Cleared Route");
         });
 
@@ -151,7 +174,7 @@ public class App extends DrawingApp {
         terminal.setPrefHeight(40);
         //Topbar
         HBox topbar = new HBox(showhoverLabel,showLatLon,showHeightCurvesCheckBox,
-                new Label("Water Level"),waterLevelSlider,RouteModeToggleButton,ClearRouteToggleButton,terminal);
+                new Label("Water Level"),waterLevelSlider, routeModeToggleButton, clearRouteToggleButton,terminal);
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
 
@@ -183,22 +206,9 @@ public class App extends DrawingApp {
         HcParser hcParser = new HcParser(file + "/" + file + ".hc",parser.getOsmNodeMap());
 
         hcd = hcParser.parse();
-        ParserResult result = parser.getResult();
+        result = parser.getResult();
 
-        /*
-// ✅ Build the graph
-        OsmGraphBuilder builder = new OsmGraphBuilder(result);
-        EdgeWeightedDigraph graph = builder.buildGraph();
-
-// ✅ Wrap it in a RoadNetwork
-        RoadNetwork rn = new RoadNetwork();
-        rn.graph = graph;
-        rn.osmIdToIndex = builder.getOsmIdToIndex();
-        rn.indexToNode = builder.getIndexToNode();
-
-        Routefinder routefinder = new Routefinder(rn);
-        route = routefinder.findRoute(1079094912L, 12570341893L);
-        */
+        nodeTree = new KDimensionTree<>();
 
         hcRendering = new HcRendering(hcd);
 
@@ -219,6 +229,12 @@ public class App extends DrawingApp {
         System.out.println("HC maxLon = " + hcd.getMaxLon());
         System.out.println("OSM bbox = " + parser.getBoundingBox());
 
+        //add KDTree for points in route
+        for(OsmWay road : mapRenderer.getRoads()){
+            for(OsmNode node : road.getNodes()){
+                nodeTree.insert(node.getLon()*LON_SCALE,node.getLat(),node);
+            }
+        }
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
@@ -276,7 +292,7 @@ public class App extends DrawingApp {
             }
 
             //route drawing
-            /*
+
             if (route != null && route.size() > 1) {
                 Path2D path = new Path2D.Double();
 
@@ -288,10 +304,10 @@ public class App extends DrawingApp {
 
 
                 float strokeWidth = (float) (3.0 / superAffine.getScaleX());
-                gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                gc.setStroke(new BasicStroke(100, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 gc.setColor(new Color(225, 6, 0));
                 gc.draw(path);
-            }*/
+            }
 
 
         } finally {
@@ -337,10 +353,10 @@ public class App extends DrawingApp {
                 awtPoint.getY()
         );
 
-        mouseX = p.getX();
+        mouseX = p.getX() / LON_SCALE;
         mouseY = p.getY();
 
-        double lon = mouseX / LON_SCALE;
+        double lon = mouseX;
         double lat = mouseY;
 
         if(showLatLon.isSelected()) {
@@ -366,9 +382,57 @@ public class App extends DrawingApp {
 
         hoverLabel.setVisible(true);
     }
-    private OsmNode getClosestNodeOnRoad(){
-        List<OsmWay> roads = mapRenderer.getRoads();
+    private void doRouteFinding(){
 
-        return null;
+    }
+    private void handleRouteModeMousePressed(MouseEvent event) {
+        if(!routeMode) return;
+
+        OsmNode nearest = nodeTree.nearestSearch(mouseX,mouseY);
+
+        if(nearest == null) {
+            terminal.setText("No nearest node found");
+            return;
+        }
+
+        if(startNode == null) {
+            startNode = nearest;
+            terminal.setText("Start node:" + startNode.getId());
+        } else if(endNode == null) {
+            endNode = nearest;
+            terminal.setText("End node:" + endNode.getId());
+            computeRoad();
+        }
+    }
+    private void computeRoad(){
+        if(startNode == null || endNode == null) return;
+        terminal.setText("Computing Route");
+
+        // Build the graph
+        OsmGraphBuilder builder = new OsmGraphBuilder(result);
+        EdgeWeightedDigraph graph = builder.buildGraph();
+
+        // Wrap it in a RoadNetwork
+        RoadNetwork rn = new RoadNetwork();
+        rn.graph = graph;
+        rn.osmIdToIndex = builder.getOsmIdToIndex();
+        rn.indexToNode = builder.getIndexToNode();
+
+        Routefinder routefinder = new Routefinder(rn);
+        route = routefinder.findRoute(startNode.getId(),endNode.getId());
+        if(route == null || route.isEmpty()){
+            terminal.setText("No route found");
+        } else {
+            terminal.setText("Route found, Grab a Beer");
+        }
+        drawAndRender();
+    }
+    private void enableNormalMouseHandlers(){
+        mouseEventComponent.setOnMousePressed(this::handleMousePressed);
+        mouseEventComponent.setOnMouseDragged(this::handleMouseDragged);
+    }
+    private void enableRouteModeMouseHandlers(){
+        mouseEventComponent.setOnMousePressed(this::handleRouteModeMousePressed);
+        mouseEventComponent.setOnMouseDragged(null);
     }
 }
