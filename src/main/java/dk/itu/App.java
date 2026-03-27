@@ -199,7 +199,7 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "samso";
+        String file = "tuna";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
@@ -230,9 +230,10 @@ public class App extends DrawingApp {
         System.out.println("OSM bbox = " + parser.getBoundingBox());
 
         //add KDTree for points in route
-        for(OsmWay road : mapRenderer.getRoads()){
+        for(OsmWay road : result.getRoads()){
             for(OsmNode node : road.getNodes()){
                 nodeTree.insert(node.getLon()*LON_SCALE,node.getLat(),node);
+                System.out.println(node.getId());
             }
         }
     }
@@ -293,6 +294,11 @@ public class App extends DrawingApp {
 
             //route drawing
 
+            if(routeMode){
+                for(OsmNode n : route){
+                    System.out.println(n.getLon() + " " + n.getLat());
+                }
+            }
             if (route != null && route.size() > 1) {
                 Path2D path = new Path2D.Double();
 
@@ -300,11 +306,12 @@ public class App extends DrawingApp {
                 path.moveTo(first.getLon() * LON_SCALE, first.getLat());
                 for (OsmNode n : route) {
                     path.lineTo(n.getLon() * LON_SCALE, n.getLat());
+                    System.out.println(n.getLon() + " " + n.getLat());
                 }
 
 
                 float strokeWidth = (float) (3.0 / superAffine.getScaleX());
-                gc.setStroke(new BasicStroke(100, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 gc.setColor(new Color(225, 6, 0));
                 gc.draw(path);
             }
@@ -382,9 +389,7 @@ public class App extends DrawingApp {
 
         hoverLabel.setVisible(true);
     }
-    private void doRouteFinding(){
 
-    }
     private void handleRouteModeMousePressed(MouseEvent event) {
         if(!routeMode) return;
 
@@ -398,6 +403,7 @@ public class App extends DrawingApp {
         if(startNode == null) {
             startNode = nearest;
             terminal.setText("Start node:" + startNode.getId());
+            System.out.println("start node:" + startNode.getId());
         } else if(endNode == null) {
             endNode = nearest;
             terminal.setText("End node:" + endNode.getId());
@@ -419,7 +425,7 @@ public class App extends DrawingApp {
         rn.indexToNode = builder.getIndexToNode();
 
         Routefinder routefinder = new Routefinder(rn);
-        route = routefinder.findRoute(startNode.getId(),endNode.getId());
+        route = routefinder.findRoute(1078669354,1403883295);
         if(route == null || route.isEmpty()){
             terminal.setText("No route found");
         } else {
