@@ -75,6 +75,9 @@ public class HeightCurve implements HasBBox {
         for (HeightCurve child : this.children) {
             child.resetSubmerged();
         }
+        for(OsmNode node : this.nodeReferences){
+            node.submerged = false;
+        }
     }
 
     public void submerge(double seaLevel) {
@@ -85,6 +88,9 @@ public class HeightCurve implements HasBBox {
         if(this.submerged) {
             for(HeightCurve child : this.children) {
                 child.submerge(seaLevel);
+            }
+            for(OsmNode node : this.nodeReferences) {
+                node.submerged = true;
             }
         }
     }

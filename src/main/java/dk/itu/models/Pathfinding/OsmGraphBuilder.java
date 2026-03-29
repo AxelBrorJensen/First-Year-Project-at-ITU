@@ -28,6 +28,9 @@ public class OsmGraphBuilder {
         for(OsmWay way : roads){
             for (OsmNode node : way.getNodes()){
                 if(!osmIdToIndex.containsKey(node.getId())){
+                    if(node.submerged){
+                        continue;
+                    }
                     osmIdToIndex.put(node.getId(), indexToNode.size());
                     indexToNode.add(node);
                 }
@@ -44,9 +47,12 @@ public class OsmGraphBuilder {
             for(int i = 0; i < nodes.size()-1; i++){
                 OsmNode a = nodes.get(i);
                 OsmNode b = nodes.get(i+1);
+                if(a.submerged || b.submerged){ continue;}
 
                 int v = osmIdToIndex.get(a.getId());
                 int w = osmIdToIndex.get(b.getId());
+
+
 
                 double dist = haversine(a.getLat(), a.getLon(), b.getLat(), b.getLon());
                 totalLength += dist;

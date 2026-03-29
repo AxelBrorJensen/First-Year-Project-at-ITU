@@ -4,6 +4,8 @@ public class OsmNode extends OsmElement {
 
     private final double lat, lon;
 
+    public boolean submerged;
+
     public OsmNode(long id, double lat, double lon) {
         super(id);
         this.lat = lat;
