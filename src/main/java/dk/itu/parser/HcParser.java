@@ -128,8 +128,6 @@ public class HcParser extends FileParser {
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
 
-            // TODO: ADD Node references to point to OsmNode objects
-
             hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves,boundingBoxCurve);
 
         } catch (IOException e) {
