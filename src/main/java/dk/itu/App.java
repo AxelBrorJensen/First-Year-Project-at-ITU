@@ -111,6 +111,7 @@ public class App extends DrawingApp {
                     double level = (double) newValue;
                     terminal.setText("Water Level: " + String.format("%.2f", level));
                     drawAndRender();
+                    buildNodeTree();
                 });
 
         //HcData checkbox
@@ -204,7 +205,7 @@ public class App extends DrawingApp {
 
     private void loadBornholmMap() {
 
-        String file = "samso";
+        String file = "bornholm";
 
         OsmParser parser = new OsmParser(file + "/" + file + ".osm");
         parser.parse();
@@ -212,8 +213,6 @@ public class App extends DrawingApp {
 
         hcd = hcParser.parse();
         result = parser.getResult();
-
-        nodeTree = new KDimensionTree<>();
 
         hcRendering = new HcRendering(hcd);
 
@@ -234,12 +233,7 @@ public class App extends DrawingApp {
         System.out.println("HC maxLon = " + hcd.getMaxLon());
         System.out.println("OSM bbox = " + parser.getBoundingBox());
 
-        //add KDTree for points in route
-        for(OsmWay road : result.getRoads()){
-            for(OsmNode node : road.getNodes()){
-                nodeTree.insert(node.getLon(),node.getLat(),node);
-            }
-        }
+        buildNodeTree();
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
@@ -399,6 +393,10 @@ public class App extends DrawingApp {
             terminal.setText("No nearest node found");
             return;
         }
+        if(nearest.submerged){
+            terminal.setText("Node is submerged");
+            return;
+        }
 
         if(startNode == null) {
             startNode = nearest;
@@ -445,5 +443,16 @@ public class App extends DrawingApp {
     private void enableRouteModeMouseHandlers(){
         mouseEventComponent.setOnMousePressed(this::handleRouteModeMousePressed);
         mouseEventComponent.setOnMouseDragged(null);
+    }
+    private void buildNodeTree(){
+        nodeTree = new KDimensionTree<>();
+
+        for(OsmWay road : result.getRoads()){
+            for(OsmNode node : road.getNodes()){
+                if(!node.submerged){
+                    nodeTree.insert(node.getLon(),node.getLat(),node);
+                }
+            }
+        }
     }
 }
