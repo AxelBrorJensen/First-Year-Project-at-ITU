@@ -5,9 +5,7 @@ The KDTree is incorperated in the app class, where it is used to return the near
 In practice, the KDTree is given a list of OsmNodes, transformed used in KDNode objects which includes the left, and right nodes as additional parameters.
 When building the tree you start with a Root point which starts at the X-axis. The children of the root compares and assigns them to a side of the root.
 After that it recursively either compares and inserts each next OsmNode by the Y-axis or the X-axi, creating the following structure
-
-(TODO: Make real sketch of the data structure, this one is pasted from the internet)
-![img.png](img.png)
+![KDTREE_visual-sketch.png](KDTREE_visual-sketch.png)
 To get the OsmNode closest to the mouse location when pressed, we perform a search inside the Tree. The search recurvsivly descends the "good" side of the Tree,
 and during so tracks which node is the best candidate. For each node we conclude the best using euclidean distance squared. After exploring the good side
 we check if its possible for the closest point to lie across the split. If so, we also check the "bad" side.
