@@ -139,8 +139,13 @@ public class HcParser extends FileParser {
                 // If curve doesn't have any possible parent, then sea is its parent
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
+            //make boundingBoxCurve the root and with sea as child
 
-            hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves,boundingBoxCurve);
+            if (boundingBoxCurve != null){
+                boundingBoxCurve.getChildren().add(sea);
+            }
+
+            hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,boundingBoxCurve,curves,boundingBoxCurve);
 
         } catch (IOException e) {
             System.out.println("Error reading file " + fileName);
