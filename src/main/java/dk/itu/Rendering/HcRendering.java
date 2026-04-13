@@ -82,6 +82,10 @@ public class HcRendering {
     public void drawFloodedAreas(Graphics2D g, SuperAffine transform) {
         g.setTransform(transform);
 
+        // HEJ HEJ HEJ
+
+        if(sea.isSubmerged()) fillAsWater(g, sea);
+
         for (HeightCurve curve : data.getCurves()) {
             if (curve.isSubmerged()) {
                 fillAsWater(g, curve);
