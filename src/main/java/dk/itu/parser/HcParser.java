@@ -42,7 +42,7 @@ public class HcParser extends FileParser {
                     List<Coordinate> coords = new ArrayList<>();
                     List<OsmNode> nodes = new ArrayList<>();
 
-                    boolean isBbox =false;
+                    boolean isBbox = false;
 
                     // read until end of this <hc> block
                     while ((line = br.readLine()) != null) {
@@ -113,13 +113,25 @@ public class HcParser extends FileParser {
 
                 // Bestparent
                 HeightCurve best = null;
-
+                double smallestArea = Double.MAX_VALUE;
                 for(HeightCurve hc : candidates){
                     //Skip same curve
-                    if(hc==curve) continue;
+                    if (hc == curve) continue;
                     if(hc.fastPoly != null && hc.getBBox().contains(point) && hc.fastPoly.pointInPolygon(qx, qy, hc.fastPoly)){
                         //Choose smallest parent
-                        if(best == null||hc.getHeight()>best.getHeight()){
+                        List <Coordinate> coords = hc.getCoords();
+                        int n = coords.size();
+                        double area = 0;
+                        for (int i = 0; i < n; i++){
+                            Coordinate current = coords.get(i);
+                            Coordinate next = coords.get((i+1) % n); //%n used to wrap around
+                            area += current.getLon() * next.getLat();
+                            area -= next.getLon() * current.getLat();
+                        }
+                        area = Math.abs(area) / 2.0;
+
+                        if(area < smallestArea){
+                            smallestArea = area;
                             best = hc;
                         }
                     }
