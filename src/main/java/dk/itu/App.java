@@ -110,8 +110,12 @@ public class App extends DrawingApp {
                 (observable, oldValue, newValue) -> {
                     double level = (double) newValue;
                     terminal.setText("Water Level: " + String.format("%.2f", level));
+
                     drawAndRender();
+
                     buildNodeTree();
+
+                    recomputeRoad();
                 });
 
         //HcData checkbox
@@ -406,6 +410,18 @@ public class App extends DrawingApp {
             terminal.setText("End node:" + endNode.getId());
             computeRoad();
         }
+    }
+
+    private void recomputeRoad() {
+        if(startNode == null || endNode == null) return;
+        if(startNode.submerged ||  endNode.submerged) {
+            route = null;
+            terminal.setText("Start or end is submerged");
+            drawAndRender();
+            return;
+        }
+        terminal.setText("recomputing road");
+        computeRoad();
     }
 
     private void computeRoad(){
