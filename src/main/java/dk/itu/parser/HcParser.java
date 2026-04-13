@@ -29,7 +29,7 @@ public class HcParser extends FileParser {
             HeightCurve boundingBoxCurve = null;
 
             // Empty sea heightcurve
-            HeightCurve sea = new HeightCurve(0,-1,new ArrayList<>());
+            HeightCurve sea = new HeightCurve(0,0,new ArrayList<>());
 
             // adds all heightcurves to curves list
             while ((line = br.readLine()) != null) {
@@ -57,7 +57,6 @@ public class HcParser extends FileParser {
                             double lon = getAttributeDouble(inner, "lon");
 
                             // skip global bbox junk
-
                             if (Math.abs(lat) == 90.0 || Math.abs(lon) == 180.0) {
                                 isBbox =true;
                                 continue;
@@ -104,9 +103,10 @@ public class HcParser extends FileParser {
 
             // Iterate over curves
             for(HeightCurve curve : curves){
-                //representative point
                 if(curve.getCoords().isEmpty()) continue;
+                //representative point
                 Coordinate point = curve.getCoords().getFirst();
+
                 double qx = point.getLon();
                 double qy = point.getLat();
                 List<HeightCurve> candidates = grid.query(point);
@@ -140,12 +140,7 @@ public class HcParser extends FileParser {
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
             //make boundingBoxCurve the root and with sea as child
-
-            if (boundingBoxCurve != null){
-                boundingBoxCurve.getChildren().add(sea);
-            }
-
-            hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,boundingBoxCurve,curves,boundingBoxCurve);
+            hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves,boundingBoxCurve);
 
         } catch (IOException e) {
             System.out.println("Error reading file " + fileName);
