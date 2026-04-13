@@ -90,6 +90,7 @@ public class HcRendering {
     }
 
     public void applySeaLevel(){
+        /*
         // reset submerged
         for(HeightCurve curve : data.getCurves()) {
             curve.resetSubmerged();
@@ -98,6 +99,10 @@ public class HcRendering {
         for(HeightCurve curve : data.getCurves()) {
             curve.submerge(sealevel);
         }
+
+         */
+        data.getSea().resetSubmerged();
+        data.getSea().submerge(sealevel);
     }
 
     public void setSeaLevel(double level) {
