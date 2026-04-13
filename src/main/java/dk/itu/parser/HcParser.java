@@ -27,9 +27,15 @@ public class HcParser extends FileParser {
             List<HeightCurve> curves = new ArrayList<>();
 
             HeightCurve boundingBoxCurve = null;
+            ArrayList<Coordinate> seaCoords = new ArrayList<>();
+            seaCoords.add(new Coordinate(-90, 180));
+            seaCoords.add(new Coordinate(-90, -180));
+            seaCoords.add(new Coordinate(90, 180));
+            seaCoords.add(new Coordinate(90, -180));
+            seaCoords.add(new Coordinate(-90, -180));
 
             // Empty sea heightcurve
-            HeightCurve sea = new HeightCurve(0,0,new ArrayList<>());
+            HeightCurve sea = new HeightCurve(0,0,seaCoords);
 
             // adds all heightcurves to curves list
             while ((line = br.readLine()) != null) {
@@ -58,7 +64,7 @@ public class HcParser extends FileParser {
 
                             // skip global bbox junk
                             if (Math.abs(lat) == 90.0 || Math.abs(lon) == 180.0) {
-                                isBbox =true;
+                                isBbox = true;
                                 continue;
                             }
 
