@@ -177,4 +177,23 @@ public class HcParserTest {
         assertEquals(28,lists);
     }
 
+    @Test
+    public void depressionTest() {
+        HcParser hcParser = new HcParser("depressionExample.hc", null);
+        HeightCurveData hcd = hcParser.parse();
+        List<HeightCurve> curves = hcd.curves;
+
+        HeightCurve hill = curves.get(2); //should have 300 and 310 as children. Not 320
+        System.out.println("Hill ID: " + hill.getId());
+        for (HeightCurve child : hill.getChildren()){
+            System.out.println("Child ID: " + child.getId());
+        }
+        HeightCurve firstDepression = curves.get(5); //this should have a child. 320
+        System.out.println();
+        System.out.println("First depression with with ID: " + firstDepression.getId() + " and children:");
+        for (HeightCurve depressionChild : firstDepression.getChildren()){
+            System.out.println(depressionChild.getId());
+        }
+    }
+
 }
