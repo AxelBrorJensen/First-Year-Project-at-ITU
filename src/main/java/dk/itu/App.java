@@ -256,10 +256,17 @@ public class App extends DrawingApp {
         System.out.println("HC maxLon = " + hcd.getMaxLon());
         System.out.println("OSM bbox = " + data.getBoundingBox());
 
+        buildNodeTree();
+    }
+
+    private void buildNodeTree (){
         //add KDTree for points in route
+        nodeTree = new KDimensionTree<>();
         for(OsmWay road : result.getRoads()){
             for(OsmNode node : road.getNodes()){
-                nodeTree.insert(node.getLon(),node.getLat(),node);
+                if(!node.submerged){
+                    nodeTree.insert(node.getLon(),node.getLat(),node);
+                }
             }
         }
     }
