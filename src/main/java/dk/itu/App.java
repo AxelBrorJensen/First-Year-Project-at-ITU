@@ -1,19 +1,12 @@
 package dk.itu;
 
-import dk.itu.DataStructures.KDimensionTree;
-import dk.itu.Rendering.HcRendering;
-import dk.itu.Rendering.MapRenderer;
-import dk.itu.models.HeightCurve.HeightCurve;
-import dk.itu.models.HeightCurve.HeightCurveData;
-import dk.itu.models.OsmModels.OsmNode;
-import dk.itu.models.OsmModels.OsmWay;
-import dk.itu.models.Pathfinding.EdgeWeightedDigraph;
-import dk.itu.models.Pathfinding.OsmGraphBuilder;
-import dk.itu.models.Pathfinding.RoadNetwork;
-import dk.itu.models.Pathfinding.Routefinder;
-import dk.itu.parser.HcParser;
-import dk.itu.parser.OsmParser;
-import dk.itu.parser.ParserResult;
+import dk.itu.DataStructures.*;
+import dk.itu.Rendering.*;
+import dk.itu.io.*;
+import dk.itu.models.HeightCurve.*;
+import dk.itu.models.OsmModels.*;
+import dk.itu.models.Pathfinding.*;
+import dk.itu.parser.*;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
@@ -29,6 +22,9 @@ import javafx.stage.Stage;
 
 import java.awt.*;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.awt.geom.Path2D;
 import java.util.List;
 import javafx.scene.layout.VBox;
@@ -231,41 +227,62 @@ public class App extends DrawingApp {
 
         stage.show();
 
-        loadBornholmMap();
+        loadMap();
         drawAndRender();
     }
 
-    private void loadBornholmMap() {
+    private void loadMap() {
+        LoadedMapData data = resolveMapData();
 
-        String file = "bornholm";
+        hcd = data.getHeightCurveData();
+        result = data.getParserResult();
 
-        OsmParser parser = new OsmParser(file + "/" + file + ".osm");
-        parser.parse();
-        HcParser hcParser = new HcParser(file + "/" + file + ".hc",parser.getOsmNodeMap());
-
-        hcd = hcParser.parse();
-        result = parser.getResult();
+        nodeTree = new KDimensionTree<>();
 
         hcRendering = new HcRendering(hcd);
+        mapRenderer = new MapRenderer(data.getOsmWayMap(), data.getOsmRelationMap());
 
-        mapRenderer = new MapRenderer(parser.getOsmWayMap(), parser.getOsmRelationMap());
-
-
-        List<Double> bbox = parser.getBoundingBox();
+        List<Double> bbox = data.getBoundingBox();
         if (bbox.size() >= 4) {
             fitToBounds(bbox.get(0), bbox.get(1), bbox.get(2), bbox.get(3));
         }
 
-        System.out.println("Nodes: " + parser.getOsmNodeMap().size());
-        System.out.println("Ways: " + parser.getOsmWayMap().size());
+        System.out.println("Nodes: " + data.getOsmNodeMap().size());
+        System.out.println("Ways: " + data.getOsmWayMap().size());
 
         System.out.println("HC minLat = " + hcd.getMinLat());
         System.out.println("HC maxLat = " + hcd.getMaxLat());
         System.out.println("HC minLon = " + hcd.getMinLon());
         System.out.println("HC maxLon = " + hcd.getMaxLon());
-        System.out.println("OSM bbox = " + parser.getBoundingBox());
+        System.out.println("OSM bbox = " + data.getBoundingBox());
 
-        buildNodeTree();
+        //add KDTree for points in route
+        for(OsmWay road : result.getRoads()){
+            for(OsmNode node : road.getNodes()){
+                nodeTree.insert(node.getLon(),node.getLat(),node);
+            }
+        }
+    }
+
+    private LoadedMapData resolveMapData() {
+        String mapName = "bornholm";
+        Path binaryCachePath = Path.of(mapName + ".bin");
+
+        if (Files.exists(binaryCachePath)) {
+            return new BinaryMapLoader(binaryCachePath.toString()).load();
+        }
+
+        LoadedMapData data = new ResourceMapLoader(mapName).load();
+        writeBinaryCache(binaryCachePath, data);
+        return data;
+    }
+
+    private void writeBinaryCache(Path binaryCachePath, LoadedMapData data) {
+        try {
+            new BinaryMapWriter().write(binaryCachePath.toString(), data);
+        } catch (IOException e) {
+            System.out.println("Could not write binary cache " + binaryCachePath + ": " + e.getMessage());
+        }
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
@@ -435,10 +452,6 @@ public class App extends DrawingApp {
             terminal.setText("No nearest node found");
             return;
         }
-        if(nearest.submerged){
-            terminal.setText("Node is submerged");
-            return;
-        }
 
         if(startNode == null) {
             startNode = nearest;
@@ -497,16 +510,5 @@ public class App extends DrawingApp {
     private void enableRouteModeMouseHandlers(){
         mouseEventComponent.setOnMousePressed(this::handleRouteModeMousePressed);
         mouseEventComponent.setOnMouseDragged(null);
-    }
-    private void buildNodeTree(){
-        nodeTree = new KDimensionTree<>();
-
-        for(OsmWay road : result.getRoads()){
-            for(OsmNode node : road.getNodes()){
-                if(!node.submerged){
-                    nodeTree.insert(node.getLon(),node.getLat(),node);
-                }
-            }
-        }
     }
 }
