@@ -200,8 +200,9 @@ public class BinaryMapLoader implements MapDataLoader {
         double maxLat = in.readDouble(); // step 3
         double maxLon = in.readDouble(); // step 4
 
+        boolean hasBbox = in.readBoolean();
 
-        HeightCurve boundingBoxCurve = readCurveBbox(in,osmNodeMap); // step 5
+        HeightCurve boundingBoxCurve = hasBbox ? readHeightCurve(in, osmNodeMap) : null; //step 5
 
         HeightCurve sea = readHeightCurve(in, osmNodeMap); // step 6
 
@@ -215,25 +216,6 @@ public class BinaryMapLoader implements MapDataLoader {
         buildHeightCurveChildren(sea,curves,minLat,minLon,maxLat,maxLon);
 
         return new HeightCurveData(minLat, minLon, maxLat, maxLon, sea, curves, boundingBoxCurve);
-    }
-
-    private HeightCurve readCurveBbox(DataInputStream in, HashMap<Long, OsmNode> osmNodeMap) throws IOException {
-        long id = in.readLong();
-        double height = in.readDouble();
-
-        int coordCount = in.readInt();
-        HeightCurve boundingBoxCurve = new  HeightCurve(id, coordCount, null);
-
-        int nodeReferenceCount = in.readInt();
-        List<OsmNode> nodeReferences = new ArrayList<>();
-        for (int i = 0; i < nodeReferenceCount; i++) {
-            long nodeId = in.readLong();
-            nodeReferences.add(osmNodeMap.get(nodeId));
-        }
-
-        boundingBoxCurve.addNodes(nodeReferences);
-
-        return boundingBoxCurve;
     }
 
     //Læser en heightcurve og bygger den op med coordinates og node references
