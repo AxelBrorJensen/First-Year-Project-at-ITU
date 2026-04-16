@@ -56,10 +56,31 @@ public class OsmGraphBuilder {
 
                 double dist = haversine(a.getLat(), a.getLon(), b.getLat(), b.getLon());
                 totalLength += dist;
-                //add forward edge
-                graph.addEdge(new DirectedEdge(v, w, dist));
-                graph.addEdge(new DirectedEdge(w, v, dist));
-                //TODO.. add an if statement on seconds edge to check for !oneway
+
+                String maxSpeed = way.getTags().get("maxspeed");
+                String highway = way.getTags().get("highway");
+
+                double speedKmh;
+                if (maxSpeed != null) {
+                    switch (maxSpeed) {
+                        case "DK:urban": speedKmh = 50; break;
+                        default: speedKmh = Double.parseDouble(maxSpeed); break;
+                    }
+                } else {
+                    speedKmh = defaultSpeed(highway);
+                }
+
+                double weight = dist / speedKmh;
+
+                String oneway = way.getTags().get("oneway");
+                if ("-1".equals(oneway)) {
+                    graph.addEdge(new DirectedEdge(w, v, weight));
+                } else if ("yes".equals(oneway)) {
+                    graph.addEdge(new DirectedEdge(v, w, weight));
+                } else {
+                    graph.addEdge(new DirectedEdge(v, w, weight));
+                    graph.addEdge(new DirectedEdge(w, v, weight));
+                }
             }
         }
         return graph;
@@ -85,6 +106,23 @@ public class OsmGraphBuilder {
     }
     public double getTotalLength(){
         return totalLength;
+    }
+
+    private double defaultSpeed(String highway) {
+        if (highway == null) return 50;
+        switch (highway) {
+            case "motorway":
+            case "trunk":      return 130;
+            case "primary":
+            case "secondary":
+            case "tertiary":
+            case "unclassified": return 80;
+            case "residential": return 50;
+            case "living_street": return 15;
+            case "service":
+            case "track":      return 20;
+            default:           return 50;
+        }
     }
 
 }

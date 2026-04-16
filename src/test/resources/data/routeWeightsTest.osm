@@ -1,0 +1,81 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="routeWeightsTest">
+
+  <!--
+    SCENARIO 1: Speed vs distance
+    Two paths from node 1 to node 4.
+
+    Path A (short, slow): 1 -> 2 -> 4
+      - ~500m + ~500m = ~1000m, residential (default 50 km/h)
+      - Travel time proportional to: 1000 / 50 = 20
+
+    Path B (long, fast): 1 -> 3 -> 4
+      - ~707m + ~707m = ~1414m, primary (maxspeed=80)
+      - Travel time proportional to: 1414 / 80 = 17.7
+
+    Expected: router picks Path B (via node 3) when minimising time.
+  -->
+  <node id="1" lat="55.0000" lon="12.0000"/>
+  <node id="2" lat="55.0045" lon="12.0000"/>
+  <node id="3" lat="55.0045" lon="12.0079"/>
+  <node id="4" lat="55.0090" lon="12.0000"/>
+
+  <!-- Path A: short but slow (residential, ~50 km/h) -->
+  <way id="101">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="residential"/>
+  </way>
+  <way id="102">
+    <nd ref="2"/>
+    <nd ref="4"/>
+    <tag k="highway" v="residential"/>
+  </way>
+
+  <!-- Path B: longer but fast (primary, explicit 80 km/h) -->
+  <way id="103">
+    <nd ref="1"/>
+    <nd ref="3"/>
+    <tag k="highway" v="primary"/>
+    <tag k="maxspeed" v="80"/>
+  </way>
+  <way id="104">
+    <nd ref="3"/>
+    <nd ref="4"/>
+    <tag k="highway" v="primary"/>
+    <tag k="maxspeed" v="80"/>
+  </way>
+
+  <!--
+    SCENARIO 2: oneway=yes
+    Way goes from node 5 to node 6 - forward only.
+    Route 5->6 should succeed.
+    Route 6->5 should fail (no path).
+  -->
+  <node id="5" lat="55.0135" lon="12.0000"/>
+  <node id="6" lat="55.0180" lon="12.0000"/>
+
+  <way id="201">
+    <nd ref="5"/>
+    <nd ref="6"/>
+    <tag k="highway" v="residential"/>
+    <tag k="oneway" v="yes"/>
+  </way>
+
+  <!--
+    SCENARIO 3: oneway=-1
+    Way is declared 7->8 in OSM but oneway=-1 means traffic flows 8->7 only.
+    Route 8->7 should succeed.
+    Route 7->8 should fail (no path).
+  -->
+  <node id="7" lat="55.0225" lon="12.0000"/>
+  <node id="8" lat="55.0270" lon="12.0000"/>
+
+  <way id="301">
+    <nd ref="7"/>
+    <nd ref="8"/>
+    <tag k="highway" v="residential"/>
+    <tag k="oneway" v="-1"/>
+  </way>
+
+</osm>
