@@ -17,9 +17,12 @@ public class MapRenderer {
 
     private final List<OsmWay> roads = new ArrayList<>();
     private final List<OsmWay> water = new ArrayList<>();
+    private final List<OsmWay> waterways = new ArrayList<>();
     private final List<OsmWay> coastline = new ArrayList<>();
     private final List<OsmWay> forest = new ArrayList<>();
     private final List<OsmWay> beach = new ArrayList<>();
+    private final List<OsmWay> landuse = new ArrayList<>();
+    private final List<OsmWay> leisure = new ArrayList<>();
     private final List<OsmWay> untaggedWays = new ArrayList<>();
     private final List<OsmWay> otherTagged = new ArrayList<>();
 
@@ -57,19 +60,36 @@ public class MapRenderer {
                 if ("coastline".equals(natural)) {
                     coastline.add(way);
                     classified = true;
-
                 } else if ("water".equals(natural)) {
                     water.add(way);
                     classified = true;
-
-                } else if ("beach".equals(natural)) {
+                } else if ("beach".equals(natural) || "sand".equals(natural)) {
                     beach.add(way);
+                    classified = true;
+                } else if (natural != null) {
+                    otherTagged.add(way);
                     classified = true;
                 }
 
-                String landuse = tags.get("landuse");
-                if ("forest".equals(landuse)) {
-                    forest.add(way);
+                String landuseTag = tags.get("landuse");
+                if (landuseTag != null) {
+                    if ("forest".equals(landuseTag)) {
+                        forest.add(way);
+                    } else {
+                        landuse.add(way);
+                    }
+                    classified = true;
+                }
+
+                String leisureTag = tags.get("leisure");
+                if (leisureTag != null) {
+                    leisure.add(way);
+                    classified = true;
+                }
+
+                String waterwayTag = tags.get("waterway");
+                if (waterwayTag != null) {
+                    waterways.add(way);
                     classified = true;
                 }
             }
@@ -91,17 +111,24 @@ public class MapRenderer {
         g.setColor(new Color(200, 220, 255));
         g.fillRect(-1000, -1000, 5000, 5000);
 
-        // Vand-ways
-        drawWays(g, water);
-
-        // Land polygons (MEGET vigtig for coastline)
+        // Land polygons (coastline - MEGET vigtig)
         drawFilledPolygons(g, coastlineRelationLandPolygons, new Color(210, 235, 200));
         drawWays(g, coastline);
 
-        drawWays(g, untaggedWays);
+        // Landuse & leisure (background areas)
+        drawWays(g, landuse);
+        drawWays(g, leisure);
+
+        // Natural areas
         drawWays(g, otherTagged);
-        drawWays(g, forest);
         drawWays(g, beach);
+        drawWays(g, forest);
+
+        // Water (on top of land)
+        drawWays(g, water);
+        drawWays(g, waterways);
+
+        drawWays(g, untaggedWays);
         drawWays(g, roads);
 
         // Optional view of rectangles for Roads R-tree

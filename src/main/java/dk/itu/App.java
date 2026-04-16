@@ -31,6 +31,7 @@ import java.awt.*;
 
 import java.awt.geom.Path2D;
 import java.util.List;
+import javafx.scene.layout.VBox;
 
 public class App extends DrawingApp {
     private double screenX = 0;
@@ -160,6 +161,26 @@ public class App extends DrawingApp {
             }
         });
 
+        Button zoomInButton = new Button("+");
+        Button zoomOutButton = new Button("−");
+
+        String zoomBtnStyle = """
+        -fx-font-size: 18px;
+        -fx-font-weight: bold;
+        -fx-background-color: white;
+        -fx-border-color: #cccccc;
+        -fx-border-width: 1;
+        -fx-min-width: 36px;
+        -fx-min-height: 36px;
+        -fx-cursor: hand;
+        """;
+
+        zoomInButton.setStyle(zoomBtnStyle);
+        zoomOutButton.setStyle(zoomBtnStyle);
+
+        zoomInButton.setOnAction(e -> zoomAtCenter(1.3));
+        zoomOutButton.setOnAction(e -> zoomAtCenter(1 / 1.3));
+
         //ClearRouteToggle
         clearRouteToggleButton = new Button("Clear Route");
         clearRouteToggleButton.setText("Clear");
@@ -196,6 +217,13 @@ public class App extends DrawingApp {
 
         Pane overlay = new Pane(hoverLabel);
         overlay.setPickOnBounds(false);
+
+        VBox zoomControls = new VBox(zoomInButton, zoomOutButton);
+        zoomControls.setSpacing(2);
+        zoomControls.setLayoutX(getWIDTH() - 55);
+        zoomControls.setLayoutY(getHEIGHT() - 200);
+
+        overlay.getChildren().add(zoomControls);
 
         root.setCenter(new StackPane(mapPane, overlay));
 
@@ -343,6 +371,16 @@ public class App extends DrawingApp {
             .prependScale(zoom, zoom)
             .prependTranslation(event.getX(), event.getY());
 
+        drawAndRender();
+    }
+
+    private void zoomAtCenter(double factor) {
+        double cx = getWIDTH() / 2.0;
+        double cy = getHEIGHT() / 2.0;
+        superAffine
+                .prependTranslation(-cx, -cy)
+                .prependScale(factor, factor)
+                .prependTranslation(cx, cy);
         drawAndRender();
     }
 
