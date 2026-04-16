@@ -27,9 +27,15 @@ public class HcParser extends FileParser {
             List<HeightCurve> curves = new ArrayList<>();
 
             HeightCurve boundingBoxCurve = null;
+            ArrayList<Coordinate> seaCoords = new ArrayList<>();
+            seaCoords.add(new Coordinate(-90, 180));
+            seaCoords.add(new Coordinate(-90, -180));
+            seaCoords.add(new Coordinate(90, 180));
+            seaCoords.add(new Coordinate(90, -180));
+            seaCoords.add(new Coordinate(-90, -180));
 
             // Empty sea heightcurve
-            HeightCurve sea = new HeightCurve(0,-1,new ArrayList<>());
+            HeightCurve sea = new HeightCurve(0,0,seaCoords);
 
             // adds all heightcurves to curves list
             while ((line = br.readLine()) != null) {
@@ -57,9 +63,8 @@ public class HcParser extends FileParser {
                             double lon = getAttributeDouble(inner, "lon");
 
                             // skip global bbox junk
-
                             if (Math.abs(lat) == 90.0 || Math.abs(lon) == 180.0) {
-                                isBbox =true;
+                                isBbox = true;
                                 continue;
                             }
 
@@ -104,9 +109,10 @@ public class HcParser extends FileParser {
 
             // Iterate over curves
             for(HeightCurve curve : curves){
-                //representative point
                 if(curve.getCoords().isEmpty()) continue;
+                //representative point
                 Coordinate point = curve.getCoords().getFirst();
+
                 double qx = point.getLon();
                 double qy = point.getLat();
                 List<HeightCurve> candidates = grid.query(point);
@@ -139,7 +145,7 @@ public class HcParser extends FileParser {
                 // If curve doesn't have any possible parent, then sea is its parent
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
-
+            //make boundingBoxCurve the root and with sea as child
             hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves,boundingBoxCurve);
 
         } catch (IOException e) {

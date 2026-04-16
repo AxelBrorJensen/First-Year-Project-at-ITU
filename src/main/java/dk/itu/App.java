@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.awt.geom.Path2D;
 import java.util.List;
+import javafx.scene.layout.VBox;
 
 public class App extends DrawingApp {
     private double screenX = 0;
@@ -106,7 +107,12 @@ public class App extends DrawingApp {
                 (observable, oldValue, newValue) -> {
                     double level = (double) newValue;
                     terminal.setText("Water Level: " + String.format("%.2f", level));
+
                     drawAndRender();
+
+                    buildNodeTree();
+
+                    recomputeRoad();
                 });
 
         //HcData checkbox
@@ -151,6 +157,26 @@ public class App extends DrawingApp {
             }
         });
 
+        Button zoomInButton = new Button("+");
+        Button zoomOutButton = new Button("−");
+
+        String zoomBtnStyle = """
+        -fx-font-size: 18px;
+        -fx-font-weight: bold;
+        -fx-background-color: white;
+        -fx-border-color: #cccccc;
+        -fx-border-width: 1;
+        -fx-min-width: 36px;
+        -fx-min-height: 36px;
+        -fx-cursor: hand;
+        """;
+
+        zoomInButton.setStyle(zoomBtnStyle);
+        zoomOutButton.setStyle(zoomBtnStyle);
+
+        zoomInButton.setOnAction(e -> zoomAtCenter(1.3));
+        zoomOutButton.setOnAction(e -> zoomAtCenter(1 / 1.3));
+
         //ClearRouteToggle
         clearRouteToggleButton = new Button("Clear Route");
         clearRouteToggleButton.setText("Clear");
@@ -187,6 +213,13 @@ public class App extends DrawingApp {
 
         Pane overlay = new Pane(hoverLabel);
         overlay.setPickOnBounds(false);
+
+        VBox zoomControls = new VBox(zoomInButton, zoomOutButton);
+        zoomControls.setSpacing(2);
+        zoomControls.setLayoutX(getWIDTH() - 55);
+        zoomControls.setLayoutY(getHEIGHT() - 200);
+
+        overlay.getChildren().add(zoomControls);
 
         root.setCenter(new StackPane(mapPane, overlay));
 
@@ -358,6 +391,16 @@ public class App extends DrawingApp {
         drawAndRender();
     }
 
+    private void zoomAtCenter(double factor) {
+        double cx = getWIDTH() / 2.0;
+        double cy = getHEIGHT() / 2.0;
+        superAffine
+                .prependTranslation(-cx, -cy)
+                .prependScale(factor, factor)
+                .prependTranslation(cx, cy);
+        drawAndRender();
+    }
+
     private void handleMouseMove(MouseEvent e) {
 
         java.awt.geom.Point2D awtPoint = superAffine.inverseTransform(e.getX(), e.getY());
@@ -418,6 +461,18 @@ public class App extends DrawingApp {
             terminal.setText("End node:" + endNode.getId());
             computeRoad();
         }
+    }
+
+    private void recomputeRoad() {
+        if(startNode == null || endNode == null) return;
+        if(startNode.submerged ||  endNode.submerged) {
+            route = null;
+            terminal.setText("Start or end is submerged");
+            drawAndRender();
+            return;
+        }
+        terminal.setText("recomputing road");
+        computeRoad();
     }
 
     private void computeRoad(){
