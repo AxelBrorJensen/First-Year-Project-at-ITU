@@ -97,23 +97,25 @@ public class BinaryMapWriter {
     }
     //Skriver heightcurveData og gemmer min/max koordinater samt sea, boundingBoxCurve og curves
     private void writeHeightCurveData(DataOutputStream out, HeightCurveData heightCurveData) throws IOException {
-        out.writeDouble(heightCurveData.getMinLat());
-        out.writeDouble(heightCurveData.getMinLon());
-        out.writeDouble(heightCurveData.getMaxLat());
-        out.writeDouble(heightCurveData.getMaxLon());
+        out.writeDouble(heightCurveData.getMinLat()); // step 1
+        out.writeDouble(heightCurveData.getMinLon()); // step 2
+        out.writeDouble(heightCurveData.getMaxLat()); // step 3
+        out.writeDouble(heightCurveData.getMaxLon()); // step 4
 
-        writeHeightCurve(out, heightCurveData.getSea());
-
-        HeightCurve boundingBoxCurve = heightCurveData.boundingBoxCurve;
-        out.writeBoolean(boundingBoxCurve != null);
-        if (boundingBoxCurve != null) {
-            writeHeightCurve(out, boundingBoxCurve);
+        boolean hasBbox = heightCurveData.boundingBoxCurve != null;
+        out.writeBoolean(hasBbox);
+        if (hasBbox){
+            writeHeightCurve(out, heightCurveData.boundingBoxCurve); //step 5
         }
 
+        writeHeightCurve(out, heightCurveData.getSea()); // step 6
+
         List<HeightCurve> curves = heightCurveData.getCurves();
-        out.writeInt(curves.size());
+
+        out.writeInt(curves.size()); // step 7
+
         for (HeightCurve curve : curves) {
-            writeHeightCurve(out, curve);
+            writeHeightCurve(out, curve); // step 8n
         }
     }
     //Skriver en heightcurve og gemmer id, height, coordinates og node references
@@ -122,6 +124,7 @@ public class BinaryMapWriter {
         out.writeDouble(heightCurve.getHeight());
 
         List<Coordinate> coordinates = heightCurve.getCoords();
+
         out.writeInt(coordinates.size());
         for (Coordinate coordinate : coordinates) {
             out.writeDouble(coordinate.getLat());

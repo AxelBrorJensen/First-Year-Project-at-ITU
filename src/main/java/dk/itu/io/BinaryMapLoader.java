@@ -1,5 +1,6 @@
 package dk.itu.io;
 
+import dk.itu.DataStructures.GridIndex;
 import dk.itu.models.HeightCurve.Coordinate;
 import dk.itu.models.HeightCurve.HeightCurve;
 import dk.itu.models.HeightCurve.HeightCurveData;
@@ -17,6 +18,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 
 public class BinaryMapLoader implements MapDataLoader {
     private final String filepath;
@@ -193,24 +195,25 @@ public class BinaryMapLoader implements MapDataLoader {
 
     //Læser heightcurveData og bygger sea, boundingBoxCurve og alle curves op
     private HeightCurveData readHeightCurveData(DataInputStream in, HashMap<Long, OsmNode> osmNodeMap) throws IOException {
-        double minLat = in.readDouble();
-        double minLon = in.readDouble();
-        double maxLat = in.readDouble();
-        double maxLon = in.readDouble();
+        double minLat = in.readDouble(); // step 1
+        double minLon = in.readDouble(); // step 2
+        double maxLat = in.readDouble(); // step 3
+        double maxLon = in.readDouble(); // step 4
 
-        HeightCurve sea = readHeightCurve(in, osmNodeMap);
+        boolean hasBbox = in.readBoolean();
 
-        HeightCurve boundingBoxCurve = null;
-        boolean hasBoundingBoxCurve = in.readBoolean();
-        if (hasBoundingBoxCurve) {
-            boundingBoxCurve = readHeightCurve(in, osmNodeMap);
-        }
+        HeightCurve boundingBoxCurve = hasBbox ? readHeightCurve(in, osmNodeMap) : null; //step 5
 
-        int curveCount = in.readInt();
+        HeightCurve sea = readHeightCurve(in, osmNodeMap); // step 6
+
+        int curveCount = in.readInt(); // step 7
+
         List<HeightCurve> curves = new ArrayList<>();
         for (int i = 0; i < curveCount; i++) {
-            curves.add(readHeightCurve(in, osmNodeMap));
+            curves.add(readHeightCurve(in, osmNodeMap)); // 8n
         }
+
+        buildHeightCurveChildren(sea,curves,minLat,minLon,maxLat,maxLon);
 
         return new HeightCurveData(minLat, minLon, maxLat, maxLon, sea, curves, boundingBoxCurve);
     }
@@ -238,6 +241,7 @@ public class BinaryMapLoader implements MapDataLoader {
         }
 
         heightCurve.addNodes(nodeReferences);
+
         return heightCurve;
     }
 
@@ -258,5 +262,55 @@ public class BinaryMapLoader implements MapDataLoader {
             parserResult.addRelation(relation);
         }
         return parserResult;
+    }
+
+    private void buildHeightCurveChildren(HeightCurve sea, List<HeightCurve> curves,double minLat, double minLon, double maxLat, double maxLon) {
+        sea.getChildren().clear();
+        for (HeightCurve curve : curves) {
+            curve.getChildren().clear();
+        }
+        GridIndex<HeightCurve> grid = new GridIndex<>(512, minLat, maxLat, minLon, maxLon);
+        for (HeightCurve c : curves){
+            grid.insert(c);
+        }
+
+        // Iterate over curves
+        for(HeightCurve curve : curves){
+            if(curve.getCoords().isEmpty()) continue;
+            //representative point
+            Coordinate point = curve.getCoords().getFirst();
+
+            double qx = point.getLon();
+            double qy = point.getLat();
+            List<HeightCurve> candidates = grid.query(point);
+
+            // Bestparent
+            HeightCurve best = null;
+            double smallestArea = Double.MAX_VALUE;
+            for(HeightCurve hc : candidates){
+                //Skip same curve
+                if (hc == curve) continue;
+                if(hc.fastPoly != null && hc.getBBox().contains(point) && hc.fastPoly.pointInPolygon(qx, qy, hc.fastPoly)){
+                    //Choose smallest parent
+                    List <Coordinate> coords = hc.getCoords();
+                    int n = coords.size();
+                    double area = 0;
+                    for (int i = 0; i < n; i++){
+                        Coordinate current = coords.get(i);
+                        Coordinate next = coords.get((i+1) % n); //%n used to wrap around
+                        area += current.getLon() * next.getLat();
+                        area -= next.getLon() * current.getLat();
+                    }
+                    area = Math.abs(area) / 2.0;
+
+                    if(area < smallestArea){
+                        smallestArea = area;
+                        best = hc;
+                    }
+                }
+            }
+            // If curve doesn't have any possible parent, then sea is its parent
+            Objects.requireNonNullElse(best, sea).getChildren().add(curve);
+        }
     }
 }

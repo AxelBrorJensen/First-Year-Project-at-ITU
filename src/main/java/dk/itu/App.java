@@ -237,8 +237,6 @@ public class App extends DrawingApp {
         hcd = data.getHeightCurveData();
         result = data.getParserResult();
 
-        nodeTree = new KDimensionTree<>();
-
         hcRendering = new HcRendering(hcd);
         mapRenderer = new MapRenderer(data.getOsmWayMap(), data.getOsmRelationMap());
 
@@ -257,18 +255,6 @@ public class App extends DrawingApp {
         System.out.println("OSM bbox = " + data.getBoundingBox());
 
         buildNodeTree();
-    }
-
-    private void buildNodeTree (){
-        //add KDTree for points in route
-        nodeTree = new KDimensionTree<>();
-        for(OsmWay road : result.getRoads()){
-            for(OsmNode node : road.getNodes()){
-                if(!node.submerged){
-                    nodeTree.insert(node.getLon(),node.getLat(),node);
-                }
-            }
-        }
     }
 
     private LoadedMapData resolveMapData() {
@@ -459,6 +445,10 @@ public class App extends DrawingApp {
             terminal.setText("No nearest node found");
             return;
         }
+        if(nearest.submerged){
+            terminal.setText("Node is submerged");
+            return;
+        }
 
         if(startNode == null) {
             startNode = nearest;
@@ -517,5 +507,17 @@ public class App extends DrawingApp {
     private void enableRouteModeMouseHandlers(){
         mouseEventComponent.setOnMousePressed(this::handleRouteModeMousePressed);
         mouseEventComponent.setOnMouseDragged(null);
+    }
+    private void buildNodeTree (){
+        //add KDTree for points in route
+        nodeTree = new KDimensionTree<>();
+
+        for(OsmWay road : result.getRoads()){
+            for(OsmNode node : road.getNodes()){
+                if(!node.submerged){
+                    nodeTree.insert(node.getLon(),node.getLat(),node);
+                }
+            }
+        }
     }
 }
