@@ -96,7 +96,6 @@ public class MapRenderer {
 
         // Land polygons (MEGET vigtig for coastline)
         drawFilledPolygons(g, coastlineRelationLandPolygons, new Color(210, 235, 200));
-        drawWays(g, coastline);
 
         drawWays(g, untaggedWays);
         drawWays(g, otherTagged);
@@ -126,7 +125,7 @@ public class MapRenderer {
     private void drawWays(Graphics2D g, List<OsmWay> ways) {
         for (OsmWay way : ways) {
             Style style = StyleResolver.getStyle(way.getTags());
-            if (!style.visible) continue;
+            if (style == null) continue;
             way.draw(g, style.color, style.width);
         }
     }
