@@ -64,10 +64,12 @@ public class HcRendering {
         getRegionPath(curve,path);
 
         g.setColor(getContourColor(curve.getHeight()));
+
+        // Dashed line
         float width = (float)(0.25 / scale);
         float dash = (float)(10.0 / scale);
         float[] dash1 = {dash};
-        BasicStroke stroke = new BasicStroke(
+        BasicStroke dashed_stroke = new BasicStroke(
                 width,
                 BasicStroke.CAP_SQUARE,
                 BasicStroke.JOIN_BEVEL,
@@ -75,12 +77,20 @@ public class HcRendering {
                 dash1,
                 0.0f
                 );
-        g.setStroke(stroke);
+
+        //Normal line
+        BasicStroke normal_stroke = new BasicStroke(width);
+
+        g.setStroke(normal_stroke);
         g.draw(path);
     }
 
     public void drawFloodedAreas(Graphics2D g, SuperAffine transform) {
         g.setTransform(transform);
+
+        // HEJ HEJ HEJ
+
+        if(sea.isSubmerged()) fillAsWater(g, sea);
 
         for (HeightCurve curve : data.getCurves()) {
             if (curve.isSubmerged()) {
@@ -90,6 +100,7 @@ public class HcRendering {
     }
 
     public void applySeaLevel(){
+        /*
         // reset submerged
         for(HeightCurve curve : data.getCurves()) {
             curve.resetSubmerged();
@@ -98,6 +109,10 @@ public class HcRendering {
         for(HeightCurve curve : data.getCurves()) {
             curve.submerge(sealevel);
         }
+
+         */
+        data.getSea().resetSubmerged();
+        data.getSea().submerge(sealevel);
     }
 
     public void setSeaLevel(double level) {
@@ -144,6 +159,9 @@ public class HcRendering {
 
     private Color getColor(double height) {
         double maxHeight = 162.5;
+
+        // Dynamic color based on the current sealevel.
+        height = height - sealevel;
 
         if (height < 0) {
             return new Color(64, 149, 223); // hav
