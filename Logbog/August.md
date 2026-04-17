@@ -55,3 +55,32 @@ array, so we add an edge from w-v (backwards).
 If the tag=yes, the road is oneway can only be driven in the order of the nodes in the array, so we add an edge from
 v-w(forwards). 
 Otherwise the road is not one-way and we add both edges v-w and w-v. 
+
+
+Dijkstra algorithm notes-------
+Data structures
+Three array/structures are maintained
+- DistTo[] is an array containing storing the best known travel time from the source node to every node. They are all
+initialized to infinity, except for the source which is set to 0. 
+- edgeTo[] is an array of Directed edges. It has one edge for each node in the graph. Each slot contains the best edge
+used to arrive at the given node. As dijkstra runs, it overwrites slots whenever a better edge is found. 
+After the algorithm is run, the reverse of edgeTo[] is the shortest path. 
+- pq is a minimum-priority queue of state-objects. This gives us the unvisited node with the with the lowest current
+distance first.
+
+State class-----
+A helper class containing a node v and the current distance dist. The compareTo method makes the priority queue order
+states by travel time (shortest first).
+
+Main loop----
+While there are nodes to process, the state with the shortest travel time is polled from the pq. If the states
+travel time is longer than already found, we skip it. Otherwise we relax all outgoing edges from this node. 
+
+Relaxation----
+for each outgoing edge v->w, we check if going through v to w gives a shorter path than currently known. If it does
+we update distTo[] with the new, shorter distance. We then add the edge to edgeTo[] so we can use it later. Then
+we add a new State for w to the pq with updated distance. 
+
+Path reconstruction---
+
+The edge weight = distance / speedKmh, so distTo[v] represents the fastest traveltime to v. 
