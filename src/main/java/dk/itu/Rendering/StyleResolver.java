@@ -16,6 +16,8 @@ public class StyleResolver {
 
         if ("line".equals(tags.get("power"))) return new Style(Color.BLACK, 1, false);
 
+        if (tags.containsKey("boundary")) return new Style(Color.BLACK, 1, false);
+
 
         // HIGHWAY
         String highway = tags.get("highway");
@@ -23,28 +25,31 @@ public class StyleResolver {
             switch (highway) {
                 case "motorway":
                 case "trunk":
-                    return new Style(Color.BLACK, 4, true);
+                    return new Style(new Color(232, 146, 162), 5, true); // pink/red
 
                 case "primary":
-                    return new Style(new Color(60, 60, 60), 3, true);
+                case "primary_link":
+                    return new Style(new Color(252, 176, 100), 4, true); // orange
 
                 case "secondary":
-                    return new Style(new Color(90, 90, 90), 2, true);
+                case "secondary_link":
+                    return new Style(new Color(244, 244, 150), 3, true); // light yellow
 
                 case "tertiary":
-                    return new Style(new Color(110, 110, 110), 2, true);
+                case "tertiary_link":
+                    return new Style(new Color(210, 210, 210), 2, true); // light gray
 
                 case "residential":
                 case "unclassified":
                 case "living_street":
-                    return new Style(new Color(140, 140, 140), 1, true);
+                    return new Style(new Color(235, 235, 235), 1, true); // near white
 
                 case "service":
                 case "track":
                     return new Style(Color.BLACK, 1, false);
 
                 default:
-                    return new Style(new Color(150, 150, 150), 1, true);
+                    return new Style(new Color(220, 220, 220), 1, true);
             }
         }
 
@@ -85,7 +90,14 @@ public class StyleResolver {
                 case "shrubbery":
                     return new Style(new Color(200, 215, 158), null, true);
                 case "wetland":
-                    return new Style(new Color(170, 210, 195), null, true);
+                    String wetland = tags.get("wetland");
+                    if ("bog".equals(wetland))
+                        return new Style(new Color(163, 195, 140), null, true); // mørk brun-grøn
+                    if ("reedbed".equals(wetland))
+                        return new Style(new Color(155, 200, 185), null, true); // blå-grøn
+                    if ("wet_meadow".equals(wetland))
+                        return new Style(new Color(190, 220, 170), null, true); // lys grøn
+                    return new Style(new Color(172, 208, 165), null, true);     // standard wetland
                 case "bare_rock":
                 case "rock":
                 case "stone":

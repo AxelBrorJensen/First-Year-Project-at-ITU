@@ -35,6 +35,8 @@ public class App extends DrawingApp {
     private double mouseX = 0;
     private double mouseY = 0;
     public static final double LON_SCALE = 0.56;
+    private static final double MIN_ZOOM = 700;
+    private static final double MAX_ZOOM = 550000;
     private final SuperAffine superAffine = new SuperAffine();
     private MapRenderer mapRenderer;
     private HcRendering hcRendering;
@@ -342,17 +344,60 @@ public class App extends DrawingApp {
                     path.lineTo(n.getLon() * LON_SCALE, n.getLat());
                 }
 
-
                 float strokeWidth = (float) (6.0 / superAffine.getScaleX());
                 gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 gc.setColor(new Color(0, 100, 255));
                 gc.draw(path);
             }
 
+            // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
+            gc.setTransform(new java.awt.geom.AffineTransform());
+            drawScaleBar(gc);
 
         } finally {
             gc.dispose();
         }
+    }
+
+    private void drawScaleBar(Graphics2D gc) {
+        double lat = 56.0;
+        double scaleX = superAffine.getScaleX();
+
+        // Meter pr. pixel
+        double metresPerPixel = (111320.0 * Math.cos(Math.toRadians(lat))) / scaleX;
+
+        // Finder et rundt tal til bjælken (maks ~100 pixels bred)
+        double[] niceValues = {10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 10000, 20000, 50000};
+        double targetMetres = metresPerPixel * 100;
+        double scaleMetres = niceValues[0];
+        for (double v : niceValues) {
+            scaleMetres = v;
+            if (v > targetMetres) break;
+        }
+
+        int barPixels = (int) (scaleMetres / metresPerPixel);
+
+        // Placering: nederste venstre hjørne
+        int x = 15;
+        int y = getHEIGHT() - 90;
+        int barHeight = 4;
+
+        // Baggrund
+        gc.setColor(new Color(255, 255, 255, 180));
+        gc.fillRoundRect(x - 4, y - 16, barPixels + 8, 24, 4, 4);
+
+        // Bjælken
+        gc.setColor(new Color(60, 60, 60));
+        gc.setStroke(new BasicStroke(1));
+        gc.fillRect(x, y, barPixels, barHeight);
+
+        // Tekst
+        String label = scaleMetres >= 1000
+                ? (int)(scaleMetres / 1000) + " km"
+                : (int) scaleMetres + " m";
+        gc.setFont(new Font("Arial", Font.BOLD, 10));
+        gc.setColor(new Color(40, 40, 40));
+        gc.drawString(label, x, y - 4);
     }
 
     private void drawAndRender() {
@@ -376,15 +421,18 @@ public class App extends DrawingApp {
 
     private void handleScroll(ScrollEvent event) {
         double zoom = event.getDeltaY() > 0 ? 1.05 : 1 / 1.05;
+        double newScale = superAffine.getScaleX() * zoom;
+        if (newScale < MIN_ZOOM || newScale > MAX_ZOOM) return;
         superAffine
             .prependTranslation(-event.getX(), -event.getY())
             .prependScale(zoom, zoom)
             .prependTranslation(event.getX(), event.getY());
-
         drawAndRender();
     }
 
     private void zoomAtCenter(double factor) {
+        double newScale = superAffine.getScaleX() * factor;
+        if (newScale < MIN_ZOOM || newScale > MAX_ZOOM) return;
         double cx = getWIDTH() / 2.0;
         double cy = getHEIGHT() / 2.0;
         superAffine
