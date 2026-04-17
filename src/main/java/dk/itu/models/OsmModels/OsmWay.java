@@ -38,6 +38,10 @@ public class OsmWay extends OsmElement {
     }
 
     public void draw(Graphics2D g, Color color, Integer strokeWidth) {
+        draw(g, color, strokeWidth, false);
+    }
+
+    public void draw(Graphics2D g, Color color, Integer strokeWidth, boolean dashed) {
 
         if (nodes == null || nodes.size() < 2) return;
 
@@ -55,7 +59,6 @@ public class OsmWay extends OsmElement {
             path.lineTo(n.getLon() * LON_SCALE, n.getLat());
         }
 
-
         OsmNode last = nodes.get(nodes.size() - 1);
         boolean isPolygon = nodes.size() >= 3 && last != null && first.getId() == last.getId();
 
@@ -65,12 +68,17 @@ public class OsmWay extends OsmElement {
             path.closePath();
             g.fill(path);
         } else {
-            // Keep stroke width visually stable under world-to-screen scaling.
             AffineTransform tx = g.getTransform();
             double det = Math.abs(tx.getDeterminant());
             float base = det > 0 ? (float) (1.0 / Math.sqrt(det)) : 1.0f;
             float width = strokeWidth != null ? strokeWidth * base : base;
-            g.setStroke(new BasicStroke(width));
+
+            if (dashed) {
+                float[] dashPattern = {6 * base, 4 * base};
+                g.setStroke(new BasicStroke(width, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1f, dashPattern, 0f));
+            } else {
+                g.setStroke(new BasicStroke(width));
+            }
             g.draw(path);
         }
 
