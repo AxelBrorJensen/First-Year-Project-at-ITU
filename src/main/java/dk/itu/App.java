@@ -260,7 +260,7 @@ public class App extends DrawingApp {
     }
 
     private LoadedMapData resolveMapData() {
-        String mapName = "tuna";
+        String mapName = "bornholm";
         Path binaryCachePath = Path.of(mapName + ".bin");
 
         if (Files.exists(binaryCachePath)) {
