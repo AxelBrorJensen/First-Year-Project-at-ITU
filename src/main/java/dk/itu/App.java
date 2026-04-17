@@ -66,7 +66,7 @@ public class App extends DrawingApp {
 
     @Override
     public void start(Stage stage) {
-        stage.setTitle("Bornholm Map");
+        stage.setTitle("Bornholm");
         stage.setResizable(false);
 
         BorderPane root = new BorderPane();
