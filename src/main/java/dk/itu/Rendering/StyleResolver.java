@@ -10,7 +10,7 @@ public class StyleResolver {
             return new Style(new Color(200, 200, 200), 1, true);
         }
 
-        if ("ferry".equals(tags.get("route"))) return new Style(Color.BLACK, 1, false);
+        if ("ferry".equals(tags.get("route"))) return new Style(new Color(100, 160, 230), 2, true, true);
 
         if ("pipeline".equals(tags.get("man_made"))) return new Style(Color.BLACK, 1, false);
 
@@ -174,6 +174,6 @@ public class StyleResolver {
             }
         }
 
-        return new Style(new Color(220, 215, 195), null, true);
+        return new Style(new Color(220, 215, 195), null, false);
     }
 }

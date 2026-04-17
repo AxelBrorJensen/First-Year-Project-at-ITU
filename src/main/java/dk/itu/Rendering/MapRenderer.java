@@ -154,7 +154,7 @@ public class MapRenderer {
         for (OsmWay way : ways) {
             Style style = StyleResolver.getStyle(way.getTags());
             if (!style.visible) continue;
-            way.draw(g, style.color, style.width);
+            way.draw(g, style.color, style.width, style.dashed);
         }
     }
 
