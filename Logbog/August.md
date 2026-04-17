@@ -34,3 +34,24 @@ And x's and y's are stored in prebuilt arrays.
 
 This third improvement made the HCParsing of Bornholm go from 9 seconds to 1,5 seconds.
 with only the first and third improvement the parsing of Bornholm takes 3 seconds, so the grid is also very helpful. 
+
+
+17/04
+HC relations
+To fix the HeightCurve relations we based the parent-child relations to be decided by area size instead of heights. 
+Now, when a Heightcurve is enclosed by a larger heightcurve, the current curve will choose the smallest height curve 
+that encloses the current heightcurve, instead of basing it on the heights.
+
+Weighted routes
+The route calculation now bases the weights of the ways based on the distance divided by the speed limit.
+This is done by checking whether the way has a maxspeed tag. If the tag is not null and is DK:urban, maxSpeed is set to
+50 kmh, otherwise it is set to the numeric value.
+If maxSpeed is null, which is often is, the maxSpeed is set to the defaultspeed of that way-type.
+
+One-way checking
+After the weight calculation, we check the ways oneway-tag. 
+If the tag=-1, this means that the road can only be driven in the reverse direction of how the nodes are ordered in the
+array, so we add an edge from w-v (backwards).
+If the tag=yes, the road is oneway can only be driven in the order of the nodes in the array, so we add an edge from
+v-w(forwards). 
+Otherwise the road is not one-way and we add both edges v-w and w-v. 
