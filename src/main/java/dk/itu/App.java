@@ -3,6 +3,7 @@ package dk.itu;
 import dk.itu.DataStructures.KDimensionTree;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
+import dk.itu.models.HeightCurve.BBox;
 import dk.itu.models.HeightCurve.HeightCurve;
 import dk.itu.models.HeightCurve.HeightCurveData;
 import dk.itu.models.OsmModels.OsmNode;
@@ -281,7 +282,7 @@ public class App extends DrawingApp {
                     hcRendering.drawCurves(gc,superAffine);
                 }
             } else {
-                if (mapRenderer != null) {mapRenderer.draw(gc);}
+                if (mapRenderer != null) {mapRenderer.draw(gc, getVisibleArea(), zoomLevel);}
                 if (hcRendering != null) {
                     hcRendering.setSeaLevel(waterlevel);
                     hcRendering.drawFloodedAreas(gc,superAffine);
@@ -444,6 +445,38 @@ public class App extends DrawingApp {
         mouseEventComponent.setOnMousePressed(this::handleRouteModeMousePressed);
         mouseEventComponent.setOnMouseDragged(null);
     }
+
+    private BBox getVisibleArea() {
+
+        double left = getWIDTH() * 0.25;
+        double right = getWIDTH() * 0.75;
+        double top = getHEIGHT() * 0.25;
+        double bottom = getHEIGHT() * 0.75;
+
+        java.awt.geom.Point2D p1 = superAffine.inverseTransform(left, top);
+        java.awt.geom.Point2D p2 = superAffine.inverseTransform(right, top);
+        java.awt.geom.Point2D p3 = superAffine.inverseTransform(right, bottom);
+        java.awt.geom.Point2D p4 = superAffine.inverseTransform(left, bottom);
+
+        double minLat = Math.min(Math.min(p1.getY(), p2.getY()), Math.min(p3.getY(), p4.getY()));
+        double maxLat = Math.max(Math.max(p1.getY(), p2.getY()), Math.max(p3.getY(), p4.getY()));
+        double minLon = Math.min(Math.min(p1.getX(), p2.getX()), Math.min(p3.getX(), p4.getX())) / LON_SCALE;
+        double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
+
+        return new BBox(minLat, maxLat, minLon, maxLon);
+        /*java.awt.geom.Point2D p1 = superAffine.inverseTransform(0, 0);
+        java.awt.geom.Point2D p2 = superAffine.inverseTransform(getWIDTH(), 0);
+        java.awt.geom.Point2D p3 = superAffine.inverseTransform(getWIDTH(), getHEIGHT());
+        java.awt.geom.Point2D p4 = superAffine.inverseTransform(0, getHEIGHT());
+
+        double minLat = Math.min(Math.min(p1.getY(), p2.getY()), Math.min(p3.getY(), p4.getY()));
+        double maxLat = Math.max(Math.max(p1.getY(), p2.getY()), Math.max(p3.getY(), p4.getY()));
+        double minLon = Math.min(Math.min(p1.getX(), p2.getX()), Math.min(p3.getX(), p4.getX())) / LON_SCALE;
+        double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
+
+        return new BBox(minLat, maxLat, minLon, maxLon);*/
+    }
+
     private void buildNodeTree(){
         nodeTree = new KDimensionTree<>();
 

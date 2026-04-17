@@ -1,27 +1,37 @@
 package dk.itu.Rendering;
 
+import dk.itu.models.HeightCurve.BBox;
+import dk.itu.models.HeightCurve.Coordinate;
 import dk.itu.models.OsmModels.Member;
 import dk.itu.models.OsmModels.OsmNode;
 import dk.itu.models.OsmModels.OsmRelation;
 import dk.itu.models.OsmModels.OsmWay;
-import javafx.scene.layout.Background;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import static dk.itu.App.LON_SCALE;
 
 public class MapRenderer {
+    private static final Color BACKGROUND_COLOR = new Color(200, 220, 255);
+    private static final Color COASTLINE_LAND_COLOR = new Color(210, 235, 200);
 
-    private final List<OsmWay> roads = new ArrayList<>();
-    private final List<OsmWay> water = new ArrayList<>();
-    private final List<OsmWay> coastline = new ArrayList<>();
-    private final List<OsmWay> forest = new ArrayList<>();
-    private final List<OsmWay> beach = new ArrayList<>();
-    private final List<OsmWay> untaggedWays = new ArrayList<>();
-    private final List<OsmWay> otherTagged = new ArrayList<>();
+    private final QuadTree roads;
+    private final QuadTree water;
+    private final QuadTree coastline;
+    private final QuadTree forest;
+    private final QuadTree beach;
+    private final QuadTree untaggedWays;
+    private final QuadTree otherTagged;
+    private final BBox worldBounds;
 
     private final List<Path2D> coastlineRelationLandPolygons = new ArrayList<>();
 
@@ -30,54 +40,60 @@ public class MapRenderer {
     }
 
     public MapRenderer(Map<Long, OsmWay> ways, Map<Long, OsmRelation> relations) {
+        worldBounds = computeWorldBounds(ways);
+
+        roads = createTree(worldBounds);
+        water = createTree(worldBounds);
+        coastline = createTree(worldBounds);
+        forest = createTree(worldBounds);
+        beach = createTree(worldBounds);
+        untaggedWays = createTree(worldBounds);
+        otherTagged = createTree(worldBounds);
+
         for (OsmWay way : ways.values()) {
             Map<String, String> tags = way.getTags();
             boolean classified = false;
 
-            // Roads
             if (tags != null && tags.containsKey("highway")) {
                 String highway = tags.get("highway");
 
-                if ("construction".equals(highway) ||
-                        "proposed".equals(highway) ||
-                        "track".equals(highway) ||
-                        "path".equals(highway) ||
-                        "footway".equals(highway)) {
+                if ("construction".equals(highway)
+                        || "proposed".equals(highway)
+                        || "track".equals(highway)
+                        || "path".equals(highway)
+                        || "footway".equals(highway)) {
                     continue;
                 }
 
-                roads.add(way);
+                addWay(roads, way);
                 classified = true;
             }
 
-            // Natur / land
             if (tags != null) {
                 String natural = tags.get("natural");
 
                 if ("coastline".equals(natural)) {
-                    coastline.add(way);
+                    addWay(coastline, way);
                     classified = true;
-
                 } else if ("water".equals(natural)) {
-                    water.add(way);
+                    addWay(water, way);
                     classified = true;
-
                 } else if ("beach".equals(natural)) {
-                    beach.add(way);
+                    addWay(beach, way);
                     classified = true;
                 }
 
                 String landuse = tags.get("landuse");
                 if ("forest".equals(landuse)) {
-                    forest.add(way);
+                    addWay(forest, way);
                     classified = true;
                 }
             }
 
             if (!classified && tags != null && !tags.isEmpty()) {
-                otherTagged.add(way);
-            } else if (!classified && (tags == null || tags.isEmpty())) {
-                untaggedWays.add(way);
+                addWay(otherTagged, way);
+            } else if (!classified) {
+                addWay(untaggedWays, way);
             }
         }
 
@@ -85,49 +101,49 @@ public class MapRenderer {
     }
 
     public void draw(Graphics2D g) {
-
-
-        // Background (vand)
-        g.setColor(new Color(200, 220, 255));
-        g.fillRect(-1000, -1000, 5000, 5000);
-
-        // Vand-ways
-        drawWays(g, water);
-
-        // Land polygons (MEGET vigtig for coastline)
-        drawFilledPolygons(g, coastlineRelationLandPolygons, new Color(210, 235, 200));
-        drawWays(g, coastline);
-
-        drawWays(g, untaggedWays);
-        drawWays(g, otherTagged);
-        drawWays(g, forest);
-        drawWays(g, beach);
-        drawWays(g, roads);
-
-        // Optional view of rectangles for Roads R-tree
-        /*
-        for (OsmWay way : roads) {
-            Path2D path = new Path2D.Double();
-            path.moveTo(way.minLon*LON_SCALE, way.minLat);
-            path.lineTo(way.maxLon*LON_SCALE, way.minLat);
-            path.lineTo(way.maxLon*LON_SCALE, way.maxLat);
-            path.lineTo(way.minLon*LON_SCALE, way.maxLat);
-            path.lineTo(way.minLon*LON_SCALE, way.minLat);
-            path.closePath();
-            g.setStroke(new BasicStroke((float)0.000001));
-            g.setColor(new Color(0,0,0));
-            g.draw(path);
-            g.setColor(new Color(170, 180, 255,60));
-            g.fill(path);
-        }
-        */
+        draw(g, worldBounds, Double.POSITIVE_INFINITY);
     }
 
-    private void drawWays(Graphics2D g, List<OsmWay> ways) {
-        for (OsmWay way : ways) {
-            Style style = StyleResolver.getStyle(way.getTags());
-            if (!style.visible) continue;
-            way.draw(g, style.color, style.width);
+    public void draw(Graphics2D g, BBox visibleArea, double zoomLevel) {
+        g.setColor(BACKGROUND_COLOR);
+        g.fillRect(-1000, -1000, 5000, 5000);
+
+        BBox area = visibleArea != null ? visibleArea : worldBounds;
+
+        drawWays(g, water, area, zoomLevel);
+        drawFilledPolygons(g, coastlineRelationLandPolygons, COASTLINE_LAND_COLOR);
+        drawWays(g, coastline, area, zoomLevel);
+        drawWays(g, untaggedWays, area, zoomLevel);
+        drawWays(g, otherTagged, area, zoomLevel);
+        drawWays(g, forest, area, zoomLevel);
+        drawWays(g, beach, area, zoomLevel);
+        drawWays(g, roads, area, zoomLevel);
+    }
+
+    private QuadTree createTree(BBox bounds) {
+        return new QuadTree(bounds);
+    }
+
+    private void addWay(QuadTree tree, OsmWay way) {
+        BBox bbox = getWayBBox(way);
+        if (bbox == null) {
+            return;
+        }
+
+        Style style = StyleResolver.getStyle(way.getTags());
+        if (style == null || !style.visible) {
+            return;
+        }
+
+        tree.insert(new RenderItem(way, bbox, style, style.minZoom));
+    }
+
+    private void drawWays(Graphics2D g, QuadTree tree, BBox visibleArea, double zoomLevel) {
+        for (RenderItem item : tree.query(visibleArea)) {
+            if (zoomLevel < item.minZoom) {
+                continue;
+            }
+            item.way.draw(g, item.style.color, item.style.width);
         }
     }
 
@@ -137,6 +153,51 @@ public class MapRenderer {
             g.fill(polygon);
         }
     }
+
+    private BBox computeWorldBounds(Map<Long, OsmWay> ways) {
+        double minLat = Double.POSITIVE_INFINITY;
+        double maxLat = Double.NEGATIVE_INFINITY;
+        double minLon = Double.POSITIVE_INFINITY;
+        double maxLon = Double.NEGATIVE_INFINITY;
+
+        for (OsmWay way : ways.values()) {
+            BBox bbox = getWayBBox(way);
+            if (bbox == null) {
+                continue;
+            }
+
+            minLat = Math.min(minLat, bbox.minLat);
+            maxLat = Math.max(maxLat, bbox.maxLat);
+            minLon = Math.min(minLon, bbox.minLon);
+            maxLon = Math.max(maxLon, bbox.maxLon);
+        }
+
+        if (!Double.isFinite(minLat) || !Double.isFinite(maxLat) || !Double.isFinite(minLon) || !Double.isFinite(maxLon)) {
+            return new BBox(0, 1, 0, 1);
+        }
+
+        return new BBox(minLat, maxLat, minLon, maxLon);
+    }
+
+    private BBox getWayBBox(OsmWay way) {
+        if (way == null || way.getNodes() == null || way.getNodes().isEmpty()) {
+            return null;
+        }
+
+        List<Coordinate> coords = new ArrayList<>();
+        for (OsmNode node : way.getNodes()) {
+            if (node != null) {
+                coords.add(new Coordinate(node.getLat(), node.getLon()));
+            }
+        }
+
+        if (coords.isEmpty()) {
+            return null;
+        }
+
+        return BBox.compute(coords);
+    }
+
 
     /*
     Går igennem alle relations
@@ -172,13 +233,11 @@ public class MapRenderer {
             }
 
             List<List<OsmNode>> outerRings = stitchWaysIntoClosedRings(outerWays);
-
             if (outerRings.isEmpty()) {
                 continue;
             }
 
             List<List<OsmNode>> innerRings = stitchWaysIntoClosedRings(innerWays);
-
             Path2D relationPolygon = new Path2D.Double(Path2D.WIND_EVEN_ODD);
 
             for (List<OsmNode> ring : outerRings) {
@@ -203,12 +262,9 @@ public class MapRenderer {
         String natural = tags.get("natural");
         String place = tags.get("place");
 
-        return "coastline".equals(natural) ||
-                "island".equals(place) ||
-                "islet".equals(place);
+        return "coastline".equals(natural) || "island".equals(place) || "islet".equals(place);
     }
 
-    //Syr/lukker Inner-/Outerways listerne til lukkede ringe
     private List<List<OsmNode>> stitchWaysIntoClosedRings(List<OsmWay> ways) {
         List<List<OsmNode>> rings = new ArrayList<>();
         List<OsmWay> remaining = new ArrayList<>(ways);
@@ -238,7 +294,6 @@ public class MapRenderer {
                         changed = true;
                     }
                 }
-
             } while (changed);
 
             if (isClosed(chain)) {
@@ -249,7 +304,6 @@ public class MapRenderer {
         return rings;
     }
 
-    //Forbinder ways ud fra deres endne noder, og ikke ud fra deres placering i fileren
     private boolean appendIfConnected(Deque<OsmNode> chain, List<OsmNode> nodes) {
         OsmNode head = chain.peekFirst();
         OsmNode tail = chain.peekLast();
@@ -296,7 +350,6 @@ public class MapRenderer {
         return a != null && b != null && a.getId() == b.getId();
     }
 
-    //laver nodernes koordinater om til en Path2D.
     private void appendRing(Path2D path, List<OsmNode> ring) {
         if (ring == null || ring.size() < 4) return;
 
@@ -309,8 +362,5 @@ public class MapRenderer {
         }
 
         path.closePath();
-    }
-    public List<OsmWay> getRoads() {
-        return roads;
     }
 }

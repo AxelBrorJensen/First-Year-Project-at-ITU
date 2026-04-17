@@ -53,4 +53,5 @@ public class GridIndex<T extends HasBBox> {
         int y = toY(p.getLat());
         return grid[x][y];
     }
+
 }

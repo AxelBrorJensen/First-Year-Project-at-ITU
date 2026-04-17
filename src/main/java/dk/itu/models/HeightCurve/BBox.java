@@ -33,4 +33,12 @@ public class BBox {
         return p.getLat() >= minLat && p.getLat() <= maxLat && p.getLon() >= minLon && p.getLon() <= maxLon;
     }
 
+    public boolean intersects(BBox other) {
+        return other != null
+                && this.maxLat >= other.minLat
+                && this.minLat <= other.maxLat
+                && this.maxLon >= other.minLon
+                && this.minLon <= other.maxLon;
+    }
+
 }
