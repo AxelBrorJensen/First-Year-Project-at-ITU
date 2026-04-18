@@ -12,6 +12,7 @@ import static dk.itu.App.LON_SCALE;
 
 public class OsmWay extends OsmElement {
 
+
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
     public double maxLon, minLon,maxLat,minLat;

@@ -26,9 +26,12 @@ public class MapRenderer {
 
     private final QuadTree roads;
     private final QuadTree water;
+    private final QuadTree waterways;
     private final QuadTree coastline;
     private final QuadTree forest;
     private final QuadTree beach;
+    private final QuadTree landuse;
+    private final QuadTree leisure;
     private final QuadTree untaggedWays;
     private final QuadTree otherTagged;
     private final BBox worldBounds;
@@ -69,6 +72,7 @@ public class MapRenderer {
                 classified = true;
             }
 
+            // Natur / land
             if (tags != null) {
                 String natural = tags.get("natural");
 
@@ -78,12 +82,25 @@ public class MapRenderer {
                 } else if ("water".equals(natural)) {
                     addWay(water, way);
                     classified = true;
-                } else if ("beach".equals(natural)) {
+                } else if ("beach".equals(natural) || "sand".equals(natural)) {
                     addWay(beach, way);
+                    classified = true;
+                } else if(natural != null){
+                    addWay(otherTagged, way);
                     classified = true;
                 }
 
-                String landuse = tags.get("landuse");
+                String landuseTag = tags.get("landuse");
+                if(landuseTag !=null){
+                    if("forest".equals(landuseTag)){
+                        addWay(forest,way);
+                    } else {
+                        
+                    }
+                }
+
+
+
                 if ("forest".equals(landuse)) {
                     addWay(forest, way);
                     classified = true;
