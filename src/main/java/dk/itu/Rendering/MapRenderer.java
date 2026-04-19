@@ -115,11 +115,6 @@ public class MapRenderer {
                     addWay(waterways,way);
                     classified = true;
                 }
-
-                if ("forest".equals(landuse)) {
-                    addWay(forest, way);
-                    classified = true;
-                }
             }
 
             if (!classified && tags != null && !tags.isEmpty()) {
