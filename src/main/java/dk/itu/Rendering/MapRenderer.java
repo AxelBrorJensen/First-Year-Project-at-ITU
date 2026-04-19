@@ -64,13 +64,13 @@ public class MapRenderer {
             if (tags != null && tags.containsKey("highway")) {
                 String highway = tags.get("highway");
 
-                if ("construction".equals(highway)
+                /*if ("construction".equals(highway)
                         || "proposed".equals(highway)
                         || "track".equals(highway)
                         || "path".equals(highway)
                         || "footway".equals(highway)) {
                     continue;
-                }
+                }*/
 
                 addWay(roads, way);
                 classified = true;
@@ -197,9 +197,7 @@ public class MapRenderer {
 
     private void drawWays(Graphics2D g, QuadTree tree, BBox visibleArea, double zoomLevel) {
         for (RenderItem item : tree.query(visibleArea)) {
-            if (zoomLevel < item.minZoom) {
-                continue;
-            }
+            if (zoomLevel < item.minZoom) {continue;}
             item.way.draw(g, item.style.color, item.style.width);
         }
     }
