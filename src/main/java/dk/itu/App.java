@@ -3,6 +3,10 @@ package dk.itu;
 import dk.itu.DataStructures.KDimensionTree;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
+import dk.itu.io.BinaryMapLoader;
+import dk.itu.io.BinaryMapWriter;
+import dk.itu.io.LoadedMapData;
+import dk.itu.io.ResourceMapLoader;
 import dk.itu.models.HeightCurve.BBox;
 import dk.itu.models.HeightCurve.HeightCurve;
 import dk.itu.models.HeightCurve.HeightCurveData;
@@ -22,15 +26,15 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 import java.awt.*;
 
 import java.awt.geom.Path2D;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 public class App extends DrawingApp {
@@ -39,6 +43,8 @@ public class App extends DrawingApp {
     private double mouseX = 0;
     private double mouseY = 0;
     public static final double LON_SCALE = 0.56;
+    private static final double MIN_ZOOM = 700;
+    private static final double MAX_ZOOM = 550000;
     private final SuperAffine superAffine = new SuperAffine();
     private MapRenderer mapRenderer;
     private HcRendering hcRendering;
@@ -111,8 +117,12 @@ public class App extends DrawingApp {
                 (observable, oldValue, newValue) -> {
                     double level = (double) newValue;
                     terminal.setText("Water Level: " + String.format("%.2f", level));
+
                     drawAndRender();
+
                     buildNodeTree();
+
+                    recomputeRoad();
                 });
 
         //HcData checkbox
@@ -157,6 +167,27 @@ public class App extends DrawingApp {
             }
         });
 
+        // Zoom Button
+        Button zoomInButton = new Button("+");
+        Button zoomOutButton = new Button("−");
+
+        String zoomBtnStyle = """
+        -fx-font-size: 18px;
+        -fx-font-weight: bold;
+        -fx-background-color: white;
+        -fx-border-color: #cccccc;
+        -fx-border-width: 1;
+        -fx-min-width: 36px;
+        -fx-min-height: 36px;
+        -fx-cursor: hand;
+        """;
+
+        zoomInButton.setStyle(zoomBtnStyle);
+        zoomOutButton.setStyle(zoomBtnStyle);
+
+        zoomInButton.setOnAction(e -> zoomAtCenter(1.3));
+        zoomOutButton.setOnAction(e -> zoomAtCenter(1 / 1.3));
+
         //ClearRouteToggle
         clearRouteToggleButton = new Button("Clear Route");
         clearRouteToggleButton.setText("Clear");
@@ -194,47 +225,68 @@ public class App extends DrawingApp {
         Pane overlay = new Pane(hoverLabel);
         overlay.setPickOnBounds(false);
 
+        VBox zoomControls = new VBox(zoomInButton, zoomOutButton);
+        zoomControls.setSpacing(2);
+        zoomControls.setLayoutX(getWIDTH() - 55);
+        zoomControls.setLayoutY(getHEIGHT() - 200);
+
+        overlay.getChildren().add(zoomControls);
+
         root.setCenter(new StackPane(mapPane, overlay));
 
         stage.setScene(new Scene(root,getWIDTH(),getHEIGHT()));
 
         stage.show();
 
-        loadBornholmMap();
+        loadMap();
         drawAndRender();
     }
 
-    private void loadBornholmMap() {
+    private void loadMap() {
+        LoadedMapData data = resolveMapData();
 
-        String file = "tuna";
-
-        OsmParser parser = new OsmParser(file + "/" + file + ".osm");
-        parser.parse();
-        HcParser hcParser = new HcParser(file + "/" + file + ".hc",parser.getOsmNodeMap());
-
-        hcd = hcParser.parse();
-        result = parser.getResult();
+        hcd = data.getHeightCurveData();
+        result = data.getParserResult();
 
         hcRendering = new HcRendering(hcd);
+        mapRenderer = new MapRenderer(data.getOsmWayMap(), data.getOsmRelationMap());
 
-        mapRenderer = new MapRenderer(parser.getOsmWayMap(), parser.getOsmRelationMap());
-
-
-        List<Double> bbox = parser.getBoundingBox();
+        List<Double> bbox = data.getBoundingBox();
         if (bbox.size() >= 4) {
             fitToBounds(bbox.get(0), bbox.get(1), bbox.get(2), bbox.get(3));
         }
 
-        System.out.println("Nodes: " + parser.getOsmNodeMap().size());
-        System.out.println("Ways: " + parser.getOsmWayMap().size());
+        System.out.println("Nodes: " + data.getOsmNodeMap().size());
+        System.out.println("Ways: " + data.getOsmWayMap().size());
 
         System.out.println("HC minLat = " + hcd.getMinLat());
         System.out.println("HC maxLat = " + hcd.getMaxLat());
         System.out.println("HC minLon = " + hcd.getMinLon());
         System.out.println("HC maxLon = " + hcd.getMaxLon());
-        System.out.println("OSM bbox = " + parser.getBoundingBox());
+        System.out.println("OSM bbox = " + data.getBoundingBox());
 
         buildNodeTree();
+    }
+
+    private LoadedMapData resolveMapData() {
+        String mapName = "bornholm";
+        Path binaryCachePath = Path.of(mapName + ".bin");
+
+        if (Files.exists(binaryCachePath)) {
+            return new BinaryMapLoader(binaryCachePath.toString()).load();
+        }
+
+        LoadedMapData data = new ResourceMapLoader(mapName).load();
+        writeBinaryCache(binaryCachePath, data);
+        return data;
+    }
+
+    private void writeBinaryCache(Path binaryCachePath, LoadedMapData data) {
+        try {
+            new BinaryMapWriter().write(binaryCachePath.toString(), data);
+        } catch (IOException e) {
+            System.out.println("Could not write binary cache " + binaryCachePath + ": " + e.getMessage());
+        }
     }
 
     private void fitToBounds(double minLat, double minLon, double maxLat, double maxLon) {
@@ -301,17 +353,60 @@ public class App extends DrawingApp {
                     path.lineTo(n.getLon() * LON_SCALE, n.getLat());
                 }
 
-
                 float strokeWidth = (float) (6.0 / superAffine.getScaleX());
                 gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 gc.setColor(new Color(0, 100, 255));
                 gc.draw(path);
             }
 
+// Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
+            gc.setTransform(new java.awt.geom.AffineTransform());
+            drawScaleBar(gc);
 
         } finally {
             gc.dispose();
         }
+    }
+
+    private void drawScaleBar(Graphics2D gc) {
+        double lat = 56.0;
+        double scaleX = superAffine.getScaleX();
+
+        // Meter pr. pixel
+        double metresPerPixel = (111320.0 * Math.cos(Math.toRadians(lat))) / scaleX;
+
+        // Finder et rundt tal til bjælken (maks ~100 pixels bred)
+        double[] niceValues = {10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 10000, 20000, 50000};
+        double targetMetres = metresPerPixel * 100;
+        double scaleMetres = niceValues[0];
+        for (double v : niceValues) {
+            scaleMetres = v;
+            if (v > targetMetres) break;
+        }
+
+        int barPixels = (int) (scaleMetres / metresPerPixel);
+
+        // Placering: nederste venstre hjørne
+        int x = 15;
+        int y = getHEIGHT() - 90;
+        int barHeight = 4;
+
+        // Baggrund
+        gc.setColor(new Color(255, 255, 255, 180));
+        gc.fillRoundRect(x - 4, y - 16, barPixels + 8, 24, 4, 4);
+
+        // Bjælken
+        gc.setColor(new Color(60, 60, 60));
+        gc.setStroke(new BasicStroke(1));
+        gc.fillRect(x, y, barPixels, barHeight);
+
+        // Tekst
+        String label = scaleMetres >= 1000
+                ? (int)(scaleMetres / 1000) + " km"
+                : (int) scaleMetres + " m";
+        gc.setFont(new Font("Arial", Font.BOLD, 10));
+        gc.setColor(new Color(40, 40, 40));
+        gc.drawString(label, x, y - 4);
     }
 
     private void drawAndRender() {
@@ -335,11 +430,24 @@ public class App extends DrawingApp {
 
     private void handleScroll(ScrollEvent event) {
         double zoom = event.getDeltaY() > 0 ? 1.05 : 1 / 1.05;
+        double newScale = superAffine.getScaleX() * zoom;
+        if (newScale < MIN_ZOOM || newScale > MAX_ZOOM) return;
         superAffine
             .prependTranslation(-event.getX(), -event.getY())
             .prependScale(zoom, zoom)
             .prependTranslation(event.getX(), event.getY());
+        drawAndRender();
+    }
 
+    private void zoomAtCenter(double factor) {
+        double newScale = superAffine.getScaleX() * factor;
+        if (newScale < MIN_ZOOM || newScale > MAX_ZOOM) return;
+        double cx = getWIDTH() / 2.0;
+        double cy = getHEIGHT() / 2.0;
+        superAffine
+                .prependTranslation(-cx, -cy)
+                .prependScale(factor, factor)
+                .prependTranslation(cx, cy);
         drawAndRender();
     }
 
@@ -407,6 +515,18 @@ public class App extends DrawingApp {
             terminal.setText("End node:" + endNode.getId());
             computeRoad();
         }
+    }
+
+    private void recomputeRoad() {
+        if(startNode == null || endNode == null) return;
+        if(startNode.submerged ||  endNode.submerged) {
+            route = null;
+            terminal.setText("Start or end is submerged");
+            drawAndRender();
+            return;
+        }
+        terminal.setText("recomputing road");
+        computeRoad();
     }
 
     private void computeRoad(){
@@ -478,6 +598,7 @@ public class App extends DrawingApp {
     }
 
     private void buildNodeTree(){
+        //add KDTree for points in route
         nodeTree = new KDimensionTree<>();
 
         for(OsmWay road : result.getRoads()){
