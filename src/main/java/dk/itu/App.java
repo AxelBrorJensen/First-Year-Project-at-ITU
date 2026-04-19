@@ -60,6 +60,8 @@ public class App extends DrawingApp {
     private CheckBox showhoverLabel;
     private CheckBox showLatLon;
 
+    private String currentMap = "tuna";
+
     private ToggleButton routeModeToggleButton;
     private Button clearRouteToggleButton;
     private boolean routeMode = false;
@@ -74,7 +76,7 @@ public class App extends DrawingApp {
 
     @Override
     public void start(Stage stage) {
-        stage.setTitle("Bornholm Map");
+        stage.setTitle("Map");
         stage.setResizable(false);
 
         BorderPane root = new BorderPane();
@@ -210,9 +212,24 @@ public class App extends DrawingApp {
         terminal.setWrapText(true);
         terminal.setPrefWidth(170);
         terminal.setPrefHeight(40);
+
+        //Mapselector
+        ComboBox<String> mapSelector = new ComboBox<>();
+        mapSelector.getItems().addAll(
+                "tuna",
+                "bornholm",
+                "samso"
+        );
+        mapSelector.setValue(currentMap);
+        mapSelector.setOnAction(e -> {
+            currentMap = mapSelector.getValue();
+            reloadMap();
+        });
+
         //Topbar
         HBox topbar = new HBox(showhoverLabel,showLatLon,showHeightCurvesCheckBox,
-                new Label("Water Level"),waterLevelSlider, routeModeToggleButton, clearRouteToggleButton,terminal);
+                new Label("Water Level"),waterLevelSlider, routeModeToggleButton,
+                clearRouteToggleButton,terminal, mapSelector);
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
 
@@ -269,7 +286,7 @@ public class App extends DrawingApp {
     }
 
     private LoadedMapData resolveMapData() {
-        String mapName = "bornholm";
+        String mapName = currentMap;
         Path binaryCachePath = Path.of(mapName + ".bin");
 
         if (Files.exists(binaryCachePath)) {
@@ -608,5 +625,23 @@ public class App extends DrawingApp {
                 }
             }
         }
+    }
+    private void reloadMap(){
+        startNode = null;
+        endNode = null;
+        route = null;
+        waterLevelSlider.setValue(0);
+
+        superAffine.reset();
+        loadMap();
+        drawAndRender();
+
+        terminal.setText("Loaded: " + currentMap);
+    }
+    private double viewWidth(){
+        return imageView.getFitWidth();
+    }
+    private double viewHeight(){
+        return imageView.getFitHeight();
     }
 }
