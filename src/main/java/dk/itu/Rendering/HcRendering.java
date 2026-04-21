@@ -4,6 +4,7 @@ import dk.itu.SuperAffine;
 import dk.itu.models.HeightCurve.*;
 
 import java.awt.geom.Path2D;
+import java.util.ArrayList;
 import java.util.Comparator;
 import static dk.itu.App.LON_SCALE;
 
@@ -16,6 +17,9 @@ public class HcRendering {
     private final HeightCurve sea;
     private double sealevel;
 
+    private BBox viewBbox;
+    private ArrayList<HeightCurve> viewCurves = new ArrayList<>();
+
     public HcRendering(HeightCurveData data) {
         this.data = data;
         this.sea = data.sea;
@@ -26,7 +30,7 @@ public class HcRendering {
 
         double scale = transform.getScaleX();
 
-        data.getCurves().stream()
+        viewCurves.stream()
                 .sorted(Comparator.comparingDouble(HeightCurve::getHeight))
                 .forEach(curve -> drawCurveContour(g, curve, scale));
     }
@@ -36,7 +40,7 @@ public class HcRendering {
 
         double scale = transform.getScaleX();
 
-        data.getCurves().stream()
+        viewCurves.stream()
                 .sorted(Comparator.comparingDouble(HeightCurve::getHeight))
                 .forEach(curve -> drawCurve(g, curve, scale));
     }
@@ -216,5 +220,17 @@ public class HcRendering {
             }
         }
         return curve;
+    }
+    public void setViewBbox(BBox bbox) {
+        this.viewBbox = bbox;
+        updateViewCurves();
+    }
+    public void updateViewCurves() {
+        viewCurves.clear();
+        if(viewBbox == null)  return;
+        for(HeightCurve curve : data.curves){
+            if(!curve.getBBox().intersects(viewBbox)) continue;
+            viewCurves.add(curve);
+        }
     }
 }
