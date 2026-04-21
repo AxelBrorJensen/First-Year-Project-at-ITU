@@ -51,8 +51,15 @@ public class HcRendering {
         //  SKIP hvis under vand
         if (curve.isSubmerged()) {return;}
 
-        Path2D.Double path = new Path2D.Double();
-        getRegionPath(curve,path);
+        Path2D.Double path;
+        // Laver en ny path hvis den ikke har en
+        if(curve.path == null) {
+            path = new Path2D.Double();
+            getRegionPath(curve, path);
+            curve.setPath(path);
+        } else {
+            path = curve.getPath();
+        }
 
         g.setColor(getColor(curve.getHeight()));
         g.fill(path);
@@ -66,8 +73,15 @@ public class HcRendering {
         // skip vand
         if(curve.isSubmerged()) {return;}
 
-        Path2D.Double path = new Path2D.Double();
-        getRegionPath(curve,path);
+        Path2D.Double path;
+        // Laver en ny path hvis den ikke har en
+        if(curve.path == null) {
+            path = new Path2D.Double();
+            getRegionPath(curve, path);
+            curve.setPath(path);
+        } else {
+            path = curve.getPath();
+        }
 
         g.setColor(getContourColor(curve.getHeight()));
 
@@ -94,8 +108,6 @@ public class HcRendering {
     public void drawFloodedAreas(Graphics2D g, SuperAffine transform) {
         g.setTransform(transform);
 
-        // HEJ HEJ HEJ
-
         if(sea.isSubmerged()) fillAsWater(g, sea);
 
         for (HeightCurve curve : data.getCurves()) {
@@ -116,16 +128,21 @@ public class HcRendering {
     }
 
     private void fillAsWater(Graphics2D g, HeightCurve curve) {
-        Path2D.Double path = buildFillRegion(curve);
-        if(path == null) {return;}
+        Path2D.Double path;
+        if(curve.filledPath == null) {
+            path = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+            buildFillRegion(curve, path);
+            curve.setFilledPath(path);
+        } else {
+            path = curve.getFilledPath();
+        }
 
         g.setColor(new Color(70,130,200,180));
         g.fill(path);
     }
 
-    private Path2D.Double buildFillRegion(HeightCurve curve) {
-        if(curve.getCoords().size()<3){return null;}
-        Path2D.Double path = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+    private void buildFillRegion(HeightCurve curve, Path2D.Double path) {
+        if(curve.getCoords().size()<3){return;}
 
         //Parent
         getRegionPath(curve,path);
@@ -133,7 +150,6 @@ public class HcRendering {
         for(HeightCurve child : curve.getChildren()){
             getRegionPath(child,path);
         }
-        return path;
     }
 
     private void getRegionPath(HeightCurve curve, Path2D.Double path) {
