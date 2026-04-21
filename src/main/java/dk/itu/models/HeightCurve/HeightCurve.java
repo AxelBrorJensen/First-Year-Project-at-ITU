@@ -2,6 +2,7 @@ package dk.itu.models.HeightCurve;
 
 import dk.itu.models.OsmModels.OsmNode;
 
+import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,6 +15,9 @@ public class HeightCurve implements HasBBox {
     boolean submerged;
     private final BBox bbox;
     public FastPolygon fastPoly;
+
+    public Path2D.Double path;
+    public Path2D.Double filledPath;
 
     private List<OsmNode> nodeReferences;
 
@@ -96,6 +100,24 @@ public class HeightCurve implements HasBBox {
     }
 
     public List<OsmNode> getNodeReferences() {return this.nodeReferences; }
+
+    public void setPath(Path2D.Double path) {
+        this.path = path;
+    }
+
+    public Path2D.Double getPath(){
+        return this.path;
+    }
+
+    public void setFilledPath(Path2D.Double filledPath) {
+        this.filledPath = filledPath;
+    }
+
+    public Path2D.Double getFilledPath(){
+        return this.filledPath;
+    }
+
+
 
     @Override
     public BBox getBBox(){
