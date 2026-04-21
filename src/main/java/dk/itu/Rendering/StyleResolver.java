@@ -36,6 +36,27 @@ public class StyleResolver {
 
         if (tags.containsKey("boundary")) return new Style(Color.BLACK, 1, false);
 
+        // Hide submarine cables (power and communication)
+        if ("cable".equals(tags.get("power"))) return new Style(Color.BLACK, 1, false);
+        if ("yes".equals(tags.get("submarine"))) return new Style(Color.BLACK, 1, false);
+        String seamarkType = tags.get("seamark:type");
+        if (seamarkType != null &&
+                (seamarkType.startsWith("cable")
+                        || seamarkType.contains("zone")
+                        || seamarkType.equals("navigation_line"))) {
+            return new Style(Color.BLACK, 1, false);
+        }
+        // Also hide man_made=beacon + similar navigation markers (when they form lines out at sea)
+        if (tags.containsKey("seamark:navigation_line:category")) return new Style(Color.BLACK, 1, false);
+
+        // Hide disused / proposed / deleted routes (no longer in service)
+        if ("yes".equals(tags.get("disused"))) return new Style(Color.BLACK, 1, false);
+        if (tags.containsKey("disused:route")) return new Style(Color.BLACK, 1, false);
+        if (tags.containsKey("deleted:route")) return new Style(Color.BLACK, 1, false);
+        if ("proposed".equals(tags.get("highway"))) return new Style(Color.BLACK, 1, false);
+        if ("construction".equals(tags.get("highway"))) return new Style(Color.BLACK, 1, false);
+        if (tags.containsKey("proposed")) return new Style(Color.BLACK, 1, false);
+
 
         // HIGHWAY
         String highway = tags.get("highway");
