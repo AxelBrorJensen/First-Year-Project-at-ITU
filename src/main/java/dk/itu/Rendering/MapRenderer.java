@@ -181,13 +181,23 @@ public class MapRenderer {
         return new QuadTree(bounds);
     }
 
+    // Ways that should be force-rendered as ferry routes even though
+    // their OSM tags say otherwise (e.g. historic/disused routes we want to keep visible)
+    private static final long BORNHOLM_SE_FERRY_WAY_ID = 34392903L;
+
     private void addWay(QuadTree tree, OsmWay way) {
         BBox bbox = getWayBBox(way);
         if (bbox == null) {
             return;
         }
 
-        Style style = StyleResolver.getStyle(way.getTags());
+        Style style;
+        if (way.getId() == BORNHOLM_SE_FERRY_WAY_ID) {
+            // Force render as ferry (blue dashed), matching the other ferry lines
+            style = new Style(new Color(100, 160, 230), 2, true, true);
+        } else {
+            style = StyleResolver.getStyle(way.getTags());
+        }
         if (style == null || !style.visible) {
             return;
         }
@@ -198,7 +208,7 @@ public class MapRenderer {
     private void drawWays(Graphics2D g, QuadTree tree, BBox visibleArea, double zoomLevel) {
         for (RenderItem item : tree.query(visibleArea)) {
             if (zoomLevel < item.minZoom) {continue;}
-            item.way.draw(g, item.style.color, item.style.width);
+            item.way.draw(g, item.style.color, item.style.width, item.style.dashed);
         }
     }
 
