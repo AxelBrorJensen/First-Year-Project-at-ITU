@@ -30,6 +30,7 @@ public class HcRendering {
 
         double scale = transform.getScaleX();
 
+
         viewCurves.stream()
                 .sorted(Comparator.comparingDouble(HeightCurve::getHeight))
                 .forEach(curve -> drawCurveContour(g, curve, scale));
@@ -39,6 +40,7 @@ public class HcRendering {
         g.setTransform(transform);
 
         double scale = transform.getScaleX();
+
 
         viewCurves.stream()
                 .sorted(Comparator.comparingDouble(HeightCurve::getHeight))
@@ -104,17 +106,6 @@ public class HcRendering {
     }
 
     public void applySeaLevel(){
-        /*
-        // reset submerged
-        for(HeightCurve curve : data.getCurves()) {
-            curve.resetSubmerged();
-        }
-        // resubmerge based on sealevel
-        for(HeightCurve curve : data.getCurves()) {
-            curve.submerge(sealevel);
-        }
-
-         */
         data.getSea().resetSubmerged();
         data.getSea().submerge(sealevel);
     }
@@ -228,9 +219,15 @@ public class HcRendering {
     public void updateViewCurves() {
         viewCurves.clear();
         if(viewBbox == null)  return;
-        for(HeightCurve curve : data.curves){
-            if(!curve.getBBox().intersects(viewBbox)) continue;
-            viewCurves.add(curve);
+        for(HeightCurve curve : data.sea.getChildren()){
+            addVisible(curve);
+        }
+    }
+    public void addVisible(HeightCurve curve) {
+        if(!curve.getBBox().intersects(viewBbox)) return;
+        viewCurves.add(curve);
+        for(HeightCurve child : curve.getChildren()){
+            addVisible(child);
         }
     }
 }
