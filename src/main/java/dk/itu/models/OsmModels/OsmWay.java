@@ -15,8 +15,6 @@ public class OsmWay extends OsmElement {
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
     public double maxLon, minLon,maxLat,minLat;
-    private OsmNode first;
-    private OsmNode last;
     private boolean isPolygon;
 
     private Path2D.Double path;
@@ -79,9 +77,9 @@ public class OsmWay extends OsmElement {
         g.setStroke(new BasicStroke(base));
     }
     public void setPath() {
-        first = nodes.getFirst();
+        OsmNode first = nodes.getFirst();
 
-        last = nodes.getLast();
+        OsmNode last = nodes.getLast();
 
         isPolygon = nodes.size() >= 3 && last != null && first.getId() == last.getId();
 
