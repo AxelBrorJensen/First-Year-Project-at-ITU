@@ -19,6 +19,9 @@ public class OsmWay extends OsmElement {
 
     private Path2D.Double path;
 
+    private double cachedDet = -1;
+    private BasicStroke cachedStroke;
+
     public OsmWay(long id, List<OsmNode> nodes, HashMap<String, String> tags) {
         super(id);
         this.nodes = nodes;
@@ -57,17 +60,20 @@ public class OsmWay extends OsmElement {
         if (isPolygon) {
             g.fill(path);
         } else {
-            AffineTransform tx = g.getTransform();
-            double det = Math.abs(tx.getDeterminant());
-            float base = det > 0 ? (float) (1.0 / Math.sqrt(det)) : 1.0f;
-            float width = strokeWidth != null ? strokeWidth * base : base;
+            double det = Math.abs(g.getTransform().getDeterminant());
+            if (det != cachedDet) {
+                cachedDet = det;
+                float base = det > 0 ? (float) (1.0 / Math.sqrt(det)) : 1.0f;
+                float width = strokeWidth != null ? strokeWidth * base : base;
 
-            if (dashed) {
-                float[] dashPattern = {6 * base, 4 * base};
-                g.setStroke(new BasicStroke(width, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1f, dashPattern, 0f));
-            } else {
-                g.setStroke(new BasicStroke(width));
+                if (dashed) {
+                    float[] dashPattern = {6 * base, 4 * base};
+                    cachedStroke = new BasicStroke(width, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1f, dashPattern, 0f);
+                } else{
+                    cachedStroke = new BasicStroke(width);
+                }
             }
+            g.setStroke(cachedStroke);
             g.draw(path);
         }
 
