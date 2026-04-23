@@ -83,4 +83,13 @@ we add a new State for w to the pq with updated distance.
 
 Path reconstruction---
 
-The edge weight = distance / speedKmh, so distTo[v] represents the fastest traveltime to v. 
+The edge weight = distance / speedKmh, so distTo[v] represents the fastest traveltime to v.
+
+A* notes -----------------------------------------
+Much of A* works in the same way as Dijkstra, but there is a difference in how the algorithm prioritizes which node to
+explore next. The difference is in how nodes are extracted from the priority queue.
+In the State.compareTo() method, A* uses Double.compareTo(this.dist + this.h, that.dist + that.h).
+A* adds an h for the node, which is the heuristic - the Euclidian distance in meters divided by maxSpeedKmh. 
+
+This changes the ordering of the nodes pulled from the PQ - nodes that look more promising (closer to target) gets
+pulled from the PQ first. The target will probably be reached with fewer expanded nodes. 
