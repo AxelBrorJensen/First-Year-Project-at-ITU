@@ -153,6 +153,7 @@ public class RouteTest {
         assertNull(rf.findRoute(7, 8));
     }
 
+
     //classic haversine formula
     private double haversine(double lat1, double lon1, double lat2, double lon2){
         double R = 6371000; //meters

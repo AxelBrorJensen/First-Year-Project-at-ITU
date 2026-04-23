@@ -15,6 +15,7 @@ public class OsmGraphBuilder {
     ArrayList<OsmNode> indexToNode = new ArrayList<>();
     private EdgeWeightedDigraph graph;
     double totalLength = 0;
+    double maxSpeedKmh = 1.0;
 
     public OsmGraphBuilder(ParserResult result){
         this.result = result;
@@ -70,6 +71,7 @@ public class OsmGraphBuilder {
                     speedKmh = defaultSpeed(highway);
                 }
 
+                if (speedKmh > maxSpeedKmh) maxSpeedKmh = speedKmh;
                 double weight = dist / speedKmh;
 
                 String oneway = way.getTags().get("oneway");
@@ -106,6 +108,9 @@ public class OsmGraphBuilder {
     }
     public double getTotalLength(){
         return totalLength;
+    }
+    public double getMaxSpeedKmh(){
+        return maxSpeedKmh;
     }
 
     private double defaultSpeed(String highway) {

@@ -65,7 +65,7 @@ initialized to infinity, except for the source which is set to 0.
 - edgeTo[] is an array of Directed edges. It has one edge for each node in the graph. Each slot contains the best edge
 used to arrive at the given node. As dijkstra runs, it overwrites slots whenever a better edge is found. 
 After the algorithm is run, the reverse of edgeTo[] is the shortest path. 
-- pq is a minimum-priority queue of state-objects. This gives us the unvisited node with the with the lowest current
+- pq is a minimum-priority queue of state-objects. This gives us the unvisited node with the lowest current
 distance first.
 
 State class-----
@@ -77,7 +77,7 @@ While there are nodes to process, the state with the shortest travel time is pol
 travel time is longer than already found, we skip it. Otherwise we relax all outgoing edges from this node. 
 
 Relaxation----
-for each outgoing edge v->w, we check if going through v to w gives a shorter path than currently known. If it does
+for each outgoing edge v -> w, we check if going through v to w gives a shorter path than currently known. If it does
 we update distTo[] with the new, shorter distance. We then add the edge to edgeTo[] so we can use it later. Then
 we add a new State for w to the pq with updated distance. 
 
