@@ -64,14 +64,6 @@ public class MapRenderer {
             if (tags != null && tags.containsKey("highway")) {
                 String highway = tags.get("highway");
 
-                /*if ("construction".equals(highway)
-                        || "proposed".equals(highway)
-                        || "track".equals(highway)
-                        || "path".equals(highway)
-                        || "footway".equals(highway)) {
-                    continue;
-                }*/
-
                 addWay(roads, way);
                 classified = true;
             }
@@ -158,23 +150,6 @@ public class MapRenderer {
         drawWays(g, untaggedWays, area, zoomLevel);
         drawWays(g, roads, area, zoomLevel);
 
-        // Optional view of rectangles for Roads R-tree
-        /*
-        for (OsmWay way : roads) {
-            Path2D path = new Path2D.Double();
-            path.moveTo(way.minLon*LON_SCALE, way.minLat);
-            path.lineTo(way.maxLon*LON_SCALE, way.minLat);
-            path.lineTo(way.maxLon*LON_SCALE, way.maxLat);
-            path.lineTo(way.minLon*LON_SCALE, way.maxLat);
-            path.lineTo(way.minLon*LON_SCALE, way.minLat);
-            path.closePath();
-            g.setStroke(new BasicStroke((float)0.000001));
-            g.setColor(new Color(0,0,0));
-            g.draw(path);
-            g.setColor(new Color(170, 180, 255,60));
-            g.fill(path);
-        }
-        */
     }
 
     private QuadTree createTree(BBox bounds) {
@@ -194,7 +169,7 @@ public class MapRenderer {
         Style style;
         if (way.getId() == BORNHOLM_SE_FERRY_WAY_ID) {
             // Force render as ferry (blue dashed), matching the other ferry lines
-            style = new Style(new Color(100, 160, 230), 2, true, true);
+            style = new Style(new Color(100, 160, 230), 2, true, true, 8000.0);
         } else {
             style = StyleResolver.getStyle(way.getTags());
         }
