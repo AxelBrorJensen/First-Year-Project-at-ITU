@@ -20,6 +20,10 @@ public class HcRendering {
     private BBox viewBbox;
     private ArrayList<HeightCurve> viewCurves = new ArrayList<>();
 
+    private final ArrayList<HeightCurve> sortedViewCurves = new ArrayList<>();
+
+    private boolean sort = true;
+
     public HcRendering(HeightCurveData data) {
         this.data = data;
         this.sea = data.sea;
@@ -30,10 +34,9 @@ public class HcRendering {
 
         double scale = transform.getScaleX();
 
-
-        viewCurves.stream()
-                .sorted(Comparator.comparingDouble(HeightCurve::getHeight))
-                .forEach(curve -> drawCurveContour(g, curve, scale));
+        for(HeightCurve curve : getSortedCurves()){
+            drawCurveContour(g, curve, scale);
+        }
     }
 
     public void drawCurves(Graphics2D g, SuperAffine transform) {
@@ -41,10 +44,9 @@ public class HcRendering {
 
         double scale = transform.getScaleX();
 
-
-        viewCurves.stream()
-                .sorted(Comparator.comparingDouble(HeightCurve::getHeight))
-                .forEach(curve -> drawCurve(g, curve, scale));
+        for(HeightCurve curve : getSortedCurves()) {
+            drawCurve(g, curve, scale);
+        }
     }
 
     private void drawCurve(Graphics2D g, HeightCurve curve, double scale) {
@@ -238,6 +240,7 @@ public class HcRendering {
         for(HeightCurve curve : data.sea.getChildren()){
             addVisible(curve);
         }
+        sort = true;
     }
     public void addVisible(HeightCurve curve) {
         if(!curve.getBBox().intersects(viewBbox)) return;
@@ -245,5 +248,13 @@ public class HcRendering {
         for(HeightCurve child : curve.getChildren()){
             addVisible(child);
         }
+    }
+    private ArrayList<HeightCurve> getSortedCurves(){
+        if(sort){
+            sortedViewCurves.clear();
+            sortedViewCurves.addAll(viewCurves);
+            sortedViewCurves.sort(Comparator.comparingDouble(HeightCurve::getHeight));
+        }
+        return sortedViewCurves;
     }
 }
