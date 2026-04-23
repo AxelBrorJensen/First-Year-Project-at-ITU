@@ -346,7 +346,6 @@ public class App extends DrawingApp {
 
             if(showHeightCurvesCheckBox.isSelected()) {
                 if (hcRendering != null) {
-                    hcRendering.setViewBbox(getVisibleArea());
                     hcRendering.setSeaLevel(waterlevel);
                     hcRendering.drawFloodedAreas(gc,superAffine);
                     hcRendering.drawCurves(gc,superAffine);
@@ -354,7 +353,6 @@ public class App extends DrawingApp {
             } else {
                 if (mapRenderer != null) {mapRenderer.draw(gc, getVisibleArea(), zoomLevel);}
                 if (hcRendering != null) {
-                    hcRendering.setViewBbox(getVisibleArea());
                     hcRendering.setSeaLevel(waterlevel);
                     hcRendering.drawFloodedAreas(gc,superAffine);
                     hcRendering.drawContours(gc,superAffine);
@@ -561,7 +559,6 @@ public class App extends DrawingApp {
         rn.graph = graph;
         rn.osmIdToIndex = builder.getOsmIdToIndex();
         rn.indexToNode = builder.getIndexToNode();
-        rn.maxSpeedKmh = builder.getMaxSpeedKmh();
 
         Routefinder routefinder = new Routefinder(rn);
         route = routefinder.findRoute(startNode.getId(), endNode.getId());
@@ -588,7 +585,7 @@ public class App extends DrawingApp {
 
     private BBox getVisibleArea() {
 
-        double left = getWIDTH() * 0.25;
+        /*double left = getWIDTH() * 0.25;
         double right = getWIDTH() * 0.75;
         double top = getHEIGHT() * 0.25;
         double bottom = getHEIGHT() * 0.75;
@@ -603,8 +600,8 @@ public class App extends DrawingApp {
         double minLon = Math.min(Math.min(p1.getX(), p2.getX()), Math.min(p3.getX(), p4.getX())) / LON_SCALE;
         double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
 
-        return new BBox(minLat, maxLat, minLon, maxLon);
-        /*java.awt.geom.Point2D p1 = superAffine.inverseTransform(0, 0);
+        return new BBox(minLat, maxLat, minLon, maxLon);*/
+        java.awt.geom.Point2D p1 = superAffine.inverseTransform(0, 0);
         java.awt.geom.Point2D p2 = superAffine.inverseTransform(getWIDTH(), 0);
         java.awt.geom.Point2D p3 = superAffine.inverseTransform(getWIDTH(), getHEIGHT());
         java.awt.geom.Point2D p4 = superAffine.inverseTransform(0, getHEIGHT());
@@ -614,7 +611,7 @@ public class App extends DrawingApp {
         double minLon = Math.min(Math.min(p1.getX(), p2.getX()), Math.min(p3.getX(), p4.getX())) / LON_SCALE;
         double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
 
-        return new BBox(minLat, maxLat, minLon, maxLon);*/
+        return new BBox(minLat, maxLat, minLon, maxLon);
     }
 
     private void buildNodeTree(){
@@ -640,5 +637,11 @@ public class App extends DrawingApp {
         drawAndRender();
 
         terminal.setText("Loaded: " + currentMap);
+    }
+    private double viewWidth(){
+        return imageView.getFitWidth();
+    }
+    private double viewHeight(){
+        return imageView.getFitHeight();
     }
 }
