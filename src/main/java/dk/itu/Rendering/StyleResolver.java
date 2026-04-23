@@ -68,7 +68,7 @@ public class StyleResolver {
                     return new Style(MOTORWAY, 5, true, false, 30000.0);
                 case "primary":
                 case "primary_link":
-                    return new Style(PRIMARY, 5, true, false, 30000.0);
+                    return new Style(PRIMARY, 5, true, false, 0);
                 case "secondary":
                 case "secondary_link":
                     return new Style(SECONDARY, 4, true, false, 30000.0);
@@ -78,7 +78,7 @@ public class StyleResolver {
                 case "residential":
                 case "unclassified":
                 case "living_street":
-                    return new Style(RESIDENTIAL, 2, true, false, 20000.0);
+                    return new Style(RESIDENTIAL, 2, true, false, 15000.0);
                 case "service":
                     return new Style(SERVICE, 1, true, false, 26000.0);
                 case "track":
@@ -154,7 +154,7 @@ public class StyleResolver {
         if (landuse != null) {
             switch (landuse) {
                 case "forest":
-                    return new Style(new Color(0, 152, 0), null, true, false, 700.0);
+                    return new Style(new Color(0, 152, 0), null, true, false, 9000.0);
                 case "farmland":
                     return new Style(FARMLAND, null, true, false, 700.0);
                 case "farmyard":
