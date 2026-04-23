@@ -4,6 +4,7 @@ import dk.itu.SuperAffine;
 import dk.itu.models.HeightCurve.*;
 
 import java.awt.geom.Path2D;
+import java.util.ArrayList;
 import java.util.Comparator;
 import static dk.itu.App.LON_SCALE;
 
@@ -16,6 +17,9 @@ public class HcRendering {
     private final HeightCurve sea;
     private double sealevel;
 
+    private BBox viewBbox;
+    private ArrayList<HeightCurve> viewCurves = new ArrayList<>();
+
     public HcRendering(HeightCurveData data) {
         this.data = data;
         this.sea = data.sea;
@@ -26,7 +30,8 @@ public class HcRendering {
 
         double scale = transform.getScaleX();
 
-        data.getCurves().stream()
+
+        viewCurves.stream()
                 .sorted(Comparator.comparingDouble(HeightCurve::getHeight))
                 .forEach(curve -> drawCurveContour(g, curve, scale));
     }
@@ -36,7 +41,8 @@ public class HcRendering {
 
         double scale = transform.getScaleX();
 
-        data.getCurves().stream()
+
+        viewCurves.stream()
                 .sorted(Comparator.comparingDouble(HeightCurve::getHeight))
                 .forEach(curve -> drawCurve(g, curve, scale));
     }
@@ -45,8 +51,15 @@ public class HcRendering {
         //  SKIP hvis under vand
         if (curve.isSubmerged()) {return;}
 
-        Path2D.Double path = new Path2D.Double();
-        getRegionPath(curve,path);
+        Path2D.Double path;
+        // Laver en ny path hvis den ikke har en
+        if(curve.path == null) {
+            path = new Path2D.Double();
+            getRegionPath(curve, path);
+            curve.setPath(path);
+        } else {
+            path = curve.getPath();
+        }
 
         g.setColor(getColor(curve.getHeight()));
         g.fill(path);
@@ -60,8 +73,15 @@ public class HcRendering {
         // skip vand
         if(curve.isSubmerged()) {return;}
 
-        Path2D.Double path = new Path2D.Double();
-        getRegionPath(curve,path);
+        Path2D.Double path;
+        // Laver en ny path hvis den ikke har en
+        if(curve.path == null) {
+            path = new Path2D.Double();
+            getRegionPath(curve, path);
+            curve.setPath(path);
+        } else {
+            path = curve.getPath();
+        }
 
         g.setColor(getContourColor(curve.getHeight()));
 
@@ -88,8 +108,6 @@ public class HcRendering {
     public void drawFloodedAreas(Graphics2D g, SuperAffine transform) {
         g.setTransform(transform);
 
-        // HEJ HEJ HEJ
-
         if(sea.isSubmerged()) fillAsWater(g, sea);
 
         for (HeightCurve curve : data.getCurves()) {
@@ -100,17 +118,6 @@ public class HcRendering {
     }
 
     public void applySeaLevel(){
-        /*
-        // reset submerged
-        for(HeightCurve curve : data.getCurves()) {
-            curve.resetSubmerged();
-        }
-        // resubmerge based on sealevel
-        for(HeightCurve curve : data.getCurves()) {
-            curve.submerge(sealevel);
-        }
-
-         */
         data.getSea().resetSubmerged();
         data.getSea().submerge(sealevel);
     }
@@ -121,16 +128,21 @@ public class HcRendering {
     }
 
     private void fillAsWater(Graphics2D g, HeightCurve curve) {
-        Path2D.Double path = buildFillRegion(curve);
-        if(path == null) {return;}
+        Path2D.Double path;
+        if(curve.filledPath == null) {
+            path = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+            buildFillRegion(curve, path);
+            curve.setFilledPath(path);
+        } else {
+            path = curve.getFilledPath();
+        }
 
         g.setColor(new Color(70,130,200,180));
         g.fill(path);
     }
 
-    private Path2D.Double buildFillRegion(HeightCurve curve) {
-        if(curve.getCoords().size()<3){return null;}
-        Path2D.Double path = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+    private void buildFillRegion(HeightCurve curve, Path2D.Double path) {
+        if(curve.getCoords().size()<3){return;}
 
         //Parent
         getRegionPath(curve,path);
@@ -138,7 +150,6 @@ public class HcRendering {
         for(HeightCurve child : curve.getChildren()){
             getRegionPath(child,path);
         }
-        return path;
     }
 
     private void getRegionPath(HeightCurve curve, Path2D.Double path) {
@@ -216,5 +227,23 @@ public class HcRendering {
             }
         }
         return curve;
+    }
+    public void setViewBbox(BBox bbox) {
+        this.viewBbox = bbox;
+        updateViewCurves();
+    }
+    public void updateViewCurves() {
+        viewCurves.clear();
+        if(viewBbox == null)  return;
+        for(HeightCurve curve : data.sea.getChildren()){
+            addVisible(curve);
+        }
+    }
+    public void addVisible(HeightCurve curve) {
+        if(!curve.getBBox().intersects(viewBbox)) return;
+        viewCurves.add(curve);
+        for(HeightCurve child : curve.getChildren()){
+            addVisible(child);
+        }
     }
 }

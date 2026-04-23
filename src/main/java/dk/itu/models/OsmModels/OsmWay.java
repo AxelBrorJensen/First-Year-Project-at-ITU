@@ -15,6 +15,9 @@ public class OsmWay extends OsmElement {
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
     public double maxLon, minLon,maxLat,minLat;
+    private boolean isPolygon;
+
+    private Path2D.Double path;
 
     public OsmWay(long id, List<OsmNode> nodes, HashMap<String, String> tags) {
         super(id);
@@ -45,27 +48,13 @@ public class OsmWay extends OsmElement {
 
         if (nodes == null || nodes.size() < 2) return;
 
-        Path2D path = new Path2D.Double();
-
-        OsmNode first = nodes.get(0);
-
-        if (first == null) return;
-
-        path.moveTo(first.getLon() * LON_SCALE, first.getLat());
-
-        for (int i = 1; i < nodes.size(); i++) {
-            OsmNode n = nodes.get(i);
-            if (n == null) continue;
-            path.lineTo(n.getLon() * LON_SCALE, n.getLat());
+        if(path == null){
+            setPath();
         }
-
-        OsmNode last = nodes.get(nodes.size() - 1);
-        boolean isPolygon = nodes.size() >= 3 && last != null && first.getId() == last.getId();
 
         g.setColor(color);
 
         if (isPolygon) {
-            path.closePath();
             g.fill(path);
         } else {
             AffineTransform tx = g.getTransform();
@@ -86,5 +75,23 @@ public class OsmWay extends OsmElement {
         double det = Math.abs(tx.getDeterminant());
         float base = det > 0 ? (float) (1.0 / Math.sqrt(det)) : 1.0f;
         g.setStroke(new BasicStroke(base));
+    }
+    public void setPath() {
+        OsmNode first = nodes.getFirst();
+
+        OsmNode last = nodes.getLast();
+
+        isPolygon = nodes.size() >= 3 && last != null && first.getId() == last.getId();
+
+        path = new Path2D.Double();
+
+        path.moveTo(first.getLon() * LON_SCALE, first.getLat());
+
+        for (int i = 1; i < nodes.size(); i++) {
+            OsmNode n = nodes.get(i);
+            if (n == null) continue;
+            path.lineTo(n.getLon() * LON_SCALE, n.getLat());
+        }
+        if (isPolygon) {path.closePath();}
     }
 }
