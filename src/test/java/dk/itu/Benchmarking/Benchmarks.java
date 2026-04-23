@@ -1,5 +1,6 @@
 package dk.itu.Benchmarking;
 
+import dk.itu.models.Pathfinding.*;
 import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 
@@ -20,7 +21,13 @@ public class Benchmarks {
 
         //benchMarkMultiply(); //sanity check
         //benchmarkCountNodes();
-        BenchmarkHcParsing();
+        try {
+            benchmarkPathfinding();
+        } catch (Exception e) {
+            e.printStackTrace(System.err);
+        } finally {
+            fileOut.close();
+        }
 
     }
 
@@ -32,7 +39,7 @@ public class Benchmarks {
             return (double) parser.getResult().getNodes().size();
         });
     }
-    public static void  BenchmarkHcParsing(){
+    public static void  benchmarkHcParsing(){
         final String path = "tuna/tuna.hc";
 
         Mark7("HcParser.parse(file)", i -> {
@@ -49,6 +56,41 @@ public class Benchmarks {
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
+        });
+    }
+
+    public static void benchmarkPathfinding() {
+        OsmParser parser = new OsmParser("bornholm/bornholm.osm");
+        parser.parse();
+
+        OsmGraphBuilder builder = new OsmGraphBuilder(parser.getResult());
+        EdgeWeightedDigraph graph = builder.buildGraph();
+
+        RoadNetwork rn = new RoadNetwork();
+        rn.graph = graph;
+        rn.indexToNode = builder.getIndexToNode();
+        rn.osmIdToIndex = builder.getOsmIdToIndex();
+        rn.maxSpeedKmh = builder.getMaxSpeedKmh();
+
+        int s = rn.osmIdToIndex.get(330518931L);
+        int t = rn.osmIdToIndex.get(4815716298L);
+
+        double maxSpeed = builder.getMaxSpeedKmh();
+        System.err.println("Max speed in graph: " + maxSpeed + " km/h");
+
+        DijkstraSP diagDijk = new DijkstraSP(rn.graph, s);
+        System.err.println("Dijkstra dist=" + diagDijk.distTo(t) + "  nodes expanded=" + diagDijk.expanded);
+        AStar diagAstar = new AStar(rn.graph, rn.indexToNode, s, t, maxSpeed);
+        System.err.println("A*       dist=" + diagAstar.distTo(t) + "  nodes expanded=" + diagAstar.expanded);
+
+        Mark7("Dijkstra", i -> {
+            DijkstraSP sp = new DijkstraSP(rn.graph, s);
+            return sp.distTo(t);
+        });
+
+        Mark7("A*", i -> {
+            AStar astar = new AStar(rn.graph, rn.indexToNode, s, t, maxSpeed);
+            return astar.distTo(t);
         });
     }
 }

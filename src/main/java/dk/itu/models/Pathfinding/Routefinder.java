@@ -16,14 +16,16 @@ public class Routefinder {
         int s = rn.osmIdToIndex.get(startOsmId);
         int t = rn.osmIdToIndex.get(endOsmId);
 
-        DijkstraSP sp = new DijkstraSP(rn.graph, s);
+        //DijkstraSP sp = new DijkstraSP(rn.graph, s);
+        AStar aStarPath = new AStar(rn.graph, rn.indexToNode, s, t, rn.maxSpeedKmh);
 
-        if (!sp.hasPathTo(t)) return null;
+        //if (!sp.hasPathTo(t)) return null;
 
+        if (!aStarPath.hasPathTo(t)) return null;
         List<OsmNode> route = new ArrayList<>();
 
         route.add(rn.indexToNode.get(s));
-        for (DirectedEdge e : sp.pathTo(t)){
+        for (DirectedEdge e : aStarPath.pathTo(t)){
             route.add(rn.indexToNode.get(e.to()));
         }
 

@@ -60,7 +60,7 @@ public class App extends DrawingApp {
     private CheckBox showhoverLabel;
     private CheckBox showLatLon;
 
-    private String currentMap = "tuna";
+    private String currentMap = "bornholm";
 
     private ToggleButton routeModeToggleButton;
     private Button clearRouteToggleButton;
@@ -559,6 +559,7 @@ public class App extends DrawingApp {
         rn.graph = graph;
         rn.osmIdToIndex = builder.getOsmIdToIndex();
         rn.indexToNode = builder.getIndexToNode();
+        rn.maxSpeedKmh = builder.getMaxSpeedKmh();
 
         Routefinder routefinder = new Routefinder(rn);
         route = routefinder.findRoute(startNode.getId(), endNode.getId());

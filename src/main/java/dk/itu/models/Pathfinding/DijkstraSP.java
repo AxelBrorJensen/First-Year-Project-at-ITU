@@ -11,6 +11,7 @@ public class DijkstraSP {
     private final double[] distTo;
     private DirectedEdge[] edgeTo;
     PriorityQueue<State> pq;
+    public int expanded = 0;
 
     public static class State implements Comparable<State>{
         int v;
@@ -40,6 +41,7 @@ public class DijkstraSP {
 
             if (s.dist > distTo[v]) continue;
 
+            expanded++;
             for (DirectedEdge e : g.adj(v)){
                 relax(e);
             }
