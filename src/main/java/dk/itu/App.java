@@ -346,6 +346,7 @@ public class App extends DrawingApp {
 
             if(showHeightCurvesCheckBox.isSelected()) {
                 if (hcRendering != null) {
+                    hcRendering.setViewBbox(getVisibleArea());
                     hcRendering.setSeaLevel(waterlevel);
                     hcRendering.drawFloodedAreas(gc,superAffine);
                     hcRendering.drawCurves(gc,superAffine);
@@ -353,6 +354,7 @@ public class App extends DrawingApp {
             } else {
                 if (mapRenderer != null) {mapRenderer.draw(gc, getVisibleArea(), zoomLevel);}
                 if (hcRendering != null) {
+                    hcRendering.setViewBbox(getVisibleArea());
                     hcRendering.setSeaLevel(waterlevel);
                     hcRendering.drawFloodedAreas(gc,superAffine);
                     hcRendering.drawContours(gc,superAffine);
