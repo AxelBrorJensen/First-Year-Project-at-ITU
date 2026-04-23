@@ -58,7 +58,7 @@ public class StyleResolver {
         if (tags.containsKey("proposed")) return new Style(Color.BLACK, 1, false, false, 0);
 
 
-        // HIGHWAY
+        // HIGHWAY.
         String highway = tags.get("highway");
         if (highway != null) {
             switch (highway) {
