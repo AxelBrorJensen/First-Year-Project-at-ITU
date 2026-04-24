@@ -19,6 +19,8 @@ import dk.itu.models.Pathfinding.Routefinder;
 import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import dk.itu.parser.ParserResult;
+
+import javafx.animation.AnimationTimer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -75,6 +77,7 @@ public class App extends DrawingApp {
 
     private KDimensionTree<OsmNode> nodeTree;
 
+    private volatile boolean dirty = false;
 
     @Override
     public void start(Stage stage) {
@@ -89,6 +92,16 @@ public class App extends DrawingApp {
         enableNormalMouseHandlers();
 
         mouseEventComponent.setOnScroll(this::handleScroll);
+
+        new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                if (dirty) {
+                    drawAndRender();
+                    dirty = false;
+                }
+            }
+        }.start();
 
         mouseEventComponent.setOnMouseMoved(event -> {
             handleMouseMove(event);
@@ -484,8 +497,7 @@ public class App extends DrawingApp {
         double dy = event.getY() - this.screenY;
         superAffine.prependTranslation(dx, dy);
         handleMousePressed(event);
-
-        drawAndRender();
+        dirty = true;
     }
 
     private void handleScroll(ScrollEvent event) {
@@ -496,7 +508,7 @@ public class App extends DrawingApp {
             .prependTranslation(-event.getX(), -event.getY())
             .prependScale(zoom, zoom)
             .prependTranslation(event.getX(), event.getY());
-        drawAndRender();
+        dirty = true; 
     }
 
     private void zoomAtCenter(double factor) {
