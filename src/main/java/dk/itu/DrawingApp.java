@@ -12,18 +12,41 @@ import java.awt.image.DataBufferInt;
 import java.nio.IntBuffer;
 
 public abstract class DrawingApp extends Application {
-    private static final int WIDTH = 1280, HEIGHT = 720;
-    private final PixelBuffer<IntBuffer> pixelBuffer = new PixelBuffer<>(
-            WIDTH, HEIGHT,
-            IntBuffer.allocate(WIDTH * HEIGHT),
-            PixelFormat.getIntArgbPreInstance()
-    );
-    private final BufferedImage bufferedImage = new BufferedImage(
-            WIDTH,
-            HEIGHT,
-            BufferedImage.TYPE_INT_ARGB
-    );
+    private static final int INITIAL_WIDTH = 1280;
+    private static final int INITIAL_HEIGHT = 720;
+
+    private int width = INITIAL_WIDTH;
+    private int height = INITIAL_HEIGHT;
+
+    private PixelBuffer<IntBuffer> pixelBuffer;
+    private BufferedImage bufferedImage;
     protected final ImageView imageView = new ImageView();
+
+    public DrawingApp() {
+        recreateBuffers(width, height);
+    }
+
+    private void recreateBuffers(int w, int h) {
+        this.width = w;
+        this.height = h;
+        this.pixelBuffer = new PixelBuffer<>(
+                w, h,
+                IntBuffer.allocate(w * h),
+                PixelFormat.getIntArgbPreInstance()
+        );
+        this.bufferedImage = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+    }
+
+    /**
+     * Resizes the drawing canvas (PixelBuffer + BufferedImage) to the new
+     * dimensions. Call this whenever the window is resized, then re-draw
+     * and re-render.
+     */
+    public final void resizeCanvas(int newWidth, int newHeight) {
+        if (newWidth <= 0 || newHeight <= 0) return;
+        if (newWidth == this.width && newHeight == this.height) return;
+        recreateBuffers(newWidth, newHeight);
+    }
 
     /**
      * Returns a Graphics2D instance used to drawCurves unto the screen.
@@ -37,12 +60,12 @@ public abstract class DrawingApp extends Application {
         return g2d;
     }
 
-    public static int getWIDTH() {
-        return WIDTH;
+    public int getWIDTH() {
+        return width;
     }
 
-    public static int getHEIGHT() {
-        return HEIGHT;
+    public int getHEIGHT() {
+        return height;
     }
 
     /**
