@@ -343,24 +343,26 @@ public class App extends DrawingApp {
 
             double waterlevel = waterLevelSlider.getValue();
 
-
-            if(showHeightCurvesCheckBox.isSelected()) {
-                if (hcRendering != null) {
-                    hcRendering.setViewBbox(getVisibleArea());
-                    hcRendering.setSeaLevel(waterlevel);
-                    hcRendering.drawFloodedAreas(gc,superAffine);
-                    hcRendering.drawCurves(gc,superAffine);
-                }
-            } else {
-                if (mapRenderer != null) {mapRenderer.draw(gc, getVisibleArea(), zoomLevel);}
-                if (hcRendering != null) {
-                    hcRendering.setViewBbox(getVisibleArea());
-                    hcRendering.setSeaLevel(waterlevel);
-                    hcRendering.drawFloodedAreas(gc,superAffine);
-                    hcRendering.drawContours(gc,superAffine);
-                }
-
+            BBox visibleArea = getVisibleArea();
+            if (hcRendering != null){
+                hcRendering.setViewBbox(visibleArea);
+                hcRendering.setSeaLevel(waterlevel);
+                hcRendering.drawFloodedAreas(gc, superAffine);
             }
+
+            if (showHeightCurvesCheckBox.isSelected()) {
+                if (hcRendering != null){
+                    hcRendering.drawCurves(gc, superAffine);
+                }
+            } else{
+                if (mapRenderer != null) {
+                    mapRenderer.draw(gc, visibleArea, zoomLevel);
+                } if (hcRendering != null) {
+                    hcRendering.drawContours(gc, superAffine);
+                }
+            }
+
+
 
             //route drawing
             if (route != null && route.size() > 1) {
