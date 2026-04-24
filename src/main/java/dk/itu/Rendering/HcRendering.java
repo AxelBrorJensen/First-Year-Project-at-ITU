@@ -112,7 +112,7 @@ public class HcRendering {
 
         if(sea.isSubmerged()) fillAsWater(g, sea);
 
-        for (HeightCurve curve : data.getCurves()) {
+        for (HeightCurve curve : viewCurves) {
             if (curve.isSubmerged()) {
                 fillAsWater(g, curve);
             }
