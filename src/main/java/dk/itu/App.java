@@ -347,17 +347,18 @@ public class App extends DrawingApp {
             if (hcRendering != null){
                 hcRendering.setViewBbox(visibleArea);
                 hcRendering.setSeaLevel(waterlevel);
-                hcRendering.drawFloodedAreas(gc, superAffine);
             }
 
             if (showHeightCurvesCheckBox.isSelected()) {
                 if (hcRendering != null){
+                    hcRendering.drawFloodedAreas(gc, superAffine);
                     hcRendering.drawCurves(gc, superAffine);
                 }
             } else{
                 if (mapRenderer != null) {
                     mapRenderer.draw(gc, visibleArea, zoomLevel);
                 } if (hcRendering != null) {
+                    hcRendering.drawFloodedAreas(gc, superAffine);
                     hcRendering.drawContours(gc, superAffine);
                 }
             }
