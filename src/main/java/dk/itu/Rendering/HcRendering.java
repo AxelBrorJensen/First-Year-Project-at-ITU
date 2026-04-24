@@ -254,6 +254,7 @@ public class HcRendering {
             sortedViewCurves.clear();
             sortedViewCurves.addAll(viewCurves);
             sortedViewCurves.sort(Comparator.comparingDouble(HeightCurve::getHeight));
+            sort = false;
         }
         return sortedViewCurves;
     }
