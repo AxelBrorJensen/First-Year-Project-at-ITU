@@ -22,6 +22,11 @@ public class StyleResolver {
     static final Color FARMLAND = new Color(238, 232, 185);
     static final Color RESIDENTIAL_LAND = new Color(225, 225, 225);
 
+    //Buildings
+    static final Color BUILDING = new Color(196, 182, 171);
+    static final Color BUILDING_INDUSTRIAL = new Color(199, 192, 184);
+    static final Color BUILDING_COMMERCIAL = new Color(206, 184, 175);
+
     public static Style getStyle(Map<String, String> tags) {
 
         if (tags == null) {
@@ -206,6 +211,25 @@ public class StyleResolver {
                 default:
                     return new Style(new Color(200, 230, 185), null, true, false, 16000.0);
 
+            }
+        }
+
+        // BUILDING
+        String building = tags.get("building");
+        if (building != null) {
+            switch (building) {
+                case "industrial":
+                case "warehouse":
+                case "factory":
+                case "manufacture":
+                    return new Style(BUILDING_INDUSTRIAL, null, true, false, 12000.0);
+                case "commercial":
+                case "retail":
+                case "supermarket":
+                case "office":
+                    return new Style(BUILDING_COMMERCIAL, null, true, false, 12000.0);
+                default:
+                    return new Style(BUILDING, null, true, false, 12000.0);
             }
         }
 
