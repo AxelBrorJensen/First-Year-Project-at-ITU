@@ -34,7 +34,7 @@ public class RouteBenchmark {
         System.err.println("Warming up JIT...");
         for (int i = 0; i < WARMUP_RUNS; i++) {
             int s = i * (V / WARMUP_RUNS), t = (s + V / 4) % V;
-            new DijkstraSP(graph, s);
+            new DijkstraSP(graph, s, t);
             new AStar(graph, (ArrayList<OsmNode>) nodes, s, t, rn.maxSpeedKmh);
         }
 
@@ -72,7 +72,7 @@ public class RouteBenchmark {
                 double dijkDist = 0;
                 for (int i = 0; i < MEASURED_RUNS; i++) {
                     long start = System.nanoTime();
-                    DijkstraSP sp = new DijkstraSP(graph, s);
+                    DijkstraSP sp = new DijkstraSP(graph, s, t);
                     dijkTimes[i] = System.nanoTime() - start;
                     dijkNodes = sp.expanded;
                     dijkDist  = sp.distTo(t);
