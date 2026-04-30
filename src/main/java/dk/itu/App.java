@@ -433,7 +433,14 @@ public class App extends DrawingApp {
                 gc.draw(path);
             }
 
-// Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
+            if(startNode!=null){
+                drawPin(gc, startNode, Color.CYAN);
+            }
+            if(endNode!=null){
+                drawPin(gc, endNode, Color.green);
+            }
+
+            // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
             gc.setTransform(new java.awt.geom.AffineTransform());
             drawScaleBar(gc);
 
@@ -586,7 +593,9 @@ public class App extends DrawingApp {
 
         if(startNode == null) {
             startNode = nearest;
+            drawAndRender();
             terminal.setText("Start node:" + startNode.getId());
+
         } else if(endNode == null) {
             endNode = nearest;
             terminal.setText("End node:" + endNode.getId());
@@ -701,10 +710,27 @@ public class App extends DrawingApp {
 
         terminal.setText("Loaded: " + currentMap);
     }
-    private double viewWidth(){
-        return imageView.getFitWidth();
-    }
-    private double viewHeight(){
-        return imageView.getFitHeight();
+    private void drawPin(Graphics2D gc, OsmNode node, Color color) {
+        double x = node.getLon() * LON_SCALE;
+        double y = node.getLat();
+
+        double scale = superAffine.getScaleX();
+        double size = 15.0 / scale;
+        double stroke = 3.0 / scale;
+
+        java.awt.geom.Ellipse2D.Double circle =
+                new java.awt.geom.Ellipse2D.Double(
+                        x - size / 2,
+                        y - size / 2,
+                        size,
+                        size
+                );
+
+        gc.setColor(color);
+        gc.fill(circle);
+
+        gc.setColor(Color.BLACK);
+        gc.setStroke(new BasicStroke((float) stroke));
+        gc.draw(circle);
     }
 }
