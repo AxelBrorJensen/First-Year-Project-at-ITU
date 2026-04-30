@@ -36,6 +36,7 @@ import javafx.stage.Stage;
 import java.awt.*;
 
 import java.awt.geom.Path2D;
+import java.awt.geom.Point2D;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -442,14 +443,18 @@ public class App extends DrawingApp {
     }
 
     private void drawScaleBar(Graphics2D gc) {
-        double lat = 56.0;
         double scaleX = superAffine.getScaleX();
 
-        // Meter pr. pixel
-        double metresPerPixel = (111320.0 * Math.cos(Math.toRadians(lat))) / scaleX;
+        // Find latitude at the center of the visible viewport.
+        Point2D centerWorld = superAffine.inverseTransform(getWIDTH() / 2.0, getHEIGHT() / 2.0);
+        double lat = centerWorld.getY();
+        // Defensive clamp in case the affine returns a weird value before init
+        if (Double.isNaN(lat) || lat < -85 || lat > 85) lat = 55.1; // Bornholm fallback
+
+        double metresPerPixel = (111320.0 * Math.cos(Math.toRadians(lat))) / (scaleX * LON_SCALE);
 
         // Finder et rundt tal til bjælken (maks ~100 pixels bred)
-        double[] niceValues = {10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 10000, 20000, 50000};
+        double[] niceValues = {10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 800, 900, 10000, 12000, 13000, 15000, 17000, 20000, 50000};
         double targetMetres = metresPerPixel * 100;
         double scaleMetres = niceValues[0];
         for (double v : niceValues) {
