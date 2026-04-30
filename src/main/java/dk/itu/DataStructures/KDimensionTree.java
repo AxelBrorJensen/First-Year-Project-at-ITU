@@ -8,7 +8,10 @@ public class KDimensionTree<T>{
         root = insertRectangle(root,x,y,value,0);
     }
     private KDNode<T> insertRectangle(KDNode<T> node, double x,double y,T value, int depth){
-        if(node == null)return new KDNode<>(x,y,value);
+        if(node == null){
+            boolean vertical = (depth % 2 == 0);
+            return new KDNode<>(x,y,value,vertical);
+        }
         // Switch between x and y layers
         boolean compareX = (depth % 2 == 0);
         if(compareX){
@@ -66,5 +69,8 @@ public class KDimensionTree<T>{
     // Euclidean distance
     private double distTo(KDNode<T> node,double x,double y){
         return (node.x - x)*(node.x - x) + (node.y - y)*(node.y - y);
+    }
+    public KDNode<T> getRoot() {
+        return root;
     }
 }
