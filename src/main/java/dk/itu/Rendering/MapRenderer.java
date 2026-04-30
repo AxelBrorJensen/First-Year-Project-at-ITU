@@ -32,6 +32,7 @@ public class MapRenderer {
     private final QuadTree beach;
     private final QuadTree landuse;
     private final QuadTree leisure;
+    private final QuadTree buildings;
     private final QuadTree untaggedWays;
     private final QuadTree otherTagged;
     private final BBox worldBounds;
@@ -53,6 +54,7 @@ public class MapRenderer {
         beach = createTree(worldBounds);
         landuse = createTree(worldBounds);
         leisure = createTree(worldBounds);
+        buildings = createTree(worldBounds);
         untaggedWays = createTree(worldBounds);
         otherTagged = createTree(worldBounds);
 
@@ -107,6 +109,12 @@ public class MapRenderer {
                     addWay(waterways,way);
                     classified = true;
                 }
+
+                String buildingTag = tags.get("building");
+                if (buildingTag != null) {
+                    addWay(buildings, way);
+                    classified = true;
+                }
             }
 
             if (!classified && tags != null && !tags.isEmpty()) {
@@ -148,6 +156,10 @@ public class MapRenderer {
         drawWays(g, waterways, area, zoomLevel);
 
         drawWays(g, untaggedWays, area, zoomLevel);
+
+        // Buildings — drawn above land/water, below roads so streets pass over them
+        drawWays(g, buildings, area, zoomLevel);
+
         drawWays(g, roads, area, zoomLevel);
 
     }
