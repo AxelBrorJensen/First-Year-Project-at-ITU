@@ -1,5 +1,6 @@
 package dk.itu;
 
+import dk.itu.DataStructures.KDNode;
 import dk.itu.DataStructures.KDimensionTree;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
@@ -440,6 +441,9 @@ public class App extends DrawingApp {
                 drawPin(gc, endNode, Color.green);
             }
 
+
+            drawKDTree(gc,nodeTree.getRoot(), visibleArea.minLon, visibleArea.minLat, visibleArea.maxLon, visibleArea.maxLat);
+
             // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
             gc.setTransform(new java.awt.geom.AffineTransform());
             drawScaleBar(gc);
@@ -710,6 +714,7 @@ public class App extends DrawingApp {
 
         terminal.setText("Loaded: " + currentMap);
     }
+
     private void drawPin(Graphics2D gc, OsmNode node, Color color) {
         double x = node.getLon() * LON_SCALE;
         double y = node.getLat();
@@ -732,5 +737,34 @@ public class App extends DrawingApp {
         gc.setColor(Color.BLACK);
         gc.setStroke(new BasicStroke((float) stroke));
         gc.draw(circle);
+    }
+
+    // TODO: KDTree is probably not balanced therefore this looks weird. Needs benchmarking to prove, and a fix for it.
+    private void drawKDTree(Graphics2D gc, KDNode node,double minX, double minY, double maxX, double maxY){
+        if(node == null) return;
+        double x = node.getX();
+        double y = node.getY();
+
+        gc.setStroke(new BasicStroke(0.01f / (float) superAffine.getScaleX()));
+        // Draws either vertical or horizontal
+        if(node.isVertical()){
+            // Draw vertical line
+            gc.setColor(new Color(0,0,150,40));
+            gc.draw(new java.awt.geom.Line2D.Double(x*LON_SCALE, minY, x*LON_SCALE, maxY));
+
+            // recursion on both sides.
+            drawKDTree(gc,node.getLeft(),minX,minY,x,maxY);
+
+            drawKDTree(gc,node.getRight(),x,minY,maxX,maxY);
+        } else{
+            // Drawn horizontal line
+            gc.setColor(new Color(150,0,0,40));
+            gc.draw(new java.awt.geom.Line2D.Double(minX*LON_SCALE, y, maxX*LON_SCALE, y));
+
+            drawKDTree(gc,node.getLeft(),minX,minY,maxX,y);
+
+            drawKDTree(gc,node.getRight(),minX,y,maxX,maxY);
+
+        }
     }
 }
