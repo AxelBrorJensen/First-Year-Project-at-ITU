@@ -1,5 +1,7 @@
 package dk.itu.KDTree;
 
+import dk.itu.DataStructures.BalancedKDTree;
+import dk.itu.DataStructures.KDNode;
 import dk.itu.DataStructures.KDTree;
 import dk.itu.models.HeightCurve.Coordinate;
 import org.junit.jupiter.api.Test;
@@ -65,6 +67,18 @@ public class KDTreeTest {
         for(int i = 0; i < 100; i++){
             kdTree.insert(i,i,i);
         }
+        int depth = kdTree.getDepth();
+        // Checks if the depth is less than 50. If it is that means that the KDTree is unbalanced.
+        assertTrue(depth > 50);
+    }
+    @Test
+    public void badInsertionTestBalanced(){
+        BalancedKDTree<Integer> kdTree = new BalancedKDTree<>();
+        List<KDNode<Integer>> list = new ArrayList<>();
+        for(int i = 0; i < 100; i++){
+            list.add(new KDNode<Integer>(i,i,i,true));
+        }
+        kdTree.buildBalanced(list,0);
         int depth = kdTree.getDepth();
         // Checks if the depth is less than 50. If it is that means that the KDTree is unbalanced.
         assertTrue(depth < 50);

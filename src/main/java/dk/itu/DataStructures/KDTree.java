@@ -5,9 +5,10 @@ public class KDTree<T>{
 
     //Insert Point
     public void insert(double x,double y,T value){
-        root = insertRectangle(root,x,y,value,0);
+        root = insertRecursive(root,x,y,value,0);
     }
-    private KDNode<T> insertRectangle(KDNode<T> node, double x,double y,T value, int depth){
+
+    private KDNode<T> insertRecursive(KDNode<T> node, double x, double y, T value, int depth){
         if(node == null){
             boolean vertical = (depth % 2 == 0);
             return new KDNode<>(x,y,value,vertical);
@@ -16,15 +17,15 @@ public class KDTree<T>{
         boolean compareX = (depth % 2 == 0);
         if(compareX){
             if(x<node.x){
-                node.left = insertRectangle(node.left,x,y,value,depth+1);
+                node.left = insertRecursive(node.left,x,y,value,depth+1);
             } else {
-                node.right = insertRectangle(node.right, x, y, value, depth + 1);
+                node.right = insertRecursive(node.right, x, y, value, depth + 1);
             }
         } else {
             if(y<node.y){
-                node.left = insertRectangle(node.left,x,y,value,depth+1);
+                node.left = insertRecursive(node.left,x,y,value,depth+1);
             } else {
-                node.right = insertRectangle(node.right, x, y, value, depth + 1);
+                node.right = insertRecursive(node.right, x, y, value, depth + 1);
             }
         }
         return node;
