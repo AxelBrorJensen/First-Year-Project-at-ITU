@@ -1,4 +1,4 @@
-package dk.itu.Rendering;
+package dk.itu.DataStructures;
 
 import dk.itu.models.HeightCurve.BBox;
 import dk.itu.models.HeightCurve.HasBBox;
