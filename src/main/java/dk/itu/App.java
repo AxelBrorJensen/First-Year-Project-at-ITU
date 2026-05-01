@@ -2,7 +2,6 @@ package dk.itu;
 
 import dk.itu.DataStructures.BalancedKDTree;
 import dk.itu.DataStructures.KDNode;
-import dk.itu.DataStructures.KDTree;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
 import dk.itu.io.BinaryMapLoader;
@@ -57,20 +56,22 @@ public class App extends DrawingApp {
 
     private BorderPane mouseEventComponent;
 
-    private CheckBox showHeightCurvesCheckBox;
     private Slider waterLevelSlider;
     private Label hoverLabel;
-    private CheckBox showhoverLabel;
-    private CheckBox showLatLon;
+
+    private CheckMenuItem showhover;
+    private CheckMenuItem showLonLat;
+    private CheckMenuItem showHc;
+    private CheckMenuItem showKDTree;
+
+
 
     private String currentMap = "bornholm";
 
     private ToggleButton routeModeToggleButton;
-    private Button clearRouteToggleButton;
     private boolean routeMode = false;
     private OsmNode startNode;
     private OsmNode endNode;
-    private List<OsmWay> roads;
 
     private TextArea terminal;
 
@@ -104,18 +105,35 @@ public class App extends DrawingApp {
 
         mouseEventComponent.setOnMouseMoved(event -> {
             handleMouseMove(event);
-            if(showhoverLabel.isSelected()) {
+            if(showhover.isSelected()) {
                 hoverLabel.setVisible(true);
                 handleMouseHoverLabel(event, hoverLabel);
             }
         });
 
-        //Checkbox
-        showHeightCurvesCheckBox = new CheckBox("Show Height Curves");
-        showHeightCurvesCheckBox.setSelected(false);
-        showHeightCurvesCheckBox.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: lightgreen");
-        showHeightCurvesCheckBox.setOnAction(e -> drawAndRender());
+        MenuButton settingsMenu = new MenuButton("Settings");
 
+        // Show hover label check
+        showhover = new CheckMenuItem("Show hoverlabel");
+        showhover.setOnAction(e -> {
+            if (!showhover.isSelected()) {
+                hoverLabel.setVisible(false);
+            }
+        });
+
+        // show lon lat check
+        showLonLat = new CheckMenuItem("Show Lon Lat");
+
+        // HC check
+        showHc = new CheckMenuItem("Show HeightCurve map");
+        showHc.setOnAction(event -> drawAndRender());
+
+        // Show the KDTree
+        showKDTree = new CheckMenuItem("Show KDTree");
+        showKDTree.setOnAction(event -> drawAndRender());
+
+        // Add items to menu
+        settingsMenu.getItems().addAll(showhover, showLonLat, showHc, showKDTree);
 
         //Slider
         waterLevelSlider = new Slider();
@@ -140,21 +158,6 @@ public class App extends DrawingApp {
 
                     recomputeRoad();
                 });
-
-        //HcData checkbox
-        showLatLon = new CheckBox("Show Lat Lon");
-        showLatLon.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: bisque;");
-        showLatLon.setSelected(false);
-
-        //HoverLevel Checkbox
-        showhoverLabel = new CheckBox("Show Hover Label");
-        showhoverLabel.setSelected(false);
-        showhoverLabel.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: lightgray;");
-        showhoverLabel.setOnAction(e -> {
-            if (!showhoverLabel.isSelected()) {
-                hoverLabel.setVisible(false);
-            }
-        });
 
         //Hoverlabel
         hoverLabel = new Label();
@@ -205,7 +208,7 @@ public class App extends DrawingApp {
         zoomOutButton.setOnAction(e -> zoomAtCenter(1 / 1.3));
 
         //ClearRouteToggle
-        clearRouteToggleButton = new Button("Clear Route");
+        Button clearRouteToggleButton = new Button("Clear Route");
         clearRouteToggleButton.setText("Clear");
         clearRouteToggleButton.setStyle("""
         -fx-background-color: lightblue;
@@ -216,6 +219,8 @@ public class App extends DrawingApp {
             startNode = null;
             endNode = null;
             route = null;
+            routeModeToggleButton.setSelected(false);
+            routeMode = false;
             terminal.setText("Cleared Route");
             drawAndRender();
         });
@@ -241,7 +246,7 @@ public class App extends DrawingApp {
         });
 
         //Topbar
-        HBox topbar = new HBox(showhoverLabel,showLatLon,showHeightCurvesCheckBox,
+        HBox topbar = new HBox(settingsMenu,
                 new Label("Water Level"),waterLevelSlider, routeModeToggleButton,
                 clearRouteToggleButton,terminal, mapSelector);
         topbar.setSpacing(15);
@@ -363,7 +368,7 @@ public class App extends DrawingApp {
                 hcRendering.setSeaLevel(waterlevel);
             }
 
-            if (showHeightCurvesCheckBox.isSelected()) {
+            if (showHc.isSelected()) {
                 if (hcRendering != null){
                     hcRendering.drawFloodedAreas(gc, superAffine);
                     hcRendering.drawCurves(gc, superAffine);
@@ -403,10 +408,11 @@ public class App extends DrawingApp {
             }
 
 
-            // Primitiv visning af KDTree skal nok lave en checkbox.
-            drawKDTree(gc,nodeTree.getRoot(),
-                    visibleArea.minLon, visibleArea.minLat,
-                    visibleArea.maxLon, visibleArea.maxLat);
+            if(showKDTree.isSelected()) {
+                drawKDTree(gc,nodeTree.getRoot(),
+                        visibleArea.minLon, visibleArea.minLat,
+                        visibleArea.maxLon, visibleArea.maxLat);
+            }
 
             // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
             gc.setTransform(new java.awt.geom.AffineTransform());
@@ -521,7 +527,7 @@ public class App extends DrawingApp {
         double lon = mouseX;
         double lat = mouseY;
 
-        if(showLatLon.isSelected()) {
+        if(showLonLat.isSelected()) {
             hoverLabel.setText(String.format("Lat: %.5f\nLon: %.5f", lat, lon));
         }
         else {
@@ -705,8 +711,7 @@ public class App extends DrawingApp {
         gc.draw(circle);
     }
 
-    // TODO: KDTree is probably not balanced therefore this looks weird. Needs benchmarking to prove, and a fix for it.
-    private void drawKDTree(Graphics2D gc, KDNode node,double minX, double minY, double maxX, double maxY){
+    private void drawKDTree(Graphics2D gc, KDNode<OsmNode> node,double minX, double minY, double maxX, double maxY){
         if(node == null) return;
         double x = node.getX();
         double y = node.getY();
