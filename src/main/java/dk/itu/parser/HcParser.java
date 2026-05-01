@@ -81,7 +81,10 @@ public class HcParser extends FileParser {
                         // nd ref
                         if(inner.startsWith("<nd")) {
                             long nodeId = getAttributeLong(inner, "ref");
-                            OsmNode node = osmNodeMap.get(nodeId);
+                            OsmNode node = null;
+                            if(osmNodeMap != null){
+                                node = osmNodeMap.get(nodeId);
+                            }
                             nodes.add(node);
                         }
                     }
