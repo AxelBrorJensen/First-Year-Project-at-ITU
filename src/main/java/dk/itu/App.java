@@ -1,5 +1,6 @@
 package dk.itu;
 
+import dk.itu.DataStructures.BalancedKDTree;
 import dk.itu.DataStructures.KDNode;
 import dk.itu.DataStructures.KDTree;
 import dk.itu.Rendering.HcRendering;
@@ -36,6 +37,7 @@ import java.awt.geom.Point2D;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 public class App extends DrawingApp {
@@ -72,7 +74,7 @@ public class App extends DrawingApp {
 
     private TextArea terminal;
 
-    private KDTree<OsmNode> nodeTree;
+    private BalancedKDTree<OsmNode> nodeTree;
 
     private volatile boolean dirty = false;
 
@@ -401,7 +403,10 @@ public class App extends DrawingApp {
             }
 
 
-            //drawKDTree(gc,nodeTree.getRoot(), visibleArea.minLon, visibleArea.minLat, visibleArea.maxLon, visibleArea.maxLat);
+            // Primitiv visning af KDTree skal nok lave en checkbox.
+            drawKDTree(gc,nodeTree.getRoot(),
+                    visibleArea.minLon, visibleArea.minLat,
+                    visibleArea.maxLon, visibleArea.maxLat);
 
             // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
             gc.setTransform(new java.awt.geom.AffineTransform());
@@ -651,15 +656,17 @@ public class App extends DrawingApp {
 
     private void buildNodeTree(){
         //add KDTree for points in route
-        nodeTree = new KDTree<>();
+        List<KDNode<OsmNode>> nodes = new ArrayList<>();
 
         for(OsmWay road : result.getRoads()){
             for(OsmNode node : road.getNodes()){
                 if(!node.submerged){
-                    nodeTree.insert(node.getLon(),node.getLat(),node);
+                    nodes.add(new KDNode<>(node.getLon(), node.getLat(),node,true));
                 }
             }
         }
+        nodeTree = new BalancedKDTree<>();
+        nodeTree.setRoot(nodeTree.buildBalanced(nodes,0));
     }
     private void reloadMap(){
         startNode = null;
@@ -708,7 +715,8 @@ public class App extends DrawingApp {
         // Draws either vertical or horizontal
         if(node.isVertical()){
             // Draw vertical line
-            gc.setColor(new Color(0,0,150,40));
+            //gc.setColor(new Color(0,0,150,40));
+            gc.setColor(Color.RED);
             gc.draw(new java.awt.geom.Line2D.Double(x*LON_SCALE, minY, x*LON_SCALE, maxY));
 
             // recursion on both sides.
@@ -717,7 +725,8 @@ public class App extends DrawingApp {
             drawKDTree(gc,node.getRight(),x,minY,maxX,maxY);
         } else{
             // Drawn horizontal line
-            gc.setColor(new Color(150,0,0,40));
+            //gc.setColor(new Color(150,0,0,40));
+            gc.setColor(Color.BLUE);
             gc.draw(new java.awt.geom.Line2D.Double(minX*LON_SCALE, y, maxX*LON_SCALE, y));
 
             drawKDTree(gc,node.getLeft(),minX,minY,maxX,y);

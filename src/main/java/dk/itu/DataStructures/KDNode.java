@@ -5,7 +5,7 @@ public class KDNode<T>{
     boolean vertical;
     T value;
     KDNode<T> left,right;
-    KDNode(double x, double y, T value,boolean vertical){
+    public KDNode(double x, double y, T value, boolean vertical){
         this.x = x;
         this.y = y;
         this.value = value;
