@@ -1,5 +1,7 @@
 package dk.itu.Rendering;
 
+import dk.itu.DataStructures.Style;
+
 import java.awt.Color;
 import java.util.Map;
 

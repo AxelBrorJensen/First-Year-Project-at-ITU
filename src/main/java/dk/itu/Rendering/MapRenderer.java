@@ -1,5 +1,8 @@
 package dk.itu.Rendering;
 
+import dk.itu.DataStructures.QuadTree;
+import dk.itu.DataStructures.RenderItem;
+import dk.itu.DataStructures.Style;
 import dk.itu.models.HeightCurve.BBox;
 import dk.itu.models.HeightCurve.Coordinate;
 import dk.itu.models.OsmModels.Member;

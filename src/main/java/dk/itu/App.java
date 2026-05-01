@@ -1,7 +1,7 @@
 package dk.itu;
 
 import dk.itu.DataStructures.KDNode;
-import dk.itu.DataStructures.KDimensionTree;
+import dk.itu.DataStructures.KDTree;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
 import dk.itu.io.BinaryMapLoader;
@@ -17,8 +17,6 @@ import dk.itu.models.Pathfinding.EdgeWeightedDigraph;
 import dk.itu.models.Pathfinding.OsmGraphBuilder;
 import dk.itu.models.Pathfinding.RoadNetwork;
 import dk.itu.models.Pathfinding.Routefinder;
-import dk.itu.parser.HcParser;
-import dk.itu.parser.OsmParser;
 import dk.itu.parser.ParserResult;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -74,7 +72,7 @@ public class App extends DrawingApp {
 
     private TextArea terminal;
 
-    private KDimensionTree<OsmNode> nodeTree;
+    private KDTree<OsmNode> nodeTree;
 
     private volatile boolean dirty = false;
 
@@ -403,7 +401,7 @@ public class App extends DrawingApp {
             }
 
 
-            drawKDTree(gc,nodeTree.getRoot(), visibleArea.minLon, visibleArea.minLat, visibleArea.maxLon, visibleArea.maxLat);
+            //drawKDTree(gc,nodeTree.getRoot(), visibleArea.minLon, visibleArea.minLat, visibleArea.maxLon, visibleArea.maxLat);
 
             // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
             gc.setTransform(new java.awt.geom.AffineTransform());
@@ -653,7 +651,7 @@ public class App extends DrawingApp {
 
     private void buildNodeTree(){
         //add KDTree for points in route
-        nodeTree = new KDimensionTree<>();
+        nodeTree = new KDTree<>();
 
         for(OsmWay road : result.getRoads()){
             for(OsmNode node : road.getNodes()){
