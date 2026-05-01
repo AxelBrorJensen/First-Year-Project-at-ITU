@@ -25,7 +25,7 @@ public class GetCurveOnCoordTest {
         assertEquals(5.0,c.getHeight());
     }
 
-    //
+    // Bad case test is when the heightcurve is a ditch.
     @Test
     public void badCaseTest(){
         HcParser hcParser = new HcParser("BadCaseTestHeightCurve.hc",null);
