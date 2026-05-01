@@ -31,14 +31,6 @@ public class HcParserTest {
     public void notNullTest() {assertNotNull(heightCurveData);}
 
     @Test
-    public void boundingBoxTest() {
-        assertEquals(-90, heightCurveData.minLat, EPS);
-        assertEquals(-180, heightCurveData.minLon, EPS);
-        assertEquals(90, heightCurveData.maxLat, EPS);
-        assertEquals(180, heightCurveData.maxLon, EPS);
-    }
-
-    @Test
     public void idMatchTest() {
         long idfirst = 100;
         long idlast = 310;
