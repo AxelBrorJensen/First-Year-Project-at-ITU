@@ -12,8 +12,11 @@ import java.util.*;
 public class HcParser extends FileParser {
     private final String fileName;
     private final HashMap<Long,OsmNode> osmNodeMap;
+    private List<OsmNode> roadNodes;
 
     public HcParser(String fileName,HashMap<Long,OsmNode> osmNodeMap){ this.fileName = fileName;this.osmNodeMap = osmNodeMap;}
+    public void setRoadNodes(List<OsmNode> list){roadNodes = list;}
+
     public HeightCurveData parse(){
         HeightCurveData hcd = null;
         try{
@@ -86,6 +89,7 @@ public class HcParser extends FileParser {
                                 node = osmNodeMap.get(nodeId);
                             }
                             nodes.add(node);
+                            roadNodes.remove(node);
                         }
                     }
 
@@ -147,6 +151,11 @@ public class HcParser extends FileParser {
                 }
                 // If curve doesn't have any possible parent, then sea is its parent
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
+            }
+            // Sea gets unaccounted node references
+            sea.setNodeReferences(roadNodes);
+            for(OsmNode node : roadNodes){
+                System.out.println("nd id: " +node.getId());
             }
             //make boundingBoxCurve the root and with sea as child
             hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves,boundingBoxCurve);

@@ -53,4 +53,11 @@ public class ParserResult {
         }
         return roads;
     }
+    public List<OsmNode> getRoadNodes(){
+        List<OsmNode> roadNodes = new ArrayList<>();
+        for(OsmWay way : getRoads()){
+            roadNodes.addAll(way.getNodes());
+        }
+        return roadNodes;
+    }
 }
