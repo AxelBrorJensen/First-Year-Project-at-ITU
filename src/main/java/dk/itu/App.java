@@ -19,6 +19,8 @@ import dk.itu.models.Pathfinding.RoadNetwork;
 import dk.itu.models.Pathfinding.Routefinder;
 import dk.itu.parser.ParserResult;
 import javafx.animation.AnimationTimer;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
@@ -82,7 +84,7 @@ public class App extends DrawingApp {
     @Override
     public void start(Stage stage) {
         stage.setTitle("Map");
-        stage.setResizable(false);
+        stage.setResizable(true);
 
         BorderPane root = new BorderPane();
 
@@ -257,25 +259,61 @@ public class App extends DrawingApp {
 
         // Map image + mouse
         StackPane mapPane = new StackPane(this.imageView,mouseEventComponent);
+        // Tillad mapPane at shrinke så vinduet kan gøres mindre end 1280x720
+        mapPane.setMinSize(0, 0);
+
+        this.imageView.setPreserveRatio(true);
 
         Pane overlay = new Pane(hoverLabel);
         overlay.setPickOnBounds(false);
+        // hoverLabel bruger absolut positionering via mouse events
+        overlay.setPrefSize(0, 0);
+        overlay.setMinSize(0, 0);
 
         VBox zoomControls = new VBox(zoomInButton, zoomOutButton);
         zoomControls.setSpacing(2);
-        zoomControls.setLayoutX(getWIDTH() - 55);
-        zoomControls.setLayoutY(getHEIGHT() - 200);
+        // Max-size = pref size (default for VBox) så StackPane ikke strækker
+        // boksen ud over hele vinduet — ellers virker alignment ikke.
+        zoomControls.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE,
+                                javafx.scene.layout.Region.USE_PREF_SIZE);
 
-        overlay.getChildren().add(zoomControls);
-
-        root.setCenter(new StackPane(mapPane, overlay));
+        // Læg zoomControls direkte ind i den ydre StackPane og brug
+        // TOP_RIGHT alignment med en lille margin, så knapperne altid
+        // sidder oppe i højre hjørne
+        StackPane centerStack = new StackPane(mapPane, overlay, zoomControls);
+        centerStack.setMinSize(0, 0);
+        StackPane.setAlignment(zoomControls, Pos.TOP_RIGHT);
+        StackPane.setMargin(zoomControls, new Insets(20, 20, 0, 0));
+        root.setCenter(centerStack);
 
         stage.setScene(new Scene(root,getWIDTH(),getHEIGHT()));
 
         stage.show();
 
+        syncCanvasToMapPane(mapPane);
+
+        // Lyt til resize af mapPane og opdater buffer + re-rendre kortet.
+        mapPane.widthProperty().addListener((obs, oldVal, newVal) -> {
+            syncCanvasToMapPane(mapPane);
+            drawAndRender();
+        });
+        mapPane.heightProperty().addListener((obs, oldVal, newVal) -> {
+            syncCanvasToMapPane(mapPane);
+            drawAndRender();
+        });
+
         loadMap();
         drawAndRender();
+    }
+
+    /**
+     * Genskab PixelBuffer/BufferedImage så de matcher mapPane's aktuelle
+     * størrelse. Kaldes ved start og ved hver window resize.
+     */
+    private void syncCanvasToMapPane(StackPane mapPane) {
+        int w = (int) Math.max(1, mapPane.getWidth());
+        int h = (int) Math.max(1, mapPane.getHeight());
+        resizeCanvas(w, h);
     }
 
     private void loadMap() {
@@ -605,6 +643,8 @@ public class App extends DrawingApp {
 
         Routefinder routefinder = new Routefinder(rn);
         route = routefinder.findRoute(startNode.getId(), endNode.getId());
+        System.out.println("Start id: " + startNode.getId());
+        System.out.println("End id: " + endNode.getId());
         if(route == null || route.isEmpty()){
             terminal.setText("No route found");
         } else {
