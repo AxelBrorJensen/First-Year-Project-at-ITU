@@ -149,12 +149,17 @@ public class MapRenderer {
 
         drawWays(g, untaggedWays, area, zoomLevel);
         drawWays(g, roads, area, zoomLevel);
-
     }
+
 
     private QuadTree createTree(BBox bounds) {
         return new QuadTree(bounds);
     }
+
+    public void drawQuadTreeDebug(Graphics2D g) {
+        roads.drawBounds(g);
+    }
+
 
     // Ways that should be force-rendered as ferry routes even though
     // their OSM tags say otherwise (e.g. historic/disused routes we want to keep visible)
