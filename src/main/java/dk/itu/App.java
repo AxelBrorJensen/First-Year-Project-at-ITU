@@ -668,6 +668,7 @@ public class App extends DrawingApp {
         return new BBox(minLat, maxLat, minLon, maxLon);
     }
 
+
     private void buildNodeTree(){
         //add KDTree for points in route
         nodeTree = new KDimensionTree<>();
