@@ -102,11 +102,7 @@ public class BinaryMapWriter {
         out.writeDouble(heightCurveData.getMaxLat()); // step 3
         out.writeDouble(heightCurveData.getMaxLon()); // step 4
 
-        boolean hasBbox = heightCurveData.boundingBoxCurve != null;
-        out.writeBoolean(hasBbox);
-        if (hasBbox){
-            writeHeightCurve(out, heightCurveData.boundingBoxCurve); //step 5
-        }
+        // Step 5 removed
 
         writeHeightCurve(out, heightCurveData.getSea()); // step 6
 

@@ -21,14 +21,13 @@ public class HeightCurveData {
 
     public HeightCurve boundingBoxCurve;
 
-    public HeightCurveData(double minLat, double minLon, double maxLat, double maxLon, HeightCurve sea, List<HeightCurve> curves,HeightCurve boundingBoxCurve) {
+    public HeightCurveData(double minLat, double minLon, double maxLat, double maxLon, HeightCurve sea, List<HeightCurve> curves) {
         this.minLat = minLat;
         this.minLon = minLon;
         this.maxLat = maxLat;
         this.maxLon = maxLon;
         this.sea = sea;
         this.curves = List.copyOf(curves);
-        this.boundingBoxCurve = boundingBoxCurve;
     }
 
     public HeightCurve getSea() {

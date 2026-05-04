@@ -117,9 +117,7 @@ public class HeightCurve implements HasBBox {
         return this.filledPath;
     }
 
-    public void setNodeReferences(List<OsmNode> nodeReferences) {
-        this.nodeReferences = nodeReferences;
-    }
+
 
     @Override
     public BBox getBBox(){
