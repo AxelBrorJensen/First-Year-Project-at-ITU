@@ -132,5 +132,6 @@ public class BinaryMapWriter {
         for (OsmNode nodeReference : nodeReferences) {
             out.writeLong(nodeReference.getId());
         }
+
     }
 }

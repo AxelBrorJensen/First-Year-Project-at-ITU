@@ -1,0 +1,9 @@
+size;type;time_ns
+1000;unbalanced;4023333
+1000;balanced;2262167
+5000;unbalanced;73667375
+5000;balanced;1444250
+10000;unbalanced;299607916
+10000;balanced;593291
+20000;unbalanced;1162276584
+20000;balanced;752416
