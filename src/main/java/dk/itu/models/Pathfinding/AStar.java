@@ -62,7 +62,6 @@ public class AStar {
             if (v == target) break; //early break if optimal path is found
 
             if (s.dist > distTo[v]) continue;
-
             expanded++;
 
             for (DirectedEdge e : g.adj(v)){
@@ -100,9 +99,10 @@ public class AStar {
     }
 
     private double heuristic(int v, int target){
+        double degreelat = 111320.0;
         OsmNode a = nodes.get(v);
-        double dlat = (a.getLat() - targetLat) * 111320.0;
-        double dlon = (a.getLon() - targetLon) * 111320.0 * cosLat;
+        double dlat = (a.getLat() - targetLat) * degreelat;
+        double dlon = (a.getLon() - targetLon) * degreelat * cosLat;
         return Math.sqrt(dlat * dlat + dlon * dlon) / maxSpeedKmh;
     }
 

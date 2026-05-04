@@ -30,8 +30,8 @@ public class BinaryMapLoader implements MapDataLoader {
     @Override
     public LoadedMapData load() {
         try (DataInputStream in = new DataInputStream(
-                new BufferedInputStream(new FileInputStream(filepath)))) {
-
+                //BufferedInputStream bruger nu en størrer buffer (1MB)  frem for standarden (8KB)
+                new BufferedInputStream(new FileInputStream(filepath), 1024 * 1024))) {
             readHeader(in);
 
             List<Double> boundingBox = readBoundingBox(in);
@@ -87,7 +87,8 @@ public class BinaryMapLoader implements MapDataLoader {
     //Læser nodes og gemmer dem i et map med id som nøgle
     private HashMap<Long, OsmNode> readNodes(DataInputStream in) throws IOException {
         int size = in.readInt();
-        HashMap<Long, OsmNode> osmNodeMap = new HashMap<>();
+        //0.75 er hashmaps kapacitets loadfaktor, altså at den resizer når den er på 75%
+        HashMap<Long, OsmNode> osmNodeMap = new HashMap<>((int) (size / 0.75f) + 1);
 
         for (int i = 0; i < size; i++) {
             long id = in.readLong();
@@ -110,7 +111,8 @@ public class BinaryMapLoader implements MapDataLoader {
             long wayId = in.readLong();
 
             int nodeCount = in.readInt();
-            List<OsmNode> nodes = new ArrayList<>();
+            //Den laver listen så den har intern plads til nodecount (strørrelsen), så den ikke behøver resiszing
+            List<OsmNode> nodes = new ArrayList<>(nodeCount);
             for (int j = 0; j < nodeCount; j++) {
                 long nodeId = in.readLong();
                 nodes.add(osmNodeMap.get(nodeId));

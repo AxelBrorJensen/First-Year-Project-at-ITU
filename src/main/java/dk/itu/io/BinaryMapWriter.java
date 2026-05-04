@@ -19,7 +19,8 @@ public class BinaryMapWriter {
 
     public void write(String filepath, LoadedMapData data) throws IOException {
         try (DataOutputStream out = new DataOutputStream(
-                new BufferedOutputStream(new FileOutputStream(filepath)))) {
+                //BufferedInputStream bruger nu en størrer buffer (1024*1024 bytes = 1MB)  frem for standarden (8KB)
+                new BufferedOutputStream(new FileOutputStream(filepath), 1024 * 1024))) {
 
             writeHeader(out);
             writeBoundingBox(out, data.getBoundingBox());

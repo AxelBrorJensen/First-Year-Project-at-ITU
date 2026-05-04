@@ -19,10 +19,6 @@ import dk.itu.models.Pathfinding.Routefinder;
 import dk.itu.parser.HcParser;
 import dk.itu.parser.OsmParser;
 import dk.itu.parser.ParserResult;
-
-import javafx.animation.AnimationTimer;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
@@ -77,7 +73,6 @@ public class App extends DrawingApp {
 
     private KDimensionTree<OsmNode> nodeTree;
 
-    private volatile boolean dirty = false;
 
     @Override
     public void start(Stage stage) {
@@ -92,16 +87,6 @@ public class App extends DrawingApp {
         enableNormalMouseHandlers();
 
         mouseEventComponent.setOnScroll(this::handleScroll);
-
-        new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-                if (dirty) {
-                    drawAndRender();
-                    dirty = false;
-                }
-            }
-        }.start();
 
         mouseEventComponent.setOnMouseMoved(event -> {
             handleMouseMove(event);
@@ -253,61 +238,25 @@ public class App extends DrawingApp {
 
         // Map image + mouse
         StackPane mapPane = new StackPane(this.imageView,mouseEventComponent);
-        // Tillad mapPane at shrinke så vinduet kan gøres mindre end 1280x720
-        mapPane.setMinSize(0, 0);
-
-        this.imageView.setPreserveRatio(true);
 
         Pane overlay = new Pane(hoverLabel);
         overlay.setPickOnBounds(false);
-        // hoverLabel bruger absolut positionering via mouse events
-        overlay.setPrefSize(0, 0);
-        overlay.setMinSize(0, 0);
 
         VBox zoomControls = new VBox(zoomInButton, zoomOutButton);
         zoomControls.setSpacing(2);
-        // Max-size = pref size (default for VBox) så StackPane ikke strækker
-        // boksen ud over hele vinduet — ellers virker alignment ikke.
-        zoomControls.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE,
-                                javafx.scene.layout.Region.USE_PREF_SIZE);
+        zoomControls.setLayoutX(getWIDTH() - 55);
+        zoomControls.setLayoutY(getHEIGHT() - 200);
 
-        // Læg zoomControls direkte ind i den ydre StackPane og brug
-        // TOP_RIGHT alignment med en lille margin, så knapperne altid
-        // sidder oppe i højre hjørne
-        StackPane centerStack = new StackPane(mapPane, overlay, zoomControls);
-        centerStack.setMinSize(0, 0);
-        StackPane.setAlignment(zoomControls, Pos.TOP_RIGHT);
-        StackPane.setMargin(zoomControls, new Insets(20, 20, 0, 0));
-        root.setCenter(centerStack);
+        overlay.getChildren().add(zoomControls);
+
+        root.setCenter(new StackPane(mapPane, overlay));
 
         stage.setScene(new Scene(root,getWIDTH(),getHEIGHT()));
 
         stage.show();
 
-        syncCanvasToMapPane(mapPane);
-
-        // Lyt til resize af mapPane og opdater buffer + re-rendre kortet.
-        mapPane.widthProperty().addListener((obs, oldVal, newVal) -> {
-            syncCanvasToMapPane(mapPane);
-            drawAndRender();
-        });
-        mapPane.heightProperty().addListener((obs, oldVal, newVal) -> {
-            syncCanvasToMapPane(mapPane);
-            drawAndRender();
-        });
-
         loadMap();
         drawAndRender();
-    }
-
-    /**
-     * Genskab PixelBuffer/BufferedImage så de matcher mapPane's aktuelle
-     * størrelse. Kaldes ved start og ved hver window resize.
-     */
-    private void syncCanvasToMapPane(StackPane mapPane) {
-        int w = (int) Math.max(1, mapPane.getWidth());
-        int h = (int) Math.max(1, mapPane.getHeight());
-        resizeCanvas(w, h);
     }
 
     private void loadMap() {
@@ -394,27 +343,24 @@ public class App extends DrawingApp {
 
             double waterlevel = waterLevelSlider.getValue();
 
-            BBox visibleArea = getVisibleArea();
-            if (hcRendering != null){
-                hcRendering.setViewBbox(visibleArea);
-                hcRendering.setSeaLevel(waterlevel);
-            }
 
-            if (showHeightCurvesCheckBox.isSelected()) {
-                if (hcRendering != null){
-                    hcRendering.drawFloodedAreas(gc, superAffine);
-                    hcRendering.drawCurves(gc, superAffine);
+            if(showHeightCurvesCheckBox.isSelected()) {
+                if (hcRendering != null) {
+                    hcRendering.setViewBbox(getVisibleArea());
+                    hcRendering.setSeaLevel(waterlevel);
+                    hcRendering.drawFloodedAreas(gc,superAffine);
+                    hcRendering.drawCurves(gc,superAffine);
                 }
-            } else{
-                if (mapRenderer != null) {
-                    mapRenderer.draw(gc, visibleArea, zoomLevel);
-                } if (hcRendering != null) {
-                    hcRendering.drawFloodedAreas(gc, superAffine);
-                    hcRendering.drawContours(gc, superAffine);
+            } else {
+                if (mapRenderer != null) {mapRenderer.draw(gc, getVisibleArea(), zoomLevel);}
+                if (hcRendering != null) {
+                    hcRendering.setViewBbox(getVisibleArea());
+                    hcRendering.setSeaLevel(waterlevel);
+                    hcRendering.drawFloodedAreas(gc,superAffine);
+                    hcRendering.drawContours(gc,superAffine);
                 }
+
             }
-
-
 
             //route drawing
             if (route != null && route.size() > 1) {
@@ -430,9 +376,10 @@ public class App extends DrawingApp {
                 gc.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 gc.setColor(new Color(0, 100, 255));
                 gc.draw(path);
+
             }
 
-// Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
+            // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
             gc.setTransform(new java.awt.geom.AffineTransform());
             drawScaleBar(gc);
 
@@ -497,7 +444,8 @@ public class App extends DrawingApp {
         double dy = event.getY() - this.screenY;
         superAffine.prependTranslation(dx, dy);
         handleMousePressed(event);
-        dirty = true;
+
+        drawAndRender();
     }
 
     private void handleScroll(ScrollEvent event) {
@@ -508,7 +456,7 @@ public class App extends DrawingApp {
             .prependTranslation(-event.getX(), -event.getY())
             .prependScale(zoom, zoom)
             .prependTranslation(event.getX(), event.getY());
-        dirty = true; 
+        drawAndRender();
     }
 
     private void zoomAtCenter(double factor) {
@@ -640,7 +588,7 @@ public class App extends DrawingApp {
 
     private BBox getVisibleArea() {
 
-        double left = getWIDTH() * 0.25;
+        /*double left = getWIDTH() * 0.25;
         double right = getWIDTH() * 0.75;
         double top = getHEIGHT() * 0.25;
         double bottom = getHEIGHT() * 0.75;
@@ -655,8 +603,7 @@ public class App extends DrawingApp {
         double minLon = Math.min(Math.min(p1.getX(), p2.getX()), Math.min(p3.getX(), p4.getX())) / LON_SCALE;
         double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
 
-        return new BBox(minLat, maxLat, minLon, maxLon);
-        /*
+        return new BBox(minLat, maxLat, minLon, maxLon);*/
         java.awt.geom.Point2D p1 = superAffine.inverseTransform(0, 0);
         java.awt.geom.Point2D p2 = superAffine.inverseTransform(getWIDTH(), 0);
         java.awt.geom.Point2D p3 = superAffine.inverseTransform(getWIDTH(), getHEIGHT());
@@ -668,8 +615,6 @@ public class App extends DrawingApp {
         double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
 
         return new BBox(minLat, maxLat, minLon, maxLon);
-        */
-
     }
 
     private void buildNodeTree(){
