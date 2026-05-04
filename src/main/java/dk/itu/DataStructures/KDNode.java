@@ -15,4 +15,5 @@ public class KDNode<T>{
     public boolean isVertical() {return vertical;}
     public KDNode<T> getLeft() {return left;}
     public KDNode<T> getRight() {return right;}
+    public T getValue() {return value;}
 }

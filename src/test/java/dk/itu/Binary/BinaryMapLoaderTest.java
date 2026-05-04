@@ -86,8 +86,7 @@ public class BinaryMapLoaderTest {
         HeightCurveData heightCurveData = new HeightCurveData(
                 54.0, 12.0, 56.0, 13.0,
                 sea,
-                new ArrayList<>(),
-                null
+                new ArrayList<>()
         );
 
         // Samler alle testdata i ét LoadedMapData-objekt
