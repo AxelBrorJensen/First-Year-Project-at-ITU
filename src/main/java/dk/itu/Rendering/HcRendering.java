@@ -22,7 +22,8 @@ public class HcRendering {
 
     private final ArrayList<HeightCurve> sortedViewCurves = new ArrayList<>();
 
-    private boolean sort = true;
+    private boolean shouldSort = true;
+
 
     public HcRendering(HeightCurveData data) {
         this.data = data;
@@ -112,7 +113,7 @@ public class HcRendering {
 
         if(sea.isSubmerged()) fillAsWater(g, sea);
 
-        for (HeightCurve curve : data.getCurves()) {
+        for (HeightCurve curve : viewCurves) {
             if (curve.isSubmerged()) {
                 fillAsWater(g, curve);
             }
@@ -240,7 +241,7 @@ public class HcRendering {
         for(HeightCurve curve : data.sea.getChildren()){
             addVisible(curve);
         }
-        sort = true;
+        shouldSort = true;
     }
     public void addVisible(HeightCurve curve) {
         if(!curve.getBBox().intersects(viewBbox)) return;
@@ -250,10 +251,11 @@ public class HcRendering {
         }
     }
     private ArrayList<HeightCurve> getSortedCurves(){
-        if(sort){
+        if(shouldSort){
             sortedViewCurves.clear();
             sortedViewCurves.addAll(viewCurves);
             sortedViewCurves.sort(Comparator.comparingDouble(HeightCurve::getHeight));
+            shouldSort = false;
         }
         return sortedViewCurves;
     }

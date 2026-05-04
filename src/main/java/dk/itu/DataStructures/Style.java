@@ -1,4 +1,4 @@
-package dk.itu.Rendering;
+package dk.itu.DataStructures;
 
 import java.awt.*;
 

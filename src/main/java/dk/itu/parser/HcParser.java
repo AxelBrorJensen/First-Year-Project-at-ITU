@@ -14,6 +14,7 @@ public class HcParser extends FileParser {
     private final HashMap<Long,OsmNode> osmNodeMap;
 
     public HcParser(String fileName,HashMap<Long,OsmNode> osmNodeMap){ this.fileName = fileName;this.osmNodeMap = osmNodeMap;}
+
     public HeightCurveData parse(){
         HeightCurveData hcd = null;
         try{
@@ -26,7 +27,6 @@ public class HcParser extends FileParser {
 
             List<HeightCurve> curves = new ArrayList<>();
 
-            HeightCurve boundingBoxCurve = null;
             ArrayList<Coordinate> seaCoords = new ArrayList<>();
             seaCoords.add(new Coordinate(-90, 180));
             seaCoords.add(new Coordinate(-90, -180));
@@ -81,15 +81,16 @@ public class HcParser extends FileParser {
                         // nd ref
                         if(inner.startsWith("<nd")) {
                             long nodeId = getAttributeLong(inner, "ref");
-                            OsmNode node = osmNodeMap.get(nodeId);
+                            OsmNode node = null;
+                            if(osmNodeMap != null){
+                                node = osmNodeMap.get(nodeId);
+                            }
                             nodes.add(node);
                         }
                     }
 
                     if(isBbox){
-                        HeightCurve Bbox = new HeightCurve(id,height,null);
-                        Bbox.addNodes(nodes);
-                        boundingBoxCurve = Bbox;
+                        sea.addNodes(nodes);
                         continue;
                     }
 
@@ -146,7 +147,14 @@ public class HcParser extends FileParser {
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
             //make boundingBoxCurve the root and with sea as child
-            hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves,boundingBoxCurve);
+
+            System.out.println("sea id: " + sea.getId());
+            System.out.println("nd refs: " + sea.getNodeReferences().size());
+            for(HeightCurve curve : sea.getChildren()){
+                System.out.println("child id: " + curve.getId());
+            }
+
+            hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves);
 
         } catch (IOException e) {
             System.out.println("Error reading file " + fileName);

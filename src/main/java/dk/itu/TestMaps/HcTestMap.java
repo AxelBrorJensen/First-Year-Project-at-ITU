@@ -1,4 +1,4 @@
-package dk.itu.Test;
+package dk.itu.TestMaps;
 
 import dk.itu.Rendering.HcRendering;
 import dk.itu.SuperAffine;

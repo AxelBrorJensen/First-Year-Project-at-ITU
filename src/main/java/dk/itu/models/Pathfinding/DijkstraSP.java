@@ -22,7 +22,7 @@ public class DijkstraSP {
         }
     }
 
-    public DijkstraSP(EdgeWeightedDigraph g, int source){
+    public DijkstraSP(EdgeWeightedDigraph g, int source, int target){
         int V = g.V();
         this.g = g;
         this.source = source;
@@ -38,6 +38,8 @@ public class DijkstraSP {
         while (!pq.isEmpty()){
             State s = pq.poll();
             int v = s.v;
+
+            if (v == target) break;
 
             if (s.dist > distTo[v]) continue;
 

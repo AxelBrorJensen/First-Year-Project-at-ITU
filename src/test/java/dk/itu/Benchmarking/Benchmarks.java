@@ -78,13 +78,13 @@ public class Benchmarks {
         double maxSpeed = builder.getMaxSpeedKmh();
         System.err.println("Max speed in graph: " + maxSpeed + " km/h");
 
-        DijkstraSP diagDijk = new DijkstraSP(rn.graph, s);
+        DijkstraSP diagDijk = new DijkstraSP(rn.graph, s, t);
         System.err.println("Dijkstra dist=" + diagDijk.distTo(t) + "  nodes expanded=" + diagDijk.expanded);
         AStar diagAstar = new AStar(rn.graph, rn.indexToNode, s, t, maxSpeed);
         System.err.println("A*       dist=" + diagAstar.distTo(t) + "  nodes expanded=" + diagAstar.expanded);
 
         Mark7("Dijkstra", i -> {
-            DijkstraSP sp = new DijkstraSP(rn.graph, s);
+            DijkstraSP sp = new DijkstraSP(rn.graph, s, t);
             return sp.distTo(t);
         });
 

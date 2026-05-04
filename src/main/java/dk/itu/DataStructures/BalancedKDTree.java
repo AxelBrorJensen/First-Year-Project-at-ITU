@@ -1,31 +1,37 @@
 package dk.itu.DataStructures;
 
-public class KDimensionTree<T>{
-    private KDNode<T> root;
+import java.util.List;
 
-    //Insert Point
-    public void insert(double x,double y,T value){
-        root = insertRectangle(root,x,y,value,0);
-    }
-    private KDNode<T> insertRectangle(KDNode<T> node, double x,double y,T value, int depth){
-        if(node == null)return new KDNode<>(x,y,value);
-        // Switch between x and y layers
+public class BalancedKDTree<T>{
+    private KDNode<T> root;
+    private List<KDNode<T>> nodes;
+
+    public KDNode<T> buildBalanced(List<KDNode<T>> points, int depth){
+        if(points.isEmpty()) return null;
+        // Either x or y based on modulo
         boolean compareX = (depth % 2 == 0);
-        if(compareX){
-            if(x<node.x){
-                node.left = insertRectangle(node.left,x,y,value,depth+1);
+
+        // Sort points by axes
+        points.sort((a, b) -> {
+            if (compareX) {
+                return Double.compare(a.getX(), b.getX());
             } else {
-                node.right = insertRectangle(node.right, x, y, value, depth + 1);
+                return Double.compare(a.getY(), b.getY());
             }
-        } else {
-            if(y<node.y){
-                node.left = insertRectangle(node.left,x,y,value,depth+1);
-            } else {
-                node.right = insertRectangle(node.right, x, y, value, depth + 1);
-            }
-        }
+        });
+        // mid value
+        int mid = points.size() / 2;
+
+        KDNode<T> node = points.get(mid);
+
+        node.vertical = compareX;
+
+        // Recursive building
+        node.left = buildBalanced(points.subList(0, mid), depth + 1);
+        node.right = buildBalanced(points.subList(mid + 1, points.size()), depth + 1);
         return node;
     }
+
     public T nearestSearch(double x,double y){
         return nearestRec(root,x,y,0,root).value;
     }
@@ -66,5 +72,18 @@ public class KDimensionTree<T>{
     // Euclidean distance
     private double distTo(KDNode<T> node,double x,double y){
         return (node.x - x)*(node.x - x) + (node.y - y)*(node.y - y);
+    }
+    public KDNode<T> getRoot() {
+        return root;
+    }
+    public int getDepth(){
+        return getDepthRecursive(root);
+    }
+    private int getDepthRecursive(KDNode<T> node){
+        if(node == null) return 0;
+        return 1 +  Math.max(getDepthRecursive(node.left),getDepthRecursive(node.right));
+    }
+    public void setRoot(KDNode<T> node) {
+        this.root = node;
     }
 }

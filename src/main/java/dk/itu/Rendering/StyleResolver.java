@@ -1,5 +1,7 @@
 package dk.itu.Rendering;
 
+import dk.itu.DataStructures.Style;
+
 import java.awt.Color;
 import java.util.Map;
 
@@ -21,6 +23,11 @@ public class StyleResolver {
     static final Color GRASS = new Color(205, 235, 176);
     static final Color FARMLAND = new Color(238, 232, 185);
     static final Color RESIDENTIAL_LAND = new Color(225, 225, 225);
+
+    //Buildings
+    static final Color BUILDING = new Color(196, 182, 171);
+    static final Color BUILDING_INDUSTRIAL = new Color(199, 192, 184);
+    static final Color BUILDING_COMMERCIAL = new Color(206, 184, 175);
 
     public static Style getStyle(Map<String, String> tags) {
 
@@ -68,7 +75,7 @@ public class StyleResolver {
                     return new Style(MOTORWAY, 5, true, false, 30000.0);
                 case "primary":
                 case "primary_link":
-                    return new Style(PRIMARY, 5, true, false, 30000.0);
+                    return new Style(PRIMARY, 5, true, false, 0);
                 case "secondary":
                 case "secondary_link":
                     return new Style(SECONDARY, 4, true, false, 30000.0);
@@ -78,7 +85,7 @@ public class StyleResolver {
                 case "residential":
                 case "unclassified":
                 case "living_street":
-                    return new Style(RESIDENTIAL, 2, true, false, 20000.0);
+                    return new Style(RESIDENTIAL, 2, true, false, 15000.0);
                 case "service":
                     return new Style(SERVICE, 1, true, false, 26000.0);
                 case "track":
@@ -154,7 +161,7 @@ public class StyleResolver {
         if (landuse != null) {
             switch (landuse) {
                 case "forest":
-                    return new Style(new Color(0, 152, 0), null, true, false, 700.0);
+                    return new Style(new Color(0, 152, 0), null, true, false, 9000.0);
                 case "farmland":
                     return new Style(FARMLAND, null, true, false, 700.0);
                 case "farmyard":
@@ -206,6 +213,25 @@ public class StyleResolver {
                 default:
                     return new Style(new Color(200, 230, 185), null, true, false, 16000.0);
 
+            }
+        }
+
+        // BUILDING
+        String building = tags.get("building");
+        if (building != null) {
+            switch (building) {
+                case "industrial":
+                case "warehouse":
+                case "factory":
+                case "manufacture":
+                    return new Style(BUILDING_INDUSTRIAL, null, true, false, 12000.0);
+                case "commercial":
+                case "retail":
+                case "supermarket":
+                case "office":
+                    return new Style(BUILDING_COMMERCIAL, null, true, false, 12000.0);
+                default:
+                    return new Style(BUILDING, null, true, false, 12000.0);
             }
         }
 
