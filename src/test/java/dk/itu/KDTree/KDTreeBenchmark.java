@@ -29,7 +29,8 @@ public class KDTreeBenchmark {
 
         //benchmarkBuild(nodes);
         //benchmarkBuildGrowth(nodes);
-        visualizeExplosion();
+        //visualizeExplosion();
+        benchmarkSearchGrowth(nodes);
     }
     public static void benchmarkBuild(List<KDNode<OsmNode>> nodes) throws FileNotFoundException {
 
@@ -153,4 +154,51 @@ public class KDTreeBenchmark {
         }
     }
     // TODO: add benchmarking for lookup method.
+    public static void benchmarkSearchGrowth(List<KDNode<OsmNode>> nodes) throws FileNotFoundException {
+        int[] sizes = {1000, 5000, 10000, 20000, 50000};
+
+        try (PrintWriter csv = new PrintWriter("kdtree_search_growth.csv")) {
+            csv.println("size;type;time_ns");
+
+            for (int size : sizes) {
+                List<KDNode<OsmNode>> subset = nodes.subList(0, size);
+
+                KDTree<OsmNode> unbalancedKD = new KDTree<>();
+                BalancedKDTree<OsmNode> balancedKD = new BalancedKDTree<>();
+
+                //Build tree
+                for (KDNode<OsmNode> n : subset) {
+                    unbalancedKD.insert(n.getX(), n.getY(), n.getValue());
+                }
+
+                balancedKD.setRoot(
+                        balancedKD.buildBalanced(new ArrayList<>(subset), 0)
+                );
+
+                double dx = 0.00001;
+                double dy = 0.00001;
+
+                //Benchmark unbalanced
+                long start = System.nanoTime();
+                for (int i = 0; i < subset.size(); i++) {
+                    KDNode<OsmNode> q = subset.get(i % subset.size());
+                    unbalancedKD.nearestSearch(q.getX() + dx, q.getY() + dy);
+                }
+                long tUnbalanced = System.nanoTime() - start;
+                csv.printf("%d;unbalanced;%d%n", size, tUnbalanced);
+
+                //Benchmark balanced
+                start = System.nanoTime();
+                for (int i = 0; i < subset.size(); i++) {
+                    KDNode<OsmNode> q = subset.get(i % subset.size());
+                    balancedKD.nearestSearch(q.getX() + dx, q.getY() + dy);
+                }
+                long tBalanced = System.nanoTime() - start;
+                csv.printf("%d;balanced;%d%n", size, tBalanced);
+
+                System.err.println("Done size " + size);
+            }
+        }
+    }
+
 }
