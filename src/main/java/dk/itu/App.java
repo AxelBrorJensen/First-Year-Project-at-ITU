@@ -61,14 +61,20 @@ public class App extends DrawingApp {
     private Slider waterLevelSlider;
     private Label hoverLabel;
 
+
+
     private CheckMenuItem showhover;
     private CheckMenuItem showLonLat;
     private CheckMenuItem showHc;
     private CheckMenuItem showKDTree;
-
-
+    private CheckMenuItem showQuadTree;
+    private Slider visibleAreaWidthSlider;
+    private Slider visibleAreaHeightSlider;
 
     private String currentMap = "bornholm";
+    private double visibleAreaWidthFactor = 0.50;
+    private double visibleAreaHeightFactor = 0.50;
+
 
     private ToggleButton routeModeToggleButton;
     private boolean routeMode = false;
@@ -79,7 +85,9 @@ public class App extends DrawingApp {
 
     private BalancedKDTree<OsmNode> nodeTree;
 
+
     private volatile boolean dirty = false;
+
 
     @Override
     public void start(Stage stage) {
@@ -134,8 +142,15 @@ public class App extends DrawingApp {
         showKDTree = new CheckMenuItem("Show KDTree");
         showKDTree.setOnAction(event -> drawAndRender());
 
+        // show QuadTree
+        showQuadTree = new CheckMenuItem("Show QuadTree");
+        showQuadTree.setSelected(false);
+        showQuadTree.setOnAction(e -> drawAndRender());
+
         // Add items to menu
-        settingsMenu.getItems().addAll(showhover, showLonLat, showHc, showKDTree);
+        settingsMenu.getItems().addAll(showhover, showLonLat, showHc, showKDTree,  showQuadTree);
+
+
 
         //Slider
         waterLevelSlider = new Slider();
@@ -160,6 +175,33 @@ public class App extends DrawingApp {
 
                     recomputeRoad();
                 });
+
+
+        visibleAreaWidthSlider = new Slider(0.10, 1.00, visibleAreaWidthFactor);
+        visibleAreaWidthSlider.setShowTickMarks(true);
+        visibleAreaWidthSlider.setShowTickLabels(true);
+        visibleAreaWidthSlider.setMajorTickUnit(0.25);
+        visibleAreaWidthSlider.setBlockIncrement(0.05);
+        visibleAreaWidthSlider.setPrefWidth(140);
+        visibleAreaWidthSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            visibleAreaWidthFactor = newVal.doubleValue();
+            drawAndRender();
+        });
+
+        visibleAreaHeightSlider = new Slider(0.10, 1.00, visibleAreaHeightFactor);
+        visibleAreaHeightSlider.setShowTickMarks(true);
+        visibleAreaHeightSlider.setShowTickLabels(true);
+        visibleAreaHeightSlider.setMajorTickUnit(0.25);
+        visibleAreaHeightSlider.setBlockIncrement(0.05);
+        visibleAreaHeightSlider.setPrefWidth(140);
+        visibleAreaHeightSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            visibleAreaHeightFactor = newVal.doubleValue();
+            drawAndRender();
+        });
+
+
+
+
 
         //Hoverlabel
         hoverLabel = new Label();
@@ -249,8 +291,12 @@ public class App extends DrawingApp {
 
         //Topbar
         HBox topbar = new HBox(settingsMenu,
-                new Label("Water Level"),waterLevelSlider, routeModeToggleButton,
+                new Label("Water Level"),waterLevelSlider,
+                new Label("Query Width"), visibleAreaWidthSlider,
+                new Label("Query Height"), visibleAreaHeightSlider,
+                routeModeToggleButton,
                 clearRouteToggleButton,terminal, mapSelector);
+
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
 
@@ -397,8 +443,9 @@ public class App extends DrawingApp {
             gc.setTransform(superAffine);
 
             double zoomLevel = superAffine.getScaleX();
-
             double waterlevel = waterLevelSlider.getValue();
+
+
 
             BBox visibleArea = getVisibleArea();
             if (hcRendering != null){
@@ -414,11 +461,17 @@ public class App extends DrawingApp {
             } else{
                 if (mapRenderer != null) {
                     mapRenderer.draw(gc, visibleArea, zoomLevel);
-                } if (hcRendering != null) {
+
+                    if (showQuadTree.isSelected()) {
+                        mapRenderer.drawQuadTreeDebug(gc);
+                    }
+                }
+                if (hcRendering != null) {
                     hcRendering.drawFloodedAreas(gc, superAffine);
                     hcRendering.drawContours(gc, superAffine);
                 }
             }
+
 
 
 
@@ -438,6 +491,7 @@ public class App extends DrawingApp {
                 gc.draw(path);
             }
 
+
             if(startNode!=null){
                 drawPin(gc, startNode, Color.CYAN);
             }
@@ -452,14 +506,27 @@ public class App extends DrawingApp {
                         visibleArea.maxLon, visibleArea.maxLat);
             }
 
+
             // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
             gc.setTransform(new java.awt.geom.AffineTransform());
             drawScaleBar(gc);
-
         } finally {
             gc.dispose();
         }
     }
+
+    private void drawVisibleAreaBox(Graphics2D g, BBox box) {
+        double x = box.minLon * LON_SCALE;
+        double y = box.minLat;
+        double w = (box.maxLon - box.minLon) * LON_SCALE;
+        double h = box.maxLat - box.minLat;
+
+        float strokeWidth = (float) (2.0 / superAffine.getScaleX());
+        g.setStroke(new BasicStroke(strokeWidth));
+        g.setColor(new Color(255, 0, 0, 180));
+        g.draw(new java.awt.geom.Rectangle2D.Double(x, y, w, h));
+    }
+
 
     private void drawScaleBar(Graphics2D gc) {
         double scaleX = superAffine.getScaleX();
@@ -668,10 +735,13 @@ public class App extends DrawingApp {
 
     private BBox getVisibleArea() {
 
-        double left = getWIDTH() * 0.25;
-        double right = getWIDTH() * 0.75;
-        double top = getHEIGHT() * 0.25;
-        double bottom = getHEIGHT() * 0.75;
+        double queryWidth = getWIDTH() * visibleAreaWidthFactor;
+        double queryHeight = getHEIGHT() * visibleAreaHeightFactor;
+
+        double left = (getWIDTH() - queryWidth) / 2.0;
+        double right = left + queryWidth;
+        double top = (getHEIGHT() - queryHeight) / 2.0;
+        double bottom = top + queryHeight;
 
         java.awt.geom.Point2D p1 = superAffine.inverseTransform(left, top);
         java.awt.geom.Point2D p2 = superAffine.inverseTransform(right, top);
@@ -684,21 +754,8 @@ public class App extends DrawingApp {
         double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
 
         return new BBox(minLat, maxLat, minLon, maxLon);
-        /*
-        java.awt.geom.Point2D p1 = superAffine.inverseTransform(0, 0);
-        java.awt.geom.Point2D p2 = superAffine.inverseTransform(getWIDTH(), 0);
-        java.awt.geom.Point2D p3 = superAffine.inverseTransform(getWIDTH(), getHEIGHT());
-        java.awt.geom.Point2D p4 = superAffine.inverseTransform(0, getHEIGHT());
-
-        double minLat = Math.min(Math.min(p1.getY(), p2.getY()), Math.min(p3.getY(), p4.getY()));
-        double maxLat = Math.max(Math.max(p1.getY(), p2.getY()), Math.max(p3.getY(), p4.getY()));
-        double minLon = Math.min(Math.min(p1.getX(), p2.getX()), Math.min(p3.getX(), p4.getX())) / LON_SCALE;
-        double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
-
-        return new BBox(minLat, maxLat, minLon, maxLon);
-        */
-
     }
+
 
     private void buildNodeTree(){
         //add KDTree for points in route

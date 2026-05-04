@@ -1,7 +1,9 @@
 package dk.itu.DataStructures;
 
+import dk.itu.App;
 import dk.itu.models.HeightCurve.BBox;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -124,5 +126,29 @@ public class QuadTree {
                 items.add(item);
             }
         }
+    }
+
+    public void drawBounds(Graphics2D g) {
+        drawBounds(g, 0);
+    }
+
+    public void drawBounds(Graphics2D g, int depth) {
+        float stroke = (float) (0.00001 * (depth + 1));
+        g.setStroke(new BasicStroke(stroke));
+        g.setColor(Color.BLACK);
+
+        double x = bounds.minLon * App.LON_SCALE;
+        double y = bounds.minLat;
+        double w = (bounds.maxLon - bounds.minLon) * App.LON_SCALE;
+        double h = bounds.maxLat - bounds.minLat;
+
+        g.draw(new java.awt.geom.Rectangle2D.Double(x, y, w, h));
+
+        if (!divided) return;
+
+        northWest.drawBounds(g, depth + 1);
+        northEast.drawBounds(g, depth + 1);
+        southWest.drawBounds(g, depth + 1);
+        southEast.drawBounds(g, depth + 1);
     }
 }
