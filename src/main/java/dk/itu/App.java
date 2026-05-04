@@ -1,6 +1,7 @@
 package dk.itu;
 
-import dk.itu.DataStructures.KDimensionTree;
+import dk.itu.DataStructures.BalancedKDTree;
+import dk.itu.DataStructures.KDNode;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
 import dk.itu.io.BinaryMapLoader;
@@ -17,6 +18,9 @@ import dk.itu.models.Pathfinding.OsmGraphBuilder;
 import dk.itu.models.Pathfinding.RoadNetwork;
 import dk.itu.models.Pathfinding.Routefinder;
 import dk.itu.parser.ParserResult;
+import javafx.animation.AnimationTimer;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
@@ -30,9 +34,11 @@ import javafx.stage.Stage;
 import java.awt.*;
 
 import java.awt.geom.Path2D;
+import java.awt.geom.Point2D;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 public class App extends DrawingApp {
@@ -52,11 +58,16 @@ public class App extends DrawingApp {
 
     private BorderPane mouseEventComponent;
 
-    private CheckBox showHeightCurvesCheckBox;
     private Slider waterLevelSlider;
     private Label hoverLabel;
-    private CheckBox showhoverLabel;
-    private CheckBox showLatLon;
+
+
+
+    private CheckMenuItem showhover;
+    private CheckMenuItem showLonLat;
+    private CheckMenuItem showHc;
+    private CheckMenuItem showKDTree;
+    private CheckMenuItem showQuadTree;
     private Slider visibleAreaWidthSlider;
     private Slider visibleAreaHeightSlider;
 
@@ -66,23 +77,22 @@ public class App extends DrawingApp {
 
 
     private ToggleButton routeModeToggleButton;
-    private Button clearRouteToggleButton;
     private boolean routeMode = false;
     private OsmNode startNode;
     private OsmNode endNode;
-    private List<OsmWay> roads;
 
     private TextArea terminal;
 
-    private KDimensionTree<OsmNode> nodeTree;
+    private BalancedKDTree<OsmNode> nodeTree;
 
-    private CheckBox showQuadTree;
+
+    private volatile boolean dirty = false;
 
 
     @Override
     public void start(Stage stage) {
         stage.setTitle("Map");
-        stage.setResizable(false);
+        stage.setResizable(true);
 
         BorderPane root = new BorderPane();
 
@@ -93,27 +103,52 @@ public class App extends DrawingApp {
 
         mouseEventComponent.setOnScroll(this::handleScroll);
 
+        new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                if (dirty) {
+                    drawAndRender();
+                    dirty = false;
+                }
+            }
+        }.start();
+
         mouseEventComponent.setOnMouseMoved(event -> {
             handleMouseMove(event);
-            if(showhoverLabel.isSelected()) {
+            if(showhover.isSelected()) {
                 hoverLabel.setVisible(true);
                 handleMouseHoverLabel(event, hoverLabel);
             }
         });
 
-        //Checkbox
-        showHeightCurvesCheckBox = new CheckBox("Show Height Curves");
-        showHeightCurvesCheckBox.setSelected(false);
-        showHeightCurvesCheckBox.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: lightgreen");
-        showHeightCurvesCheckBox.setOnAction(e -> drawAndRender());
+        MenuButton settingsMenu = new MenuButton("Settings");
 
+        // Show hover label check
+        showhover = new CheckMenuItem("Show hoverlabel");
+        showhover.setOnAction(e -> {
+            if (!showhover.isSelected()) {
+                hoverLabel.setVisible(false);
+            }
+        });
 
-        //Checkbox QuadTree
-        showQuadTree = new CheckBox("Show QuadTree");
+        // show lon lat check
+        showLonLat = new CheckMenuItem("Show Lon Lat");
+
+        // HC check
+        showHc = new CheckMenuItem("Show HeightCurve map");
+        showHc.setOnAction(event -> drawAndRender());
+
+        // Show the KDTree
+        showKDTree = new CheckMenuItem("Show KDTree");
+        showKDTree.setOnAction(event -> drawAndRender());
+
+        // show QuadTree
+        showQuadTree = new CheckMenuItem("Show QuadTree");
         showQuadTree.setSelected(false);
-        showQuadTree.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: lightgreen");
         showQuadTree.setOnAction(e -> drawAndRender());
 
+        // Add items to menu
+        settingsMenu.getItems().addAll(showhover, showLonLat, showHc, showKDTree,  showQuadTree);
 
 
 
@@ -141,6 +176,7 @@ public class App extends DrawingApp {
                     recomputeRoad();
                 });
 
+
         visibleAreaWidthSlider = new Slider(0.10, 1.00, visibleAreaWidthFactor);
         visibleAreaWidthSlider.setShowTickMarks(true);
         visibleAreaWidthSlider.setShowTickLabels(true);
@@ -163,20 +199,9 @@ public class App extends DrawingApp {
             drawAndRender();
         });
 
-        //HcData checkbox
-        showLatLon = new CheckBox("Show Lat Lon");
-        showLatLon.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: bisque;");
-        showLatLon.setSelected(false);
 
-        //HoverLevel Checkbox
-        showhoverLabel = new CheckBox("Show Hover Label");
-        showhoverLabel.setSelected(false);
-        showhoverLabel.setStyle("fx-font-size: 14px; -fx-padding: 2 6 2 0;-fx-background-color: lightgray;");
-        showhoverLabel.setOnAction(e -> {
-            if (!showhoverLabel.isSelected()) {
-                hoverLabel.setVisible(false);
-            }
-        });
+
+
 
         //Hoverlabel
         hoverLabel = new Label();
@@ -227,7 +252,7 @@ public class App extends DrawingApp {
         zoomOutButton.setOnAction(e -> zoomAtCenter(1 / 1.3));
 
         //ClearRouteToggle
-        clearRouteToggleButton = new Button("Clear Route");
+        Button clearRouteToggleButton = new Button("Clear Route");
         clearRouteToggleButton.setText("Clear");
         clearRouteToggleButton.setStyle("""
         -fx-background-color: lightblue;
@@ -238,6 +263,8 @@ public class App extends DrawingApp {
             startNode = null;
             endNode = null;
             route = null;
+            routeModeToggleButton.setSelected(false);
+            routeMode = false;
             terminal.setText("Cleared Route");
             drawAndRender();
         });
@@ -263,13 +290,12 @@ public class App extends DrawingApp {
         });
 
         //Topbar
-        HBox topbar = new HBox(showhoverLabel, showLatLon,
-                showHeightCurvesCheckBox, showQuadTree,
-                new Label("Water Level"), waterLevelSlider,
+        HBox topbar = new HBox(settingsMenu,
+                new Label("Water Level"),waterLevelSlider,
                 new Label("Query Width"), visibleAreaWidthSlider,
                 new Label("Query Height"), visibleAreaHeightSlider,
-                routeModeToggleButton, clearRouteToggleButton, terminal, mapSelector
-        );
+                routeModeToggleButton,
+                clearRouteToggleButton,terminal, mapSelector);
 
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
@@ -279,25 +305,61 @@ public class App extends DrawingApp {
 
         // Map image + mouse
         StackPane mapPane = new StackPane(this.imageView,mouseEventComponent);
+        // Tillad mapPane at shrinke så vinduet kan gøres mindre end 1280x720
+        mapPane.setMinSize(0, 0);
+
+        this.imageView.setPreserveRatio(true);
 
         Pane overlay = new Pane(hoverLabel);
         overlay.setPickOnBounds(false);
+        // hoverLabel bruger absolut positionering via mouse events
+        overlay.setPrefSize(0, 0);
+        overlay.setMinSize(0, 0);
 
         VBox zoomControls = new VBox(zoomInButton, zoomOutButton);
         zoomControls.setSpacing(2);
-        zoomControls.setLayoutX(getWIDTH() - 55);
-        zoomControls.setLayoutY(getHEIGHT() - 200);
+        // Max-size = pref size (default for VBox) så StackPane ikke strækker
+        // boksen ud over hele vinduet — ellers virker alignment ikke.
+        zoomControls.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE,
+                                javafx.scene.layout.Region.USE_PREF_SIZE);
 
-        overlay.getChildren().add(zoomControls);
-
-        root.setCenter(new StackPane(mapPane, overlay));
+        // Læg zoomControls direkte ind i den ydre StackPane og brug
+        // TOP_RIGHT alignment med en lille margin, så knapperne altid
+        // sidder oppe i højre hjørne
+        StackPane centerStack = new StackPane(mapPane, overlay, zoomControls);
+        centerStack.setMinSize(0, 0);
+        StackPane.setAlignment(zoomControls, Pos.TOP_RIGHT);
+        StackPane.setMargin(zoomControls, new Insets(20, 20, 0, 0));
+        root.setCenter(centerStack);
 
         stage.setScene(new Scene(root,getWIDTH(),getHEIGHT()));
 
         stage.show();
 
+        syncCanvasToMapPane(mapPane);
+
+        // Lyt til resize af mapPane og opdater buffer + re-rendre kortet.
+        mapPane.widthProperty().addListener((obs, oldVal, newVal) -> {
+            syncCanvasToMapPane(mapPane);
+            drawAndRender();
+        });
+        mapPane.heightProperty().addListener((obs, oldVal, newVal) -> {
+            syncCanvasToMapPane(mapPane);
+            drawAndRender();
+        });
+
         loadMap();
         drawAndRender();
+    }
+
+    /**
+     * Genskab PixelBuffer/BufferedImage så de matcher mapPane's aktuelle
+     * størrelse. Kaldes ved start og ved hver window resize.
+     */
+    private void syncCanvasToMapPane(StackPane mapPane) {
+        int w = (int) Math.max(1, mapPane.getWidth());
+        int h = (int) Math.max(1, mapPane.getHeight());
+        resizeCanvas(w, h);
     }
 
     private void loadMap() {
@@ -382,16 +444,21 @@ public class App extends DrawingApp {
 
             double zoomLevel = superAffine.getScaleX();
             double waterlevel = waterLevelSlider.getValue();
-            BBox visibleArea = getVisibleArea();
 
-            if(showHeightCurvesCheckBox.isSelected()) {
-                if (hcRendering != null) {
-                    hcRendering.setViewBbox(visibleArea);
-                    hcRendering.setSeaLevel(waterlevel);
-                    hcRendering.drawFloodedAreas(gc,superAffine);
-                    hcRendering.drawCurves(gc,superAffine);
+
+
+            BBox visibleArea = getVisibleArea();
+            if (hcRendering != null){
+                hcRendering.setViewBbox(visibleArea);
+                hcRendering.setSeaLevel(waterlevel);
+            }
+
+            if (showHc.isSelected()) {
+                if (hcRendering != null){
+                    hcRendering.drawFloodedAreas(gc, superAffine);
+                    hcRendering.drawCurves(gc, superAffine);
                 }
-            } else {
+            } else{
                 if (mapRenderer != null) {
                     mapRenderer.draw(gc, visibleArea, zoomLevel);
 
@@ -399,16 +466,14 @@ public class App extends DrawingApp {
                         mapRenderer.drawQuadTreeDebug(gc);
                     }
                 }
-
                 if (hcRendering != null) {
-                    hcRendering.setViewBbox(visibleArea);
-                    hcRendering.setSeaLevel(waterlevel);
-                    hcRendering.drawFloodedAreas(gc,superAffine);
-                    hcRendering.drawContours(gc,superAffine);
+                    hcRendering.drawFloodedAreas(gc, superAffine);
+                    hcRendering.drawContours(gc, superAffine);
                 }
             }
 
-            drawVisibleAreaBox(gc, visibleArea);
+
+
 
             //route drawing
             if (route != null && route.size() > 1) {
@@ -425,6 +490,22 @@ public class App extends DrawingApp {
                 gc.setColor(new Color(0, 100, 255));
                 gc.draw(path);
             }
+
+
+            if(startNode!=null){
+                drawPin(gc, startNode, Color.CYAN);
+            }
+            if(endNode!=null){
+                drawPin(gc, endNode, Color.green);
+            }
+
+
+            if(showKDTree.isSelected()) {
+                drawKDTree(gc,nodeTree.getRoot(),
+                        visibleArea.minLon, visibleArea.minLat,
+                        visibleArea.maxLon, visibleArea.maxLat);
+            }
+
 
             // Reset transform før vi tegner skalabjælken (den skal være i skærm-koordinater)
             gc.setTransform(new java.awt.geom.AffineTransform());
@@ -448,14 +529,18 @@ public class App extends DrawingApp {
 
 
     private void drawScaleBar(Graphics2D gc) {
-        double lat = 56.0;
         double scaleX = superAffine.getScaleX();
 
-        // Meter pr. pixel
-        double metresPerPixel = (111320.0 * Math.cos(Math.toRadians(lat))) / scaleX;
+        // Find latitude at the center of the visible viewport.
+        Point2D centerWorld = superAffine.inverseTransform(getWIDTH() / 2.0, getHEIGHT() / 2.0);
+        double lat = centerWorld.getY();
+        // Defensive clamp in case the affine returns a weird value before init
+        if (Double.isNaN(lat) || lat < -85 || lat > 85) lat = 55.1; // Bornholm fallback
+
+        double metresPerPixel = (111320.0 * Math.cos(Math.toRadians(lat))) / (scaleX * LON_SCALE);
 
         // Finder et rundt tal til bjælken (maks ~100 pixels bred)
-        double[] niceValues = {10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 10000, 20000, 50000};
+        double[] niceValues = {10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 800, 900, 10000, 12000, 13000, 15000, 17000, 20000, 50000};
         double targetMetres = metresPerPixel * 100;
         double scaleMetres = niceValues[0];
         for (double v : niceValues) {
@@ -503,8 +588,7 @@ public class App extends DrawingApp {
         double dy = event.getY() - this.screenY;
         superAffine.prependTranslation(dx, dy);
         handleMousePressed(event);
-
-        drawAndRender();
+        dirty = true;
     }
 
     private void handleScroll(ScrollEvent event) {
@@ -515,7 +599,7 @@ public class App extends DrawingApp {
             .prependTranslation(-event.getX(), -event.getY())
             .prependScale(zoom, zoom)
             .prependTranslation(event.getX(), event.getY());
-        drawAndRender();
+        dirty = true;
     }
 
     private void zoomAtCenter(double factor) {
@@ -548,7 +632,7 @@ public class App extends DrawingApp {
         double lon = mouseX;
         double lat = mouseY;
 
-        if(showLatLon.isSelected()) {
+        if(showLonLat.isSelected()) {
             hoverLabel.setText(String.format("Lat: %.5f\nLon: %.5f", lat, lon));
         }
         else {
@@ -588,7 +672,9 @@ public class App extends DrawingApp {
 
         if(startNode == null) {
             startNode = nearest;
+            drawAndRender();
             terminal.setText("Start node:" + startNode.getId());
+
         } else if(endNode == null) {
             endNode = nearest;
             terminal.setText("End node:" + endNode.getId());
@@ -624,6 +710,8 @@ public class App extends DrawingApp {
 
         Routefinder routefinder = new Routefinder(rn);
         route = routefinder.findRoute(startNode.getId(), endNode.getId());
+        System.out.println("Start id: " + startNode.getId());
+        System.out.println("End id: " + endNode.getId());
         if(route == null || route.isEmpty()){
             terminal.setText("No route found");
         } else {
@@ -671,15 +759,17 @@ public class App extends DrawingApp {
 
     private void buildNodeTree(){
         //add KDTree for points in route
-        nodeTree = new KDimensionTree<>();
+        List<KDNode<OsmNode>> nodes = new ArrayList<>();
 
         for(OsmWay road : result.getRoads()){
             for(OsmNode node : road.getNodes()){
                 if(!node.submerged){
-                    nodeTree.insert(node.getLon(),node.getLat(),node);
+                    nodes.add(new KDNode<>(node.getLon(), node.getLat(),node,true));
                 }
             }
         }
+        nodeTree = new BalancedKDTree<>();
+        nodeTree.setRoot(nodeTree.buildBalanced(nodes,0));
     }
     private void reloadMap(){
         startNode = null;
@@ -693,10 +783,58 @@ public class App extends DrawingApp {
 
         terminal.setText("Loaded: " + currentMap);
     }
-    private double viewWidth(){
-        return imageView.getFitWidth();
+
+    private void drawPin(Graphics2D gc, OsmNode node, Color color) {
+        double x = node.getLon() * LON_SCALE;
+        double y = node.getLat();
+
+        double scale = superAffine.getScaleX();
+        double size = 15.0 / scale;
+        double stroke = 3.0 / scale;
+
+        java.awt.geom.Ellipse2D.Double circle =
+                new java.awt.geom.Ellipse2D.Double(
+                        x - size / 2,
+                        y - size / 2,
+                        size,
+                        size
+                );
+
+        gc.setColor(color);
+        gc.fill(circle);
+
+        gc.setColor(Color.BLACK);
+        gc.setStroke(new BasicStroke((float) stroke));
+        gc.draw(circle);
     }
-    private double viewHeight(){
-        return imageView.getFitHeight();
+
+    private void drawKDTree(Graphics2D gc, KDNode<OsmNode> node,double minX, double minY, double maxX, double maxY){
+        if(node == null) return;
+        double x = node.getX();
+        double y = node.getY();
+
+        gc.setStroke(new BasicStroke(0.01f / (float) superAffine.getScaleX()));
+        // Draws either vertical or horizontal
+        if(node.isVertical()){
+            // Draw vertical line
+            //gc.setColor(new Color(0,0,150,40));
+            gc.setColor(Color.RED);
+            gc.draw(new java.awt.geom.Line2D.Double(x*LON_SCALE, minY, x*LON_SCALE, maxY));
+
+            // recursion on both sides.
+            drawKDTree(gc,node.getLeft(),minX,minY,x,maxY);
+
+            drawKDTree(gc,node.getRight(),x,minY,maxX,maxY);
+        } else{
+            // Drawn horizontal line
+            //gc.setColor(new Color(150,0,0,40));
+            gc.setColor(Color.BLUE);
+            gc.draw(new java.awt.geom.Line2D.Double(minX*LON_SCALE, y, maxX*LON_SCALE, y));
+
+            drawKDTree(gc,node.getLeft(),minX,minY,maxX,y);
+
+            drawKDTree(gc,node.getRight(),minX,y,maxX,maxY);
+
+        }
     }
 }
