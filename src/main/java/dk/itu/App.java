@@ -68,6 +68,8 @@ public class App extends DrawingApp {
     private CheckMenuItem showHc;
     private CheckMenuItem showKDTree;
     private CheckMenuItem showQuadTree;
+    private CheckMenuItem removeContours;
+    private CheckMenuItem showVisualBox;
     private Slider visibleAreaWidthSlider;
     private Slider visibleAreaHeightSlider;
 
@@ -147,8 +149,16 @@ public class App extends DrawingApp {
         showQuadTree.setSelected(false);
         showQuadTree.setOnAction(e -> drawAndRender());
 
+        // remove Hc contours
+        removeContours = new CheckMenuItem("Remove contours");
+        removeContours.setOnAction(e -> drawAndRender());
+
+        // Visual area
+        showVisualBox = new CheckMenuItem("Show visual box");
+        showVisualBox.setOnAction(e -> drawAndRender());
+
         // Add items to menu
-        settingsMenu.getItems().addAll(showhover, showLonLat, showHc, showKDTree,  showQuadTree);
+        settingsMenu.getItems().addAll(showhover, showLonLat, showHc, showKDTree,  showQuadTree, removeContours,showVisualBox);
 
 
 
@@ -157,16 +167,21 @@ public class App extends DrawingApp {
         waterLevelSlider.setMin(0);
         waterLevelSlider.setMax(150);
         waterLevelSlider.setValue(0);
+
         waterLevelSlider.setShowTickMarks(true);
         waterLevelSlider.setShowTickLabels(true);
+
         waterLevelSlider.setMajorTickUnit(25);
+        waterLevelSlider.setMinorTickCount(9);
         waterLevelSlider.setBlockIncrement(2.5);
         waterLevelSlider.setSnapToTicks(true);
+
         waterLevelSlider.setPrefWidth(250);
         waterLevelSlider.setStyle("-fx-background-color: aqua;");
+
         waterLevelSlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
-                    double level = (double) newValue;
+                    double level = Math.round(newValue.doubleValue() / 2.5) * 2.5;
                     terminal.setText("Water Level: " + String.format("%.2f", level));
 
                     drawAndRender();
@@ -175,7 +190,6 @@ public class App extends DrawingApp {
 
                     recomputeRoad();
                 });
-
 
         visibleAreaWidthSlider = new Slider(0.10, 1.00, visibleAreaWidthFactor);
         visibleAreaWidthSlider.setShowTickMarks(true);
@@ -468,7 +482,9 @@ public class App extends DrawingApp {
                 }
                 if (hcRendering != null) {
                     hcRendering.drawFloodedAreas(gc, superAffine);
-                    hcRendering.drawContours(gc, superAffine);
+                    if(!removeContours.isSelected()) {
+                        hcRendering.drawContours(gc, superAffine);
+                    }
                 }
             }
 
@@ -504,6 +520,10 @@ public class App extends DrawingApp {
                 drawKDTree(gc,nodeTree.getRoot(),
                         visibleArea.minLon, visibleArea.minLat,
                         visibleArea.maxLon, visibleArea.maxLat);
+            }
+
+            if(showVisualBox.isSelected()) {
+                drawVisibleAreaBox(gc, visibleArea);
             }
 
 
