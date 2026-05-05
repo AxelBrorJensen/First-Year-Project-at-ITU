@@ -153,7 +153,6 @@ public class KDTreeBenchmark {
             }
         }
     }
-    // TODO: add benchmarking for lookup method.
     public static void benchmarkSearchGrowth(List<KDNode<OsmNode>> nodes) throws FileNotFoundException {
         int[] sizes = {1000, 5000, 10000, 20000, 50000};
 
