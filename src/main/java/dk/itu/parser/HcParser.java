@@ -18,8 +18,7 @@ public class HcParser extends FileParser {
     public HeightCurveData parse(){
         HeightCurveData hcd = null;
         try{
-            InputStream is = HcParser.class.getResourceAsStream("/data/" + fileName);
-            BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+            BufferedReader br = getBufferedReader(HcParser.class, fileName);
 
             String line;
             double minLat=Double.POSITIVE_INFINITY; double maxLat=Double.NEGATIVE_INFINITY;

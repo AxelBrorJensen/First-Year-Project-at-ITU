@@ -16,8 +16,15 @@ public class ResourceMapLoader implements MapDataLoader {
 
     @Override
     public LoadedMapData load(){
-        String osmpath = mapname + "/" + mapname + ".osm";
-        String hcpath = mapname + "/" + mapname + ".hc";
+        String base = mapname + "/" + mapname;
+
+        String osmpath = fileExists(base + ".osm")
+                ? base + ".osm"
+                : base + ".osm.zip";
+
+        String hcpath = fileExists(base + ".osm")
+                ? base + ".hc"
+                : base + ".hc.zip";
 
         OsmParser osmParser = new OsmParser(osmpath);
         osmParser.parse();
@@ -34,5 +41,8 @@ public class ResourceMapLoader implements MapDataLoader {
                 osmParser.getBoundingBox(),
                 heightCurveData);
 
+    }
+    private boolean fileExists(String path) {
+        return getClass().getResource("/data/" + path) != null;
     }
 }
