@@ -73,7 +73,7 @@ public class App extends DrawingApp {
     private Slider visibleAreaWidthSlider;
     private Slider visibleAreaHeightSlider;
 
-    private String currentMap = "bornholm";
+    private String currentMap = "tuna";
     private double visibleAreaWidthFactor = 0.50;
     private double visibleAreaHeightFactor = 0.50;
 
@@ -295,7 +295,10 @@ public class App extends DrawingApp {
         mapSelector.getItems().addAll(
                 "tuna",
                 "bornholm",
-                "samso"
+                "samso",
+                "anholt",
+                "laeso",
+                "endelave"
         );
         mapSelector.setValue(currentMap);
         mapSelector.setOnAction(e -> {
