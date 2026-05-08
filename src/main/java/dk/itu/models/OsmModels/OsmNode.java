@@ -1,6 +1,7 @@
 package dk.itu.models.OsmModels;
 
 public class OsmNode extends OsmElement {
+    private static final long serialVersionUID = 1L;
 
     private final double lat, lon;
 

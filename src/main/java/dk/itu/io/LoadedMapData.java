@@ -6,10 +6,13 @@ import dk.itu.models.OsmModels.OsmRelation;
 import dk.itu.models.OsmModels.OsmWay;
 import dk.itu.parser.ParserResult;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 
-public class LoadedMapData {
+public class LoadedMapData implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final ParserResult parserResult;
     private final HashMap<Long, OsmNode> osmNodeMap;
     private final HashMap<Long, OsmWay> osmWayMap;

@@ -11,16 +11,17 @@ import java.util.List;
 import static dk.itu.App.LON_SCALE;
 
 public class OsmWay extends OsmElement {
+    private static final long serialVersionUID = 1L;
 
     private final List<OsmNode> nodes;
     private final HashMap<String, String> tags;
     public double maxLon, minLon,maxLat,minLat;
     private boolean isPolygon;
 
-    private Path2D.Double path;
+    private transient Path2D.Double path;
 
     private double cachedDet = -1;
-    private BasicStroke cachedStroke;
+    private transient BasicStroke cachedStroke;
 
     public OsmWay(long id, List<OsmNode> nodes, HashMap<String, String> tags) {
         super(id);

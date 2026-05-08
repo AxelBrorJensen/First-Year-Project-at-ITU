@@ -1,9 +1,6 @@
 package dk.itu.io;
 
-import java.util.HashMap;
-
 import dk.itu.models.HeightCurve.HeightCurveData;
-import dk.itu.models.OsmModels.OsmRelation;
 import dk.itu.parser.*;
 
 

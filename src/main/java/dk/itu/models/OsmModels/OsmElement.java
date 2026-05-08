@@ -1,6 +1,9 @@
 package dk.itu.models.OsmModels;
 
-public abstract class OsmElement {
+import java.io.Serializable;
+
+public abstract class OsmElement implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final long id;
 

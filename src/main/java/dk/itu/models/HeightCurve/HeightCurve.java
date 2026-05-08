@@ -3,10 +3,13 @@ package dk.itu.models.HeightCurve;
 import dk.itu.models.OsmModels.OsmNode;
 
 import java.awt.geom.Path2D;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HeightCurve implements HasBBox {
+public class HeightCurve implements HasBBox, Serializable {
+    private static final long serialVersionUID = 1L;
+
     // heightcurve class, Logic of when things are submerged
     long id;
     double height;
@@ -16,8 +19,8 @@ public class HeightCurve implements HasBBox {
     private final BBox bbox;
     public FastPolygon fastPoly;
 
-    public Path2D.Double path;
-    public Path2D.Double filledPath;
+    public transient Path2D.Double path;
+    public transient Path2D.Double filledPath;
 
     private List<OsmNode> nodeReferences;
 
