@@ -80,7 +80,12 @@ public class MapRenderer {
                 if ("coastline".equals(natural)) {
                     addWay(coastline, way);
                     classified = true;
-                } else if ("water".equals(natural)) {
+                } else if ("water".equals(natural)
+                        || "bay".equals(natural)
+                        || "strait".equals(natural)
+                        || "shoal".equals(natural)
+                        || "reef".equals(natural)
+                        || "spring".equals(natural)) {
                     addWay(water, way);
                     classified = true;
                 } else if ("beach".equals(natural) || "sand".equals(natural)) {

@@ -9,6 +9,7 @@ public class StyleResolver {
     //Water
     static final Color WATER = new Color(170, 211, 223);
     static final Color WATER_LINE = new Color(120, 180, 200);
+    static final Color SEA = new Color(200, 220, 255);
 
     //Roads
     static final Color MOTORWAY = new Color(233, 145, 161);
@@ -115,7 +116,13 @@ public class StyleResolver {
         if (natural != null) {
             switch (natural) {
                 case "water":
+                case "spring":
                     return new Style(WATER, null, true, false, 700.0);
+                case "bay":
+                case "strait":
+                case "shoal":
+                case "reef":
+                    return new Style(SEA, null, true, false, 700.0);
                 case "coastline":
                     return new Style(new Color(210, 235, 200), null, true, false, 700.0);
                 case "wood":
