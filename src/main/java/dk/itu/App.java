@@ -76,7 +76,7 @@ public class App extends DrawingApp {
     private Slider visibleAreaWidthSlider;
     private Slider visibleAreaHeightSlider;
 
-    private String currentMap = "tuna";
+    private String currentMap = "bornholm";
     private double visibleAreaWidthFactor = 0.50;
     private double visibleAreaHeightFactor = 0.50;
 
@@ -215,10 +215,6 @@ public class App extends DrawingApp {
             visibleAreaHeightFactor = newVal.doubleValue();
             drawAndRender();
         });
-
-
-
-
 
         //Hoverlabel
         hoverLabel = new Label();
@@ -411,10 +407,14 @@ public class App extends DrawingApp {
 
     private LoadedMapData resolveMapData() {
         String mapName = currentMap;
-        Path binaryCachePath = Path.of(mapName + ".bin");
+        Path binaryCachePath = Path.of("Binary_Files", mapName + ".bin");
 
         if (Files.exists(binaryCachePath)) {
-            return new BinaryMapLoader(binaryCachePath.toString()).load();
+            try {
+                return new BinaryMapLoader(binaryCachePath.toString()).load();
+            } catch (RuntimeException e) {
+                System.out.println("Could not load serialized cache " + binaryCachePath + ": " + e.getMessage());
+            }
         }
 
         LoadedMapData data = new ResourceMapLoader(mapName).load();
@@ -424,6 +424,7 @@ public class App extends DrawingApp {
 
     private void writeBinaryCache(Path binaryCachePath, LoadedMapData data) {
         try {
+            Files.createDirectories(binaryCachePath.getParent());
             new BinaryMapWriter().write(binaryCachePath.toString(), data);
         } catch (IOException e) {
             System.out.println("Could not write binary cache " + binaryCachePath + ": " + e.getMessage());

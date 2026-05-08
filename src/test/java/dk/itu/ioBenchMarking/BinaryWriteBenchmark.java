@@ -6,30 +6,41 @@ import dk.itu.io.LoadedMapData;
 import dk.itu.io.ResourceMapLoader;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class BinaryWriteBenchmark {
     public static void main(String[] args) throws IOException {
         String mapName = "tuna";
         LoadedMapData data = new ResourceMapLoader(mapName).load();
+        Path binaryPath = Path.of("Binary_Files", "benchmark-" + mapName + ".bin");
 
         long start = System.nanoTime();
 
-        new BinaryMapWriter().write("benchmark-"+ mapName+".bin", data);
+        Files.createDirectories(binaryPath.getParent());
+        new BinaryMapWriter().write(binaryPath.toString(), data);
 
         long end = System.nanoTime();
         System.out.println("Binary write ms: " + ((end - start) / 1_000_000.0));
     }
 
     public static class LoadBenchmark {
-        public static void main(String[] args) {
+        public static void main(String[] args) throws IOException {
             String mapName = "bornholm";
-            String binaryFile = mapName + ".bin";
+            Path binaryPath = Path.of("Binary_Files", mapName + ".bin");
+            String binaryFile = binaryPath.toString();
 
             int warmupRuns = 3;
             int benchmarkRuns = 10;
 
             System.out.println("Benchmarking: " + mapName);
             System.out.println();
+
+            Files.createDirectories(binaryPath.getParent());
+            if (Files.notExists(binaryPath)) {
+                LoadedMapData data = new ResourceMapLoader(mapName).load();
+                new BinaryMapWriter().write(binaryFile, data);
+            }
 
             // Warmup
             for (int i = 0; i < warmupRuns; i++) {

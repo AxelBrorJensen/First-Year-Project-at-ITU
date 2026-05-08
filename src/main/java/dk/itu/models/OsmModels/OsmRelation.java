@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 
 public class OsmRelation extends OsmElement {
+    private static final long serialVersionUID = 1L;
 
     private List<Member> members;
     private HashMap<String, String> tags;

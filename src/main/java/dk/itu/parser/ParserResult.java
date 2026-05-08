@@ -4,12 +4,15 @@ import dk.itu.models.OsmModels.OsmNode;
 import dk.itu.models.OsmModels.OsmRelation;
 import dk.itu.models.OsmModels.OsmWay;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class ParserResult {
+public class ParserResult implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private List<OsmNode> nodes = new ArrayList<>();
     private List<OsmWay> ways = new ArrayList<>();
     private List<OsmRelation> relations = new ArrayList<>();

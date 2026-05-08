@@ -1,14 +1,13 @@
 package dk.itu.models.HeightCurve;
 
-import dk.itu.models.OsmModels.OsmNode;
-
-import java.util.ArrayList;
+import java.io.Serializable;
 import java.util.List;
 
 /**
  * Parsed height curve data.
  */
-public class HeightCurveData {
+public class HeightCurveData implements Serializable {
+    private static final long serialVersionUID = 1;
 
     public final double minLat;
     public final double minLon;

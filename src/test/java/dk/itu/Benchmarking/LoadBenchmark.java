@@ -3,16 +3,26 @@ import dk.itu.io.BinaryMapLoader;
 import dk.itu.io.LoadedMapData;
 import dk.itu.io.ResourceMapLoader;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 public class LoadBenchmark {
-    public static void main(String[] args) {
-        String mapName = "bornholm";
-        String binaryFile = mapName + ".bin";
+    public static void main(String[] args) throws IOException {
+        String mapName = "samso";
+        Path binaryPath = Path.of("Binary_Files", mapName + ".bin");
+        String binaryFile = binaryPath.toString();
 
         int warmupRuns = 3;
-        int benchmarkRuns = 10;
+        int benchmarkRuns = 3;
 
         System.out.println("Benchmarking: " + mapName);
-        System.out.println();
+
+        Files.createDirectories(binaryPath.getParent());
+        if (Files.notExists(binaryPath)) {
+            LoadedMapData data = new ResourceMapLoader(mapName).load();
+            new dk.itu.io.BinaryMapWriter().write(binaryFile, data);
+        }
 
         // Warmup
         for (int i = 0; i < warmupRuns; i++) {
@@ -63,4 +73,3 @@ public class LoadBenchmark {
         System.out.println("Binary speedup:        " + (resourceAverage / binaryAverage) + "x");
     }
 }
-

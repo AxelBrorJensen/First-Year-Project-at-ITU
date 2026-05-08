@@ -146,13 +146,6 @@ public class HcParser extends FileParser {
                 Objects.requireNonNullElse(best, sea).getChildren().add(curve);
             }
             //make boundingBoxCurve the root and with sea as child
-
-            System.out.println("sea id: " + sea.getId());
-            System.out.println("nd refs: " + sea.getNodeReferences().size());
-            for(HeightCurve curve : sea.getChildren()){
-                System.out.println("child id: " + curve.getId());
-            }
-
             hcd = new HeightCurveData(minLat,minLon, maxLat, maxLon,sea,curves);
 
         } catch (IOException e) {

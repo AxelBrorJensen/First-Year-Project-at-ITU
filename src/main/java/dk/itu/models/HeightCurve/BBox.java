@@ -1,8 +1,11 @@
 package dk.itu.models.HeightCurve;
 
+import java.io.Serializable;
 import java.util.List;
 
-public class BBox {
+public class BBox implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     public final double minLat;
     public final double maxLat;
     public final double minLon;
