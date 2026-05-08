@@ -1,6 +1,7 @@
 package dk.itu;
 
 import dk.itu.DataStructures.BalancedKDTree;
+import dk.itu.DataStructures.GridIndex;
 import dk.itu.DataStructures.KDNode;
 import dk.itu.Rendering.HcRendering;
 import dk.itu.Rendering.MapRenderer;
@@ -9,6 +10,7 @@ import dk.itu.io.BinaryMapWriter;
 import dk.itu.io.LoadedMapData;
 import dk.itu.io.ResourceMapLoader;
 import dk.itu.models.HeightCurve.BBox;
+import dk.itu.models.HeightCurve.Coordinate;
 import dk.itu.models.HeightCurve.HeightCurve;
 import dk.itu.models.HeightCurve.HeightCurveData;
 import dk.itu.models.OsmModels.OsmNode;
@@ -40,6 +42,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class App extends DrawingApp {
     private double screenX = 0;
@@ -73,7 +76,7 @@ public class App extends DrawingApp {
     private Slider visibleAreaWidthSlider;
     private Slider visibleAreaHeightSlider;
 
-    private String currentMap = "bornholm";
+    private String currentMap = "tuna";
     private double visibleAreaWidthFactor = 0.50;
     private double visibleAreaHeightFactor = 0.50;
 
@@ -295,12 +298,16 @@ public class App extends DrawingApp {
         mapSelector.getItems().addAll(
                 "tuna",
                 "bornholm",
-                "samso"
+                "samso",
+                "anholt",
+                "laeso",
+                "endelave"
         );
         mapSelector.setValue(currentMap);
         mapSelector.setOnAction(e -> {
+            String oldMap = currentMap;
             currentMap = mapSelector.getValue();
-            reloadMap();
+            reloadMap(oldMap);
         });
 
         //Topbar
@@ -791,7 +798,7 @@ public class App extends DrawingApp {
         nodeTree = new BalancedKDTree<>();
         nodeTree.setRoot(nodeTree.buildBalanced(nodes,0));
     }
-    private void reloadMap(){
+    private void reloadMap(String oldMap){
         startNode = null;
         endNode = null;
         route = null;
@@ -802,6 +809,19 @@ public class App extends DrawingApp {
         drawAndRender();
 
         terminal.setText("Loaded: " + currentMap);
+
+        try{
+            superAffine.reset();
+            loadMap();
+            drawAndRender();
+            terminal.setText("Loaded: " + currentMap);
+        } catch(Exception e){
+            currentMap = oldMap;
+            loadMap();
+            drawAndRender();
+            terminal.setText("Error loading Map");
+            System.out.println(e.getMessage());
+        }
     }
 
     private void drawPin(Graphics2D gc, OsmNode node, Color color) {
