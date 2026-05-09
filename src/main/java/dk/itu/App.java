@@ -42,7 +42,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class App extends DrawingApp {
     private double screenX = 0;
@@ -73,12 +72,11 @@ public class App extends DrawingApp {
     private CheckMenuItem showQuadTree;
     private CheckMenuItem removeContours;
     private CheckMenuItem showVisualBox;
-    private Slider visibleAreaWidthSlider;
-    private Slider visibleAreaHeightSlider;
+    private Label visibleAreaSizeLabel;
+    private HBox visibleAreaSizeButtons;
 
     private String currentMap = "bornholm";
-    private double visibleAreaWidthFactor = 0.50;
-    private double visibleAreaHeightFactor = 0.50;
+    private double visibleAreaFactor = 0.50;
 
 
     private ToggleButton routeModeToggleButton;
@@ -158,7 +156,15 @@ public class App extends DrawingApp {
 
         // Visual area
         showVisualBox = new CheckMenuItem("Show visual box");
-        showVisualBox.setOnAction(e -> drawAndRender());
+        showVisualBox.setSelected(false);
+        showVisualBox.setOnAction(e -> {
+            boolean visible = showVisualBox.isSelected();
+            visibleAreaSizeLabel.setVisible(visible);
+            visibleAreaSizeLabel.setManaged(visible);
+            visibleAreaSizeButtons.setVisible(visible);
+            visibleAreaSizeButtons.setManaged(visible);
+            drawAndRender();
+        });
 
         // Add items to menu
         settingsMenu.getItems().addAll(showhover, showLonLat, showHc, showKDTree,  showQuadTree, removeContours,showVisualBox);
@@ -193,28 +199,19 @@ public class App extends DrawingApp {
 
                     recomputeRoad();
                 });
+        Button query25Button = createVisibleAreaButton("25%", 0.25);
+        Button query50Button = createVisibleAreaButton("50%", 0.50);
+        Button query75Button = createVisibleAreaButton("75%", 0.75);
+        Button query100Button = createVisibleAreaButton("100%", 1.00);
 
-        visibleAreaWidthSlider = new Slider(0.10, 1.00, visibleAreaWidthFactor);
-        visibleAreaWidthSlider.setShowTickMarks(true);
-        visibleAreaWidthSlider.setShowTickLabels(true);
-        visibleAreaWidthSlider.setMajorTickUnit(0.25);
-        visibleAreaWidthSlider.setBlockIncrement(0.05);
-        visibleAreaWidthSlider.setPrefWidth(140);
-        visibleAreaWidthSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-            visibleAreaWidthFactor = newVal.doubleValue();
-            drawAndRender();
-        });
+        visibleAreaSizeLabel = new Label("Query Window");
 
-        visibleAreaHeightSlider = new Slider(0.10, 1.00, visibleAreaHeightFactor);
-        visibleAreaHeightSlider.setShowTickMarks(true);
-        visibleAreaHeightSlider.setShowTickLabels(true);
-        visibleAreaHeightSlider.setMajorTickUnit(0.25);
-        visibleAreaHeightSlider.setBlockIncrement(0.05);
-        visibleAreaHeightSlider.setPrefWidth(140);
-        visibleAreaHeightSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-            visibleAreaHeightFactor = newVal.doubleValue();
-            drawAndRender();
-        });
+        visibleAreaSizeButtons = new HBox(query25Button, query50Button, query75Button, query100Button);
+        visibleAreaSizeButtons.setSpacing(6);
+        visibleAreaSizeLabel.setVisible(false);
+        visibleAreaSizeLabel.setManaged(false);
+        visibleAreaSizeButtons.setVisible(false);
+        visibleAreaSizeButtons.setManaged(false);
 
         //Hoverlabel
         hoverLabel = new Label();
@@ -308,11 +305,10 @@ public class App extends DrawingApp {
 
         //Topbar
         HBox topbar = new HBox(settingsMenu,
-                new Label("Water Level"),waterLevelSlider,
-                new Label("Query Width"), visibleAreaWidthSlider,
-                new Label("Query Height"), visibleAreaHeightSlider,
+                new Label("Water Level"), waterLevelSlider,
+                visibleAreaSizeLabel, visibleAreaSizeButtons,
                 routeModeToggleButton,
-                clearRouteToggleButton,terminal, mapSelector);
+                clearRouteToggleButton, terminal, mapSelector);
 
         topbar.setSpacing(15);
         topbar.setStyle("-fx-padding: 10;");
@@ -487,6 +483,7 @@ public class App extends DrawingApp {
                     if (showQuadTree.isSelected()) {
                         mapRenderer.drawQuadTreeDebug(gc);
                     }
+
                 }
                 if (hcRendering != null) {
                     hcRendering.drawFloodedAreas(gc, superAffine);
@@ -553,6 +550,15 @@ public class App extends DrawingApp {
         g.setStroke(new BasicStroke(strokeWidth));
         g.setColor(new Color(255, 0, 0, 180));
         g.draw(new java.awt.geom.Rectangle2D.Double(x, y, w, h));
+    }
+
+    private Button createVisibleAreaButton(String label, double factor) {
+        Button button = new Button(label);
+        button.setOnAction(e -> {
+            visibleAreaFactor = factor;
+            drawAndRender();
+        });
+        return button;
     }
 
 
@@ -763,8 +769,22 @@ public class App extends DrawingApp {
 
     private BBox getVisibleArea() {
 
-        double queryWidth = getWIDTH() * visibleAreaWidthFactor;
-        double queryHeight = getHEIGHT() * visibleAreaHeightFactor;
+        if (!showVisualBox.isSelected()) {
+            java.awt.geom.Point2D p1 = superAffine.inverseTransform(0, 0);
+            java.awt.geom.Point2D p2 = superAffine.inverseTransform(getWIDTH(), 0);
+            java.awt.geom.Point2D p3 = superAffine.inverseTransform(getWIDTH(), getHEIGHT());
+            java.awt.geom.Point2D p4 = superAffine.inverseTransform(0, getHEIGHT());
+
+            double minLat = Math.min(Math.min(p1.getY(), p2.getY()), Math.min(p3.getY(), p4.getY()));
+            double maxLat = Math.max(Math.max(p1.getY(), p2.getY()), Math.max(p3.getY(), p4.getY()));
+            double minLon = Math.min(Math.min(p1.getX(), p2.getX()), Math.min(p3.getX(), p4.getX())) / LON_SCALE;
+            double maxLon = Math.max(Math.max(p1.getX(), p2.getX()), Math.max(p3.getX(), p4.getX())) / LON_SCALE;
+
+            return new BBox(minLat, maxLat, minLon, maxLon);
+        }
+
+        double queryWidth = getWIDTH() * visibleAreaFactor;
+        double queryHeight = getHEIGHT() * visibleAreaFactor;
 
         double left = (getWIDTH() - queryWidth) / 2.0;
         double right = left + queryWidth;
