@@ -16,6 +16,8 @@ public class Routefinder {
         int s = rn.osmIdToIndex.get(startOsmId);
         int t = rn.osmIdToIndex.get(endOsmId);
 
+        // Dijkstra or Astar
+
         //DijkstraSP sp = new DijkstraSP(rn.graph, s);
         AStar aStarPath = new AStar(rn.graph, rn.indexToNode, s, t, rn.maxSpeedKmh);
 

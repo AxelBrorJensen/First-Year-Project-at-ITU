@@ -37,10 +37,10 @@ public abstract class DrawingApp extends Application {
         this.bufferedImage = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
     }
 
-    /**
-     * Resizes the drawing canvas (PixelBuffer + BufferedImage) to the new
-     * dimensions. Call this whenever the window is resized, then re-draw
-     * and re-render.
+    /*
+     Resizes the drawing canvas (PixelBuffer + BufferedImage) to the new
+     dimensions. Call this whenever the window is resized, then re-draw
+     and re-render.
      */
     public final void resizeCanvas(int newWidth, int newHeight) {
         if (newWidth <= 0 || newHeight <= 0) return;
@@ -48,8 +48,8 @@ public abstract class DrawingApp extends Application {
         recreateBuffers(newWidth, newHeight);
     }
 
-    /**
-     * Returns a Graphics2D instance used to drawCurves unto the screen.
+    /*
+     Returns a Graphics2D instance used to drawCurves on the screen.
      */
     public final Graphics2D getNewGraphicsContext() {
         Graphics2D g2d = bufferedImage.createGraphics();
@@ -68,8 +68,8 @@ public abstract class DrawingApp extends Application {
         return height;
     }
 
-    /**
-     * Updates the screen with whatever was drawn using the Graphics Context.
+    /*
+     Updates the screen with whatever was drawn using the Graphics Context.
      */
     public final void render() {
         // This takes the BufferedImage, and gets the pixels representation

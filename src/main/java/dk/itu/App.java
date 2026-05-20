@@ -286,7 +286,7 @@ public class App extends DrawingApp {
         terminal.setPrefWidth(170);
         terminal.setPrefHeight(40);
 
-        //Mapselector
+        //Map selector
         ComboBox<String> mapSelector = new ComboBox<>();
         mapSelector.getItems().addAll(
                 "tuna",
@@ -365,9 +365,9 @@ public class App extends DrawingApp {
         drawAndRender();
     }
 
-    /**
-     * Genskab PixelBuffer/BufferedImage så de matcher mapPane's aktuelle
-     * størrelse. Kaldes ved start og ved hver window resize.
+    /*
+     Genskab PixelBuffer/BufferedImage så de matcher mapPane's aktuelle
+     størrelse. Kaldes ved start og ved hver window resize.
      */
     private void syncCanvasToMapPane(StackPane mapPane) {
         int w = (int) Math.max(1, mapPane.getWidth());
@@ -568,7 +568,7 @@ public class App extends DrawingApp {
         // Find latitude at the center of the visible viewport.
         Point2D centerWorld = superAffine.inverseTransform(getWIDTH() / 2.0, getHEIGHT() / 2.0);
         double lat = centerWorld.getY();
-        // Defensive clamp in case the affine returns a weird value before init
+
         if (Double.isNaN(lat) || lat < -85 || lat > 85) lat = 55.1; // Bornholm fallback
 
         double metresPerPixel = (111320.0 * Math.cos(Math.toRadians(lat))) / (scaleX * LON_SCALE);
@@ -736,12 +736,13 @@ public class App extends DrawingApp {
         OsmGraphBuilder builder = new OsmGraphBuilder(result);
         EdgeWeightedDigraph graph = builder.buildGraph();
 
-        // Wrap it in a RoadNetwork
+        // Transform to RoadNetwork
         RoadNetwork rn = new RoadNetwork();
         rn.graph = graph;
         rn.osmIdToIndex = builder.getOsmIdToIndex();
         rn.indexToNode = builder.getIndexToNode();
 
+        // Finding the route
         Routefinder routefinder = new Routefinder(rn);
         route = routefinder.findRoute(startNode.getId(), endNode.getId());
         System.out.println("Start id: " + startNode.getId());
@@ -749,7 +750,7 @@ public class App extends DrawingApp {
         if(route == null || route.isEmpty()){
             terminal.setText("No route found");
         } else {
-            terminal.setText("Route found, Grab a Beer");
+            terminal.setText("Route found");
         }
         enableNormalMouseHandlers();
         routeModeToggleButton.setSelected(false);
@@ -878,7 +879,6 @@ public class App extends DrawingApp {
         // Draws either vertical or horizontal
         if(node.isVertical()){
             // Draw vertical line
-            //gc.setColor(new Color(0,0,150,40));
             gc.setColor(Color.RED);
             gc.draw(new java.awt.geom.Line2D.Double(x*LON_SCALE, minY, x*LON_SCALE, maxY));
 
@@ -887,8 +887,7 @@ public class App extends DrawingApp {
 
             drawKDTree(gc,node.getRight(),x,minY,maxX,maxY);
         } else{
-            // Drawn horizontal line
-            //gc.setColor(new Color(150,0,0,40));
+            // Draw horizontal line
             gc.setColor(Color.BLUE);
             gc.draw(new java.awt.geom.Line2D.Double(minX*LON_SCALE, y, maxX*LON_SCALE, y));
 

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class GetCurveOnCoordTest {
 
-    // Average case is when heightcurves height increases with how deep
+    // Average case is when heightcurves height increases with how deep we travel
     @Test
     public void averageCaseTest(){
         HcParser hcParser = new HcParser("example.hc",null);

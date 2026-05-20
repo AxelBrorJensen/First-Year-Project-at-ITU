@@ -151,7 +151,7 @@ public class HcTestMap extends Canvas implements Runnable {
 
         renderer.drawCurves(g, transform);
 
-        // RESET transform til kanppen
+        // RESET transform til knappen
         g.setTransform(new java.awt.geom.AffineTransform());
 
         // Slider linje (tyk)

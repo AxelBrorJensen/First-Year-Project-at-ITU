@@ -27,7 +27,7 @@ public class KDTreeTest {
         coords.add(new Coordinate(3, 4));
         coords.add(new Coordinate(5, 6));
 
-        // TestPunkter tilføjes til KDTree
+        // TestCoordinates are added to the KDTree
         for(int i = 0; i < coords.size(); i++){
             kdTree.insert(coords.get(i).getLon(),coords.get(i).getLat(),i);
         }
@@ -68,7 +68,7 @@ public class KDTreeTest {
             kdTree.insert(i,i,i);
         }
         int depth = kdTree.getDepth();
-        // Checks if the depth is less than 50. If it is that means that the KDTree is unbalanced.
+        // Checks if the depth is less than 50. If it is, that means that the KDTree is unbalanced.
         assertTrue(depth > 50);
     }
     @Test
@@ -80,7 +80,7 @@ public class KDTreeTest {
         }
         kdTree.buildBalanced(list,0);
         int depth = kdTree.getDepth();
-        // Checks if the depth is less than 50. If it is that means that the KDTree is unbalanced.
+        // Checks if the depth is less than 50. If it is, that means that the KDTree is unbalanced.
         assertTrue(depth < 50);
     }
 }

@@ -181,7 +181,6 @@ public class OsmParser extends FileParser {
         return result;
     }
 
-    //DO NOT MODIFY BELOW GETTER METHODS
     public List<Double> getBoundingBox() {
         return boundingBox;
     }

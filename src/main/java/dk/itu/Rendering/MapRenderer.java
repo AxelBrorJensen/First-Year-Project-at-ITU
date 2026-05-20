@@ -73,7 +73,7 @@ public class MapRenderer {
                 classified = true;
             }
 
-            // Natur / land
+            // Nature / land
             if (tags != null) {
                 String natural = tags.get("natural");
 
@@ -150,7 +150,7 @@ public class MapRenderer {
         drawFilledPolygons(g,coastlineRelationLandPolygons, new Color(210, 235, 200));
         drawWays(g,coastline, area, zoomLevel);
 
-        // Landuse and leisure (backround areas)
+        // Landuse and leisure (background areas)
         drawWays(g, landuse, area, zoomLevel);
         drawWays(g, leisure, area, zoomLevel);
 
@@ -159,7 +159,7 @@ public class MapRenderer {
         drawWays(g, forest, area, zoomLevel);
         drawWays(g, beach, area, zoomLevel);
 
-        // Water (on top of land
+        // Water (on top of land)
         drawWays(g, water, area, zoomLevel);
         drawWays(g, waterways, area, zoomLevel);
 
@@ -375,7 +375,7 @@ public class MapRenderer {
         return rings;
     }
 
-    //Forbinder ways ud fra deres endne noder, og ikke ud fra deres placering i fileren
+    //Forbinder ways ud fra deres end noder, og ikke ud fra deres placering i filerne
     private boolean appendIfConnected(Deque<OsmNode> chain, List<OsmNode> nodes) {
         OsmNode head = chain.peekFirst();
         OsmNode tail = chain.peekLast();
