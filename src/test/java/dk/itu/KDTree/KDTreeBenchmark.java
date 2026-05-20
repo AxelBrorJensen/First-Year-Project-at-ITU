@@ -12,6 +12,7 @@ import dk.itu.parser.ParserResult;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class KDTreeBenchmark {
@@ -30,7 +31,8 @@ public class KDTreeBenchmark {
         //benchmarkBuild(nodes);
         //benchmarkBuildGrowth(nodes);
         //visualizeExplosion();
-        benchmarkSearchGrowth(nodes);
+        //benchmarkSearchGrowth(nodes);
+        shuffledKD(nodes);
     }
     public static void benchmarkBuild(List<KDNode<OsmNode>> nodes) throws FileNotFoundException {
 
@@ -117,7 +119,7 @@ public class KDTreeBenchmark {
         }
     }
     public static void visualizeExplosion() throws FileNotFoundException {
-        int[] sizes = {1000, 5000, 10000, 20000};
+        int[] sizes = {1000, 5000, 10000};
         List<KDNode<Integer>> nodes = new ArrayList<>();
 
         for (int i = 0; i < 20000; i++) {
@@ -197,6 +199,35 @@ public class KDTreeBenchmark {
 
                 System.err.println("Done size " + size);
             }
+        }
+    }
+    public static void shuffledKD(List<KDNode<OsmNode>> nodes) throws FileNotFoundException {
+        try (PrintWriter csv = new PrintWriter("KD_build_shuffled.csv")) {
+            csv.println("type,time_ns");
+
+                long start = System.nanoTime();
+
+                KDTree<OsmNode> kdTree = new KDTree<>();
+                for(KDNode<OsmNode> n : nodes){
+                    kdTree.insert(n.getX(), n.getY(), n.getValue());
+                }
+
+                long time = System.nanoTime() - start;
+                csv.printf("unShuffled,%d\n", time);
+
+                Collections.shuffle(nodes);
+
+                long start2 = System.nanoTime();
+                KDTree<OsmNode> kdTreeShuffled = new KDTree<>();
+                for(KDNode<OsmNode> n : nodes){
+                    kdTreeShuffled.insert(n.getX(), n.getY(), n.getValue());
+                }
+
+                long time2 = System.nanoTime() - start2;
+                csv.printf("Shuffled,%d\n", time2);
+
+            System.err.println("Done — results written to KD_build_benchmark.csv");
+
         }
     }
 

@@ -76,13 +76,16 @@ public class BalancedKDTree<T>{
     public KDNode<T> getRoot() {
         return root;
     }
+
     public int getDepth(){
         return getDepthRecursive(root);
     }
+
     private int getDepthRecursive(KDNode<T> node){
         if(node == null) return 0;
         return 1 +  Math.max(getDepthRecursive(node.left),getDepthRecursive(node.right));
     }
+
     public void setRoot(KDNode<T> node) {
         this.root = node;
     }
