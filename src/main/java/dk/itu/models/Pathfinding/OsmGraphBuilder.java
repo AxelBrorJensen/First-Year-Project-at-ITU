@@ -94,7 +94,7 @@ public class OsmGraphBuilder {
         return osmIdToIndex;
     }
 
-    //classic haversine formula
+    //haversine formula
     private double haversine(double lat1, double lon1, double lat2, double lon2){
         double R = 6371000; //meters
         double dLat = Math.toRadians(lat2 - lat1);

@@ -38,7 +38,7 @@ public class RouteBenchmark {
             new AStar(graph, (ArrayList<OsmNode>) nodes, s, t, rn.maxSpeedKmh);
         }
 
-        // Sample valid (source, target) pairs — skip pairs with no path
+        // Sample valid (source, target) pairs - skip pairs with no path
         System.err.println("Sampling route pairs...");
         Random rng = new Random(SEED);
         List<int[]> pairs = new ArrayList<>();
@@ -55,7 +55,7 @@ public class RouteBenchmark {
             }
         }
 
-        // Sort by straight-line distance so CSV rows go short → long
+        // Sort by straight-line distance so CSV rows go short to long
         pairs.sort(Comparator.comparingDouble(a -> haversine(nodes.get(a[0]), nodes.get(a[1]))));
 
         System.err.println("Running benchmarks...");
@@ -66,7 +66,7 @@ public class RouteBenchmark {
                 int s = pair[0], t = pair[1];
                 double distKm = haversine(nodes.get(s), nodes.get(t)) / 1000.0;
 
-                // --- Dijkstra ---
+                //Dijkstra
                 long[] dijkTimes = new long[MEASURED_RUNS];
                 int dijkNodes = 0;
                 double dijkDist = 0;
@@ -78,7 +78,7 @@ public class RouteBenchmark {
                     dijkDist  = sp.distTo(t);
                 }
 
-                // --- A* ---
+                //AStar
                 long[] astarTimes = new long[MEASURED_RUNS];
                 int astarNodes = 0;
                 double astarDist = 0;

@@ -120,8 +120,6 @@ public class HeightCurve implements HasBBox, Serializable {
         return this.filledPath;
     }
 
-
-
     @Override
     public BBox getBBox(){
         return bbox;

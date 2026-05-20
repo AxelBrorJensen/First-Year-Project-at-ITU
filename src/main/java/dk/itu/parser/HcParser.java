@@ -61,13 +61,12 @@ public class HcParser extends FileParser {
                             double lat = getAttributeDouble(inner, "lat");
                             double lon = getAttributeDouble(inner, "lon");
 
-                            // skip global bbox junk
                             if (Math.abs(lat) == 90.0 || Math.abs(lon) == 180.0) {
                                 isBbox = true;
                                 continue;
                             }
 
-                            // gem coordinate
+                            // Save coordinates
                             coords.add(new Coordinate(lat, lon));
 
                             // opdater bbox KUN for valide points
@@ -102,6 +101,7 @@ public class HcParser extends FileParser {
                 }
             }
 
+            // Grid size 512, because it had best performance on the heavy bornholm.hc file
             GridIndex<HeightCurve> grid = new GridIndex<>(512, minLat, maxLat, minLon, maxLon);
             for (HeightCurve c : curves){
                 grid.insert(c);
