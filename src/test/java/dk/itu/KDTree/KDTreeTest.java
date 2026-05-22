@@ -69,7 +69,7 @@ public class KDTreeTest {
         }
         int depth = kdTree.getDepth();
         // Checks if the depth is less than 50. If it is, that means that the KDTree is unbalanced.
-        assertTrue(depth > 50);
+        assertTrue(depth < 50);
     }
     @Test
     public void badInsertionTestBalanced(){

@@ -14,7 +14,7 @@ public class KDTree<T>{
             return new KDNode<>(x,y,value,vertical);
         }
         // Switch between x and y layers
-        boolean compareX = (depth % 2 == 0);
+        boolean compareX = node.isVertical();
         if(compareX){
             if(x<node.x){
                 node.left = insertRecursive(node.left,x,y,value,depth+1);
