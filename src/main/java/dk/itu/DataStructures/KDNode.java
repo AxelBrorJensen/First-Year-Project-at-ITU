@@ -9,6 +9,7 @@ public class KDNode<T>{
         this.x = x;
         this.y = y;
         this.value = value;
+        this.vertical = vertical;
     }
     public double getX() {return x;}
     public double getY() {return y;}

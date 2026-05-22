@@ -28,10 +28,10 @@ public class KDTreeBenchmark {
             }
         }
 
-        //benchmarkBuild(nodes);
-        //benchmarkBuildGrowth(nodes);
-        //visualizeExplosion();
-        //benchmarkSearchGrowth(nodes);
+        benchmarkBuild(nodes);
+        benchmarkBuildGrowth(nodes);
+        visualizeExplosion();
+        benchmarkSearchGrowth(nodes);
         shuffledKD(nodes);
     }
     public static void benchmarkBuild(List<KDNode<OsmNode>> nodes) throws FileNotFoundException {
