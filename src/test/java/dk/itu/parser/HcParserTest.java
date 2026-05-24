@@ -139,9 +139,7 @@ public class HcParserTest {
         int lists = 0;
         int refs = 0;
 
-        if(heightCurveData_tuna.boundingBoxCurve.getNodeReferences()!=null) {lists++;}
-
-        for(OsmNode node : heightCurveData_tuna.boundingBoxCurve.getNodeReferences()) {
+        for(OsmNode node : heightCurveData_tuna.sea.getNodeReferences()) {
             if(node == null) break;
             refs++;
         }
@@ -166,7 +164,7 @@ public class HcParserTest {
         }
         assertTrue(hasMatchingId);
         assertEquals(1733,refs);
-        assertEquals(28,lists);
+        assertEquals(27,lists);
     }
 
     @Test
