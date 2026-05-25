@@ -1,5 +1,7 @@
 package dk.itu.Benchmarking;
 
+import java.util.Locale;
+
 public class Benchmark {
 
     public interface IntToDoubleFunction{
@@ -24,11 +26,11 @@ public class Benchmark {
                 totalCount += count;
             }
             double mean = st/n, sdev = Math.sqrt((sst - mean*mean*n) / (n-1));
-            System.out.printf("%-25s %15.1f %10.2f %10d%n", msg, mean, sdev, count);
+            System.out.printf(Locale.US, "%s;%.1f;%.2f;%d%n", msg, mean, sdev, count);
         }
         while (runningTime < 0.25 && count < Integer.MAX_VALUE/2);
         double mean = st/n, sdev = Math.sqrt((sst - mean*mean*n) / (n-1));
-        System.out.printf("%-25s %15.1f %10.2f %10d%n", msg, mean, sdev, count);
+        System.out.printf(Locale.US, "%s;%.1f;%.2f;%d%n", msg, mean, sdev, count);
         return dummy / totalCount;
     }
     static double multiply(int i){
