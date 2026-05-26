@@ -1,0 +1,12 @@
+benchmark                                        mean_ms  stddev_ms       runs
+--------------------------------------------------------------------------------
+# bornholm  (6943 curves)
+bornholm fast                                    3723,67      44,35         10
+bornholm naive                                   6588,63      55,96         10
+  -> FastPolygon speedup: 1,77x
+
+# samso  (2975 curves)
+samso fast                                        143,09       0,73         10
+samso naive                                       259,66       3,45         10
+  -> FastPolygon speedup: 1,81x
+
