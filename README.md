@@ -27,7 +27,7 @@ By default, the program starts with the Bornholm map.
 Alternatively, it can be run from the terminal using Maven:
 
 ```bash
-mvn exec:java -Dexec.mainClass="dk.itu.Main"
+mvn exec:java
 ```
 
 ## Basic Usage
